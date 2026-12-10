@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+# Weights, checkpoints, logs and videos live under /mnt/backup, referenced by SHA-256.
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mp4
+runs/
+logs/
+outputs/
