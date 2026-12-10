@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Task registry: `iron2field.make("ExcavatorDig-v0", num_envs)`, versioned
+  ids that are never overwritten, typed package marker.
 - Dig task fixes before any training: signed moment arms so crowd and curl
   extend their cylinders (cap side), fill only from motion into the bucket
   cavity, cutting resistance against the intended motion (no stall chatter),
