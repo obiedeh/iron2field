@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+- Run records (`iron2field.run/1`: per-episode results, config hash, git
+  commit and dirty flag, board label, no host names), reference policies
+  (zero, random, scripted) and the `iron2field` command (`list`, `rollout`,
+  `bench`).
 - Task registry: `iron2field.make("ExcavatorDig-v0", num_envs)`, versioned
   ids that are never overwritten, typed package marker.
 - Dig task fixes before any training: signed moment arms so crowd and curl
