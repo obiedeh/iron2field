@@ -7,7 +7,7 @@ Thanks for looking. iron2field reports numbers people may use to judge control m
 ```bash
 git clone https://github.com/obiedeh/iron2field
 cd iron2field
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # or a CUDA build
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path
 pip install -e ".[dev]"
 pre-commit install
 ```

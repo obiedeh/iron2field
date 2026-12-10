@@ -11,9 +11,9 @@
 
 </div>
 
-A policy that scores well in simulation has not moved any dirt yet. iron2field trains and evaluates control for excavators and asks of every result: how much of the score survives a machine the policy was not trained on, and why the rest was lost.
+A policy that scores well in simulation has not moved any dirt yet. iron2field is built to train and evaluate control for excavators and to ask of every result: how much of the score survives a machine the policy was not trained on, and why the rest was lost.
 
-There is no real machine here. The stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository is sim-to-sim and says so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
+There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
 > [!NOTE]
 > **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested. No policy has been trained and no result is reported yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
@@ -23,7 +23,7 @@ An EmbodiedEdge project.
 ## Quick start
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # or a CUDA build
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path; GPU is untested so far
 pip install -e ".[dev]"
 
 iron2field list                                   # registered tasks

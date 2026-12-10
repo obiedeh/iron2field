@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+- Wording matches what exists: README and package description no longer
+  say the project trains or that the held-out plant exists; GPU marked
+  untested; no release date before a release. Ruff pinned to one version in
+  CI, dev extras and pre-commit.
 - Project surface: README rewrite (quick start, architecture, status by
   layer, method), task specification for `ExcavatorDig-v0`, CONTRIBUTING,
   SECURITY, CITATION.cff, pull request template, pre-commit hooks, and CI

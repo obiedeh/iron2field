@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "iron2field"
 dynamic = ["version"]
-description = "Learned control for heavy equipment, measured against the field, not the simulator."
+description = "Simulation tasks and evaluation tooling for learned control of heavy hydraulic machines."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
@@ -32,7 +32,7 @@ Changelog = "https://github.com/obiedeh/iron2field/blob/main/CHANGELOG.md"
 iron2field = "iron2field.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.4", "mypy>=1.8", "build>=1.0"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff==0.15.13", "mypy>=1.8", "build>=1.0"]
 
 [tool.setuptools.dynamic]
 version = { attr = "iron2field.__version__" }
