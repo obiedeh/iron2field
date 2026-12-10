@@ -23,11 +23,11 @@ An EmbodiedEdge project.
 ## Quick start
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path; GPU is untested so far
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path; GPU checked once (see CHANGELOG)
 pip install -e ".[dev]"
 
 iron2field list                                   # registered tasks
-iron2field rollout --policy scripted --num-envs 16 --out reports/scratch/scripted.json
+iron2field rollout --policy scripted --num-envs 16   # writes runs/ExcavatorDig-v0_scripted_s0.json
 iron2field bench --num-envs 1024 --steps 200      # environment throughput
 ```
 

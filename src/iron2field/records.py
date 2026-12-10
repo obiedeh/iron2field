@@ -2,8 +2,15 @@
 
 A record holds the task id, lane, policy, seeds, per-episode results and the
 provenance needed to reproduce it: package version, git commit and dirty
-flag, torch and Python versions, device, a board label and a hash of the full
-task config. The board label comes from ``IRON2FIELD_BOARD`` (for example
+flag, torch and Python versions, device, a board label, a hash of the full
+task config, and the machine model the rollout ran against (the dynamics
+class and a hash and summary of its ``MachineParams``), since two plants can
+share one task config.
+
+The dirty flag counts untracked files, so an unadded source file reads dirty.
+Write records under the ignored ``runs/`` folder and copy the ones to keep
+into ``reports/`` afterwards; a record written inside a tracked folder marks
+the next record dirty. The board label comes from ``IRON2FIELD_BOARD`` (for example
 ``rtx-5090-workstation``); the host name is never read.
 """
 
@@ -40,11 +47,53 @@ def config_hash(config: Any) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def provenance(config: Any, device: torch.device) -> dict[str, Any]:
+def params_summary(params: Any) -> dict[str, Any]:
+    """Per-field values of a parameter dataclass of batched tensors.
+
+    A field that is the same for every machine is stored as that value;
+    one that varies is stored as its minimum, mean and maximum.
+    """
+    out: dict[str, Any] = {}
+    for f in dataclasses.fields(params):
+        value: torch.Tensor = getattr(params, f.name)
+        if bool((value == value[:1]).all()):
+            out[f.name] = value[0].tolist()
+        else:
+            v = value.double()
+            out[f.name] = {"min": v.min(dim=0).values.tolist(),
+                           "mean": v.mean(dim=0).tolist(),
+                           "max": v.max(dim=0).values.tolist()}
+    return out
+
+
+def params_hash(params: Any) -> str:
+    """SHA-256 over every machine's parameter values, field by field."""
+    h = hashlib.sha256()
+    for f in dataclasses.fields(params):
+        value: torch.Tensor = getattr(params, f.name)
+        h.update(f.name.encode())
+        h.update(json.dumps(value.cpu().tolist()).encode())
+    return h.hexdigest()
+
+
+def machine_provenance(dynamics: Any, params: Any) -> dict[str, Any]:
+    """Which plant a rollout ran against: model class and parameters."""
+    cls = type(dynamics)
+    return {
+        "dynamics": f"{cls.__module__}.{cls.__qualname__}",
+        "params_sha256": params_hash(params),
+        "params": params_summary(params),
+    }
+
+
+def provenance(config: Any, device: torch.device, dynamics: Any = None,
+               params: Any = None) -> dict[str, Any]:
     """Reproduction metadata for a run, without host identifiers."""
     from iron2field import __version__
 
     status = _git("status", "--porcelain")
+    machine = None if dynamics is None or params is None else machine_provenance(
+        dynamics, params)
     return {
         "package_version": __version__,
         "git_commit": _git("rev-parse", "HEAD"),
@@ -54,6 +103,7 @@ def provenance(config: Any, device: torch.device) -> dict[str, Any]:
         "device": str(device),
         "board": os.environ.get("IRON2FIELD_BOARD", "unlabelled"),
         "config_sha256": config_hash(config),
+        "machine": machine,
         "started_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 

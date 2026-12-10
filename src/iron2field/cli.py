@@ -31,7 +31,7 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
     torch.set_num_threads(args.threads)
     env = registry.make(args.task, num_envs=args.num_envs, device=args.device)
     policy = policies.build(args.policy, env, seed=args.seed)
-    prov = provenance(env.cfg, env.device)
+    prov = provenance(env.cfg, env.device, env.dynamics, env.params)
     out = run_episodes(env, policy, args.episodes, args.seed)
     episodes = out["episodes"]
     record = {
@@ -48,7 +48,9 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
         "config": dataclasses.asdict(env.cfg),
         "provenance": prov,
     }
-    path = write_record(Path(args.out), record)
+    out_path = Path(args.out) if args.out else Path(
+        "runs") / f"{args.task}_{args.policy}_s{args.seed}.json"
+    path = write_record(out_path, record)
     delivered = record["summary"]["delivered"]
     print(f"{args.policy}: delivered {delivered['mean']:.3f} m^3 per episode "
           f"(n={delivered['n']}), record {path}")
@@ -98,7 +100,9 @@ def build_parser() -> argparse.ArgumentParser:
     roll.add_argument("--policy", default="scripted", choices=["zero", "random", "scripted"])
     roll.add_argument("--episodes", type=int, default=1, help="episodes per environment")
     roll.add_argument("--seed", type=int, default=0)
-    roll.add_argument("--out", required=True, help="path of the JSON run record")
+    roll.add_argument("--out", default=None,
+                      help="path of the JSON run record (default: runs/<task>_<policy>_s<seed>"
+                           ".json; runs/ is ignored, copy kept records into reports/)")
     roll.set_defaults(func=_cmd_rollout)
 
     bench = sub.add_parser("bench", help="measure environment throughput")
