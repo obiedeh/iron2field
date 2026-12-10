@@ -18,7 +18,7 @@ flowchart TB
     subgraph Controllers["Controllers: act(obs) only"]
         S[Scripted cycle]
         M["Sampling MPC (planned)"]
-        L["Learned policies (planned)"]
+        L["Learned policies: PPO, SAC"]
     end
     SH["Safety shield: action filter (planned)"]
     subgraph Env["Environment"]
@@ -48,9 +48,10 @@ flowchart TB
 | Machine model | `iron2field.machine` | implemented (nominal model) | `MachineSpec` (design data), `SiteGeometry`, `MachineState`, `MachineParams`, the `Dynamics` contract, `NominalExcavator`. | Compute rewards or decide episode ends. |
 | Task | `iron2field.tasks` | implemented | Initial-state and scenario sampling, named reward terms, the observation and its layout (`OBS_LAYOUT`). | Integrate physics. |
 | Environment | `iron2field.envs` | implemented | Batching, seeding, auto-reset, episode statistics, the vector-env interface. | Contain physics or reward logic. |
-| Controllers | `iron2field.control`, `iron2field.policies` | scripted cycle implemented; MPC and learned policies planned | Map observations to commands. | Read simulator state. |
+| Controllers | `iron2field.control`, `iron2field.policies` | scripted cycle implemented; MPC planned | Map observations to commands. | Read simulator state. |
+| Learners | `iron2field.algos` | PPO and SAC implemented | Train against the vector-env interface, checkpoint the agent with its observation statistics, evaluate the mean action as a `Policy`. | Read simulator state, or evaluate on training or validation scenarios. |
 | Safety | `iron2field.safety` | planned | Action filters between any controller and the machine, with every intervention logged. | Change the task's reward. |
-| Evaluation | `iron2field.records`, `iron2field.rollout` | run records and rollouts implemented; paired comparisons planned | Run records with provenance; per-episode results. | Report a number not written to a record. |
+| Evaluation | `iron2field.records`, `iron2field.rollout`, `iron2field.evaluation` | run records, rollouts and the safety gate implemented; paired comparisons planned | Run records with provenance; per-episode results; the safety gate. | Report a number not written to a record. |
 
 Packages marked planned do not exist yet; they are created with their first tested implementation.
 
@@ -86,6 +87,10 @@ Training sums the terms; evaluation reports each one, so a policy cannot hide a 
 ### Controllers (`iron2field.policies.Policy`)
 
 `act(obs) -> command` and `reset_idx(idx)`. A controller sees the observation and the machine's design data (`MachineSpec`), never `MachineState`. A planning controller (MPC) will receive a state estimate built from the observation and plan with its own model: the nominal or a fitted model, never the plant it is evaluated on. Otherwise a learned-versus-classical comparison would be against an oracle.
+
+### Learners (`iron2field.algos`)
+
+`ppo.train` and `sac.train` take an environment, a frozen settings dataclass (defaults are the study's), a step budget and a seed, and return an agent: an `nn.Module` with a `RunningNorm` and `mean_action(obs)`. Both treat `terminated | truncated` as the end of the return; SAC stores `info["final_obs"]` as the next observation of a finished row. Training calls `stagger_episodes` once after reset so episodes do not all end on the same step; evaluation never does. `runner.train_and_evaluate` adds the validation curve, the checkpoint (`iron2field.checkpoint/1`, with settings and observation statistics) and the run record, whose `training` block holds the settings, their SHA-256, the checkpoint's SHA-256 and the curve. Evaluation wraps the agent in `DeterministicPolicy` and goes through `run_episodes`, so learned and reference policies are scored by the same code on the same scenarios.
 
 ### Environment (`iron2field.envs`)
 

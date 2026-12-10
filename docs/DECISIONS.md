@@ -29,3 +29,15 @@ and is out of scope here.
   the new `machine` field is an addition, absent from records written
   before it.
 
+## 2026-12-10: training spreads episode phase; evaluation does not
+
+Every `ExcavatorDig-v0` episode lasts exactly 1,200 steps, so after one reset
+all 4,096 training episodes would end on the same step forever, and each
+24-step PPO batch would see one slice of the shift while SAC's replay mixes
+them all. That would handicap PPO for a harness reason, not an algorithmic
+one. Training therefore sets each environment's step count to a random point
+of the episode once after reset (`stagger_episodes`); only the first episode
+of each environment is shortened. Evaluation and validation start every
+episode at step 0, so their scenarios stay paired with the reference
+records. The protocol lists this under its fixed settings.
+

@@ -16,7 +16,7 @@ A policy that scores well in simulation has not moved any dirt yet. iron2field i
 There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
 > [!NOTE]
-> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested. No policy has been trained and no result is reported yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
+> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented for the first study. No training result is reported yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
 An EmbodiedEdge project.
 
@@ -29,6 +29,10 @@ pip install -e ".[dev]"
 iron2field list                                   # registered tasks
 iron2field rollout --policy scripted --num-envs 16   # writes runs/ExcavatorDig-v0_scripted_s0.json
 iron2field bench --num-envs 1024 --steps 200      # environment throughput
+
+# PPO or SAC with the study's settings (4,096 envs on the GPU, 100M steps):
+iron2field train --algo ppo --seed 0              # checkpoint + runs/ExcavatorDig-v0_ppo_t0_s1000.json
+iron2field evaluate --checkpoint runs/checkpoints/ExcavatorDig-v0_ppo_t0.pt
 ```
 
 ```python
@@ -64,8 +68,9 @@ flowchart LR
 | Task: scenarios, four named reward terms, observation layout | [`tasks`](src/iron2field/tasks) | implemented |
 | Vector environment and task registry | [`envs`](src/iron2field/envs), [`registry`](src/iron2field/registry.py) | implemented |
 | Controllers: scripted cycle on observations only | [`control`](src/iron2field/control) | implemented |
-| Run records and the `iron2field` command | [`records`](src/iron2field/records.py), [`cli`](src/iron2field/cli.py) | implemented |
-| Learned policies, sampling MPC, held-out plant, system identification, safety shield, Isaac Lab adapter | | planned |
+| Run records, safety gate and the `iron2field` command | [`records`](src/iron2field/records.py), [`evaluation`](src/iron2field/evaluation.py), [`cli`](src/iron2field/cli.py) | implemented |
+| Learners: PPO and SAC on the batched environment, checkpoint, evaluation and run record | [`algos`](src/iron2field/algos) | implemented, no result yet |
+| Sampling MPC, held-out plant, system identification, safety shield, Isaac Lab adapter | | planned |
 
 The design of record, with every contract and the reasons behind it, is [docs/architecture.md](docs/architecture.md). Three decisions shape everything else:
 
@@ -86,7 +91,7 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 ## Method
 
-- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study, proposed: [PPO vs SAC](docs/experiments/ppo_vs_sac_v0.md).
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study, approved with a declared pilot: [PPO vs SAC](docs/experiments/ppo_vs_sac_v0.md).
 - Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
 - Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, the machine model and a hash of its parameters, seeds and a board label. Host names are never recorded.
 - Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.
