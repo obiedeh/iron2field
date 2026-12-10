@@ -21,7 +21,8 @@ Reward has four named terms, reported separately in ``info``:
 * operator quality: material spilled outside the truck (m^3).
 
 Physical simplifications are listed in ``NOT_CLAIMED.md`` and in the
-``hydraulics``, ``kinematics`` and ``soil`` docstrings. Material is a scalar fill volume, not particles.
+``hydraulics``, ``kinematics`` and ``soil`` docstrings. Material is a scalar
+fill volume, not particles.
 """
 
 from __future__ import annotations
@@ -37,7 +38,12 @@ from iron2field.hydraulics import (
     cylinder_velocity,
     spool_step,
 )
-from iron2field.kinematics import ArmGeometry, gravity_torque, joint_points, tip_jacobian
+from iron2field.kinematics import (
+    ArmGeometry,
+    gravity_torque,
+    joint_points,
+    tip_jacobian,
+)
 from iron2field.soil import SoilParams, cutting_force, fill_rate, scoop_speed
 
 
@@ -104,7 +110,7 @@ class ExcavatorDigEnv:
         self.cfg = cfg or DigTaskConfig()
         self.num_envs = num_envs
         self.device = torch.device(device)
-        self.max_steps = int(round(self.cfg.episode_seconds / self.cfg.dt))
+        self.max_steps = round(self.cfg.episode_seconds / self.cfg.dt)
         self.observation_shape = (OBS_DIM,)
         self.action_shape = (ACT_DIM,)
         def t(values):

@@ -43,7 +43,7 @@ class ScriptedDigger:
         full = fill >= 0.9 * cfg.bucket_capacity
 
         def at(values, tol=0.08):
-            """True where joints are within ``tol`` of the given targets."""
+            """Return True where joints are within ``tol`` of the given targets."""
             return ((q - q.new_tensor(values)).abs() < tol).all(dim=-1)
 
         reach = (0.15, -1.1, -0.9)

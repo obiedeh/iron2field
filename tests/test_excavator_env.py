@@ -12,7 +12,7 @@ def test_shapes_and_finite_values():
     obs, _ = env.reset(seed=1)
     assert obs.shape == (4, OBS_DIM)
     act = torch.rand(4, ACT_DIM) * 2 - 1
-    obs, rew, term, trunc, info = env.step(act)
+    obs, rew, _term, _trunc, info = env.step(act)
     assert obs.shape == (4, OBS_DIM) and rew.shape == (4,)
     assert torch.isfinite(obs).all() and torch.isfinite(rew).all()
     assert set(info["reward_terms"]) == {"productivity", "safety", "machine_health",

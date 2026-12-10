@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Tooling: ruff rule set (docstrings, imports, bugbear, pyupgrade), strict
+  mypy configuration, package metadata, dev extras and dynamic version.
 - Run records (`iron2field.run/1`: per-episode results, config hash, git
   commit and dirty flag, board label, no host names), reference policies
   (zero, random, scripted) and the `iron2field` command (`list`, `rollout`,
