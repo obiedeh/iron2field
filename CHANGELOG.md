@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+- PPO vs SAC protocol proposed before any training
+  (`docs/experiments/ppo_vs_sac_v0.md`): budget, seeds, fixed settings,
+  safety gate and decision rules, with zero, random and scripted reference
+  records on 1,000 evaluation scenarios (`reports/baselines/2026-12-10/`).
 - Contracts before training: a seeded plant-noise stream passed to
   `Dynamics.step`, kept apart from the scenario stream; scenarios drawn on
   the CPU so a seed gives the same scenarios on every device (it did not
