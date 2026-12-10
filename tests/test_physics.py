@@ -142,3 +142,15 @@ def test_fill_rate_is_swept_area():
     out = fill_rate(torch.tensor([0.4, -0.1]), torch.tensor([2.0, 2.0]), 1.0)
     assert math.isclose(out[0].item(), 0.8, rel_tol=1e-6)
     assert out[1] == 0
+
+
+def test_scoop_speed_counts_only_motion_into_the_cavity():
+    """Teeth pointing down: dragging toward the machine fills, plunging does not."""
+    from iron2field.soil import scoop_speed
+
+    angle = torch.tensor([-math.pi / 2] * 3)
+    velocity = torch.tensor([[-1.0, 0.0], [0.0, -1.0], [1.0, 0.0]])
+    out = scoop_speed(velocity, angle)
+    assert math.isclose(out[0].item(), 1.0, abs_tol=1e-6)
+    assert abs(out[1].item()) < 1e-6
+    assert out[2].item() == 0.0

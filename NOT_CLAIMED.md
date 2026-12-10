@@ -7,7 +7,11 @@ Updated 2026-12-10.
   compressibility, leakage or friction; the soil N factors are fixed constants,
   not a failure-wedge solution; material is a scalar fill volume; bucket
   retention uses a cavity-angle threshold, not bucket geometry; a load beyond
-  relief holds the cylinder rather than back-driving it.
+  relief holds the cylinder rather than back-driving it; the Reece adhesion
+  term is left out; cylinder moment arms are constant, not linkage geometry;
+  the swing has no inertia, so no stop-distance figure can come from this
+  model yet; only the bucket tip is checked against the person, not the boom
+  or stick; the ground surface never changes as material is removed.
 - The scripted cycle as a performance reference. It is a solvability check,
   not tuned for productivity, and it ignores the person.
 - Any behaviour of a real machine. All planned work is simulation until a

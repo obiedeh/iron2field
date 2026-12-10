@@ -59,3 +59,27 @@ def test_scripted_cycle_delivers_material():
     assert final is not None
     assert (final["delivered"] > 1.0).all()
     assert (final["spilled"] < 0.1 * final["delivered"]).all()
+
+
+def test_extension_crowds_stick_and_curls_bucket():
+    """Positive stick and bucket spools extend their cylinders: stick in, curl."""
+    env = ExcavatorDigEnv(1)
+    env.reset(seed=0)
+    env.q[:] = torch.tensor([[0.9, -1.2, 0.0]])
+    start = env.q.clone()
+    for _ in range(10):
+        env.step(torch.tensor([[0.0, 1.0, 1.0, 0.0]]))
+    assert env.q[0, 1] < start[0, 1]
+    assert env.q[0, 2] < start[0, 2]
+
+
+def test_curl_against_soil_loads_the_cap_side():
+    """With the bucket in the ground, curling reports load on the cap area."""
+    env = ExcavatorDigEnv(1)
+    env.reset(seed=0)
+    env.swing[:] = 0.0
+    env.q[:] = torch.tensor([[0.15, -1.6, -0.6]])
+    env.step(torch.tensor([[0.0, 0.0, 1.0, 0.0]]))
+    assert env.tip_world()[1][0] < 0
+    assert env.spool[0, 2] > 0
+    assert env.pressure_fraction[0, 2] > 0

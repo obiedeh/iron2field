@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+- Dig task fixes before any training: signed moment arms so crowd and curl
+  extend their cylinders (cap side), fill only from motion into the bucket
+  cavity, cutting resistance against the intended motion (no stall chatter),
+  pressure fraction clamped for reward and observations; torch in CI.
 - Excavator dig-and-load task: batched valve-controlled hydraulics, boom, stick
   and bucket kinematics with swing, earthmoving-equation soil resistance,
   four reward terms, scripted reference cycle, analytic physics tests and

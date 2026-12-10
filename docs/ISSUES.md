@@ -25,3 +25,18 @@ removed or rewritten; a later entry corrects an earlier one.
    alternates. Open: resistance against the commanded direction, or an
    implicit solve. Pressure fractions above 1.0 in the records are the load
    the relief setting cannot hold, not a real pressure.
+4. **Stick and bucket driven on the rod side.** After the backhoe change,
+   crowd and curl were decreasing joint angles, but extension still mapped to
+   increasing angles, so digging retracted the stick and bucket cylinders onto
+   their smaller rod areas. The 1.16-of-relief stall in item 3 was a rod-side
+   figure. Cause: unsigned moment arms. Fix: signed moment arms, so extension
+   crowds the stick and curls the bucket on the cap side, with a test.
+5. **Bucket filled in any direction.** Fill accrued on tip speed regardless of
+   direction, so plunging teeth-first filled the bucket; the scripted drag
+   lasted 4 steps because the reach had already filled it. Fix: fill counts
+   only tip motion toward the cavity opening. Scripted drag now takes about
+   75 steps per episode (16 environments, seed 0).
+6. **Item 3 fixed.** Cutting resistance now opposes the motion the current
+   spool openings would produce under gravity alone, so a stalled cylinder
+   keeps meeting the soil. The reward and observations clamp the pressure
+   fraction at 1.2; values above 1.0 still mean a stall.

@@ -1,19 +1,21 @@
 """Bucket and soil interaction: cutting resistance and bucket fill.
 
-Cutting resistance uses the fundamental earthmoving equation (Reece, "The
-fundamental equation of earth-moving mechanics", Proc. Inst. Mech. Eng. 179,
-1964; McKyes, *Soil Cutting and Tillage*, 1985):
+Cutting resistance uses the fundamental earthmoving equation (Reece, 1964,
+"The fundamental equation of earth-moving mechanics"; McKyes, 1985, *Soil
+Cutting and Tillage*), without its adhesion term:
 
     F = w * (gamma * g * d^2 * N_gamma + c * d * N_c + q * d * N_q)
 
 for tool width ``w``, cutting depth ``d``, soil unit weight ``gamma * g``,
 cohesion ``c`` and surcharge ``q``. The N factors depend on rake angle and
 soil friction; here they are fixed constants per soil, not computed from a
-failure-wedge solution, and that is a stated simplification. The force acts
-against the tip's velocity and only while the tip is below the ground.
+failure-wedge solution, and that is a stated simplification. The environment
+applies the force against the tip's intended motion, only while the tip is
+below the ground.
 
-Fill grows with the area the tip sweeps below ground (depth times distance
-travelled, times width) until the bucket is full.
+Fill grows with the area the tip sweeps below ground (depth times the
+distance travelled toward the cavity opening, times width) until the bucket
+is full. Motion along the teeth or sideways does not fill the bucket.
 """
 
 from __future__ import annotations
@@ -52,3 +54,14 @@ def fill_rate(depth: torch.Tensor, tip_speed: torch.Tensor,
               width: float) -> torch.Tensor:
     """Volume per second swept into the bucket (m^3/s) while below ground."""
     return width * depth.clamp(min=0.0) * tip_speed
+
+
+def scoop_speed(tip_velocity: torch.Tensor, bucket_angle: torch.Tensor) -> torch.Tensor:
+    """Tip speed toward the bucket cavity opening, zero when moving away.
+
+    ``tip_velocity`` is (..., 2) in the boom plane (radial, height). For a
+    backhoe bucket whose teeth point along ``bucket_angle``, the cavity opens
+    toward ``bucket_angle - pi/2``.
+    """
+    cavity = torch.stack((torch.sin(bucket_angle), -torch.cos(bucket_angle)), -1)
+    return (tip_velocity * cavity).sum(dim=-1).clamp(min=0.0)

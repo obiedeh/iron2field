@@ -80,6 +80,8 @@ class ScriptedDigger:
         swing_target = torch.where((p == SWING_OUT) | (p == DUMP),
                                    torch.full_like(swing, cfg.truck_angle),
                                    torch.where(p == LIFT, swing, torch.zeros_like(swing)))
-        joint_cmd = (self.gain * (target - q)).clamp(-1, 1)
+        # Signed moment arms: a positive spool command moves a joint in the
+        # direction of its arm's sign.
+        joint_cmd = (self.gain * (target - q) * torch.sign(env._arms[:3])).clamp(-1, 1)
         swing_cmd = (self.gain * (swing_target - swing)).clamp(-1, 1)
         return torch.cat((joint_cmd, swing_cmd.unsqueeze(-1)), dim=-1)

@@ -1,8 +1,8 @@
 """Valve-controlled hydraulic actuators, batched over environments.
 
 The model is the quasi-static valve and load relation for a critically centred
-spool valve driving a cylinder (Merritt, *Hydraulic Control Systems*, 1967,
-chapter 5): load flow through the metering orifice is
+spool valve driving a cylinder (Merritt, 1967, *Hydraulic Control Systems*):
+load flow through the metering orifice is
 
     Q = Kv * x * sqrt(max(Ps - sign(x) * P_L, 0))
 

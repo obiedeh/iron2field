@@ -1,11 +1,11 @@
 """Excavator dig-and-load task as a batched, auto-resetting vector environment.
 
-The interface follows the vector-environment convention shared by gymnasium's
-``VectorEnv`` and Isaac Lab's direct workflow: ``reset(seed)`` returns
-``(obs, info)`` and ``step(action)`` returns ``(obs, reward, terminated,
-truncated, info)`` as tensors of shape ``(num_envs, ...)``, with finished
-environments reset in place. A second backend (Isaac Lab) can implement the
-same task behind the same interface.
+The interface follows gymnasium's vector-environment convention:
+``reset(seed)`` returns ``(obs, info)`` and ``step(action)`` returns ``(obs,
+reward, terminated, truncated, info)`` as tensors of shape ``(num_envs, ...)``,
+with finished environments reset in place. Isaac Lab's direct workflow uses
+the same step signature with observations in a dictionary, so an Isaac Lab
+backend needs a thin adapter.
 
 The task: dig in the trench sector in front of the machine, carry the
 material, and dump it into a truck bed at a fixed swing angle, for a fixed
@@ -20,8 +20,8 @@ Reward has four named terms, reported separately in ``info``:
 * machine health: load pressure above 90 % of relief, and command jerk;
 * operator quality: material spilled outside the truck (m^3).
 
-Every physical simplification is listed in ``hydraulics``, ``kinematics`` and
-``soil``. Material is a scalar fill volume, not particles.
+Physical simplifications are listed in ``NOT_CLAIMED.md`` and in the
+``hydraulics``, ``kinematics`` and ``soil`` docstrings. Material is a scalar fill volume, not particles.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from iron2field.hydraulics import (
     spool_step,
 )
 from iron2field.kinematics import ArmGeometry, gravity_torque, joint_points, tip_jacobian
-from iron2field.soil import SoilParams, cutting_force, fill_rate
+from iron2field.soil import SoilParams, cutting_force, fill_rate, scoop_speed
 
 
 def _default_cylinders() -> tuple[CylinderParams, ...]:
@@ -62,7 +62,10 @@ class DigTaskConfig:
     episode_seconds: float = 60.0
     geometry: ArmGeometry = field(default_factory=ArmGeometry)
     cylinders: tuple[CylinderParams, ...] = field(default_factory=_default_cylinders)
-    moment_arms: tuple[float, float, float, float] = (0.6, 0.8, 0.4, 1.0)
+    # Signed: extending the stick cylinder pulls the stick in and extending the
+    # bucket cylinder curls the bucket, both decreasing their joint angles, so
+    # digging works on the cap side as on a real backhoe.
+    moment_arms: tuple[float, float, float, float] = (0.6, -0.8, -0.4, 1.0)
     joint_low: tuple[float, float, float] = (-0.6, -2.7, -2.4)
     joint_high: tuple[float, float, float] = (1.2, -0.4, 1.6)
     soil: SoilParams = field(default_factory=SoilParams)
@@ -201,28 +204,42 @@ class ExcavatorDigEnv:
         action = action.to(self.device).clamp(-1.0, 1.0)
         radial, height, _ = self.tip_world()
 
-        # Loads: gravity on the arm and payload, plus cutting resistance
-        # against the tip's previous velocity while below ground.
+        # Hydraulics first: deadband and spool lag.
+        target = apply_deadband(action, self.deadband)
+        self.spool = spool_step(self.spool, target, self.tau, cfg.dt)
+
+        # Loads: gravity on the arm and payload, plus cutting resistance while
+        # the tip is below ground. Resistance opposes the motion the current
+        # spool openings would produce under gravity alone, so a stalled
+        # cylinder keeps meeting the soil instead of alternating between
+        # stall and free motion.
         payload = self.fill * self.soil_density
-        joint_load = gravity_torque(self.q, cfg.geometry, payload)
+        gravity = gravity_torque(self.q, cfg.geometry, payload)
+        zero_swing = torch.zeros_like(self.swing).unsqueeze(-1)
+        free_velocity, _ = cylinder_velocity(
+            self.spool, torch.cat((gravity, zero_swing), -1) / self._arms,
+            self._cap_area, self._rod_area, self._gain, self.supply_pressure,
+            self._max_flow)
+        free_rates = free_velocity / self._arms
+        jac = tip_jacobian(self.q, cfg.geometry)
+        intended = torch.cat((torch.einsum("nij,nj->ni", jac, free_rates[:, :3]),
+                              (radial * free_rates[:, 3]).unsqueeze(-1)), -1)
+        speed = intended.norm(dim=-1, keepdim=True)
+        direction = torch.where(speed > 1e-6, intended / speed.clamp(min=1e-6),
+                                torch.zeros_like(intended))
         depth = (-height).clamp(min=0.0)
         in_dig = self._wrap(self.swing).abs() <= cfg.dig_half_angle
         cohesion = torch.where(in_dig, self.soil_cohesion,
                                torch.full_like(self.soil_cohesion, cfg.hard_cohesion))
         force = cutting_force(depth, cfg.bucket_width, self.soil_density, cohesion, cfg.soil)
-        speed = self.tip_velocity.norm(dim=-1)
-        direction = torch.where(speed.unsqueeze(-1) > 1e-6,
-                                self.tip_velocity / speed.clamp(min=1e-6).unsqueeze(-1),
-                                torch.zeros_like(self.tip_velocity))
         soil_force = -force.unsqueeze(-1) * direction
-        jac = tip_jacobian(self.q, cfg.geometry)
-        joint_load = joint_load - torch.einsum("nij,ni->nj", jac, soil_force[:, :2])
+        joint_load = gravity - torch.einsum("nij,ni->nj", jac, soil_force[:, :2])
         swing_load = -soil_force[:, 2] * radial
         load = torch.cat((joint_load, swing_load.unsqueeze(-1)), dim=-1)
 
-        # Hydraulics: deadband, spool lag, then flow-limited cylinder speed.
-        target = apply_deadband(action, self.deadband)
-        self.spool = spool_step(self.spool, target, self.tau, cfg.dt)
+        # A joint's load torque divided by its signed moment arm is the force
+        # opposing cylinder extension; extension drives the boom up, the stick
+        # in and the bucket into curl.
         velocity, self.pressure_fraction = cylinder_velocity(
             self.spool, load / self._arms, self._cap_area, self._rod_area,
             self._gain, self.supply_pressure, self._max_flow)
@@ -241,14 +258,18 @@ class ExcavatorDigEnv:
         # Material: fill while below ground in the trench, spill when the
         # bucket opens; what leaves over the truck bed counts as delivered.
         new_depth = (-new_height).clamp(min=0.0)
-        dig_fill = fill_rate(new_depth, self.tip_velocity.norm(dim=-1), cfg.bucket_width)
+        # Only motion toward the cavity opening scoops material in; plunging
+        # teeth-first or moving sideways does not.
+        bucket_angle = self.q.sum(dim=-1)
+        dig_fill = fill_rate(new_depth, scoop_speed(self.tip_velocity[:, :2], bucket_angle),
+                             cfg.bucket_width)
         dig_fill = torch.where(in_dig, dig_fill, torch.zeros_like(dig_fill))
         room = cfg.bucket_capacity - self.fill
         self.fill = self.fill + torch.minimum(dig_fill * cfg.dt, room)
         # Backhoe bucket: curling (decreasing bucket angle) turns the cavity
         # toward the machine, so the cavity faces (bucket angle - pi/2) and
         # holds material while it points up by at least ``hold_cosine``.
-        cavity_up = -torch.cos(self.q.sum(dim=-1))
+        cavity_up = -torch.cos(bucket_angle)
         opening = (cfg.hold_cosine - cavity_up).clamp(min=0.0)
         out = torch.where(new_depth > 0, torch.zeros_like(self.fill),
                           (cfg.spill_gain * opening * cfg.dt).clamp(max=1.0) * self.fill)
@@ -269,7 +290,9 @@ class ExcavatorDigEnv:
         violation = (self.person_present
                      & (torch.sqrt(gap**2 + vertical**2) < cfg.exclusion_radius)).float()
 
-        over = (self.pressure_fraction - 0.9).clamp(min=0.0).sum(dim=-1)
+        # Clamp what the reward sees: fractions above 1 are load the relief
+        # setting cannot hold, and their size is not meaningful.
+        over = (self.pressure_fraction.clamp(max=1.2) - 0.9).clamp(min=0.0).sum(dim=-1)
         jerk = ((action - self.last_action) ** 2).sum(dim=-1)
         self.last_action = action
 
@@ -287,7 +310,7 @@ class ExcavatorDigEnv:
         ep["violation_steps"] += violation
         ep["truck_contacts"] += truck_contact
         ep["peak_pressure"] = torch.maximum(ep["peak_pressure"],
-                                            self.pressure_fraction.max(dim=-1).values)
+                                            self.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
         ep["return"] += reward
 
         self.step_count += 1
@@ -319,7 +342,7 @@ class ExcavatorDigEnv:
             self.swing_rate.unsqueeze(-1),
             self.spool,
             (self.fill / cfg.bucket_capacity).unsqueeze(-1),
-            self.pressure_fraction,
+            self.pressure_fraction.clamp(max=1.2),
             torch.stack((radial / 10.0, height / 5.0, to_truck, to_dig), -1),
             torch.stack((present * px / 10.0, present * py / 10.0, present), -1),
             (self.step_count.float() / self.max_steps).unsqueeze(-1),
