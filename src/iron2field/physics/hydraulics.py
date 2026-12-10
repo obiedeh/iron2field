@@ -54,7 +54,7 @@ class CylinderParams:
     @property
     def valve_gain(self) -> float:
         """Kv such that full opening at zero load gives ``no_load_speed``."""
-        return self.no_load_speed * self.cap_area / self.supply_pressure**0.5
+        return float(self.no_load_speed * self.cap_area / self.supply_pressure**0.5)
 
 
 def apply_deadband(command: torch.Tensor, deadband: torch.Tensor) -> torch.Tensor:

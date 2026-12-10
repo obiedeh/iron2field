@@ -7,11 +7,8 @@ from typing import Any
 
 import torch
 
-from iron2field.envs.excavator_dig import ExcavatorDigEnv
+from iron2field.envs.excavator_dig import EPISODE_KEYS, ExcavatorDigEnv
 from iron2field.policies import Policy
-
-EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
-                "peak_pressure", "return")
 
 
 def run_episodes(env: ExcavatorDigEnv, policy: Policy, episodes_per_env: int,
@@ -21,13 +18,13 @@ def run_episodes(env: ExcavatorDigEnv, policy: Policy, episodes_per_env: int,
     Returns per-episode tensors keyed as in ``EPISODE_KEYS``, plus the number
     of environment steps and the wall time.
     """
-    env.reset(seed=seed)
+    obs, _ = env.reset(seed=seed)
     policy.reset_idx(torch.arange(env.num_envs, device=env.device))
     results: dict[str, list[torch.Tensor]] = {k: [] for k in EPISODE_KEYS}
     steps = 0
     start = time.perf_counter()
     for _ in range(episodes_per_env * env.max_steps):
-        _, _, _, _, info = env.step(policy.act())
+        obs, _, _, _, info = env.step(policy.act(obs))
         steps += env.num_envs
         if "final_episode" in info:
             for key in EPISODE_KEYS:

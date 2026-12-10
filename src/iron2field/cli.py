@@ -59,17 +59,17 @@ def _cmd_bench(args: argparse.Namespace) -> int:
     """Measure environment steps per second with seeded random actions."""
     torch.set_num_threads(args.threads)
     env = registry.make(args.task, num_envs=args.num_envs, device=args.device)
-    env.reset(seed=0)
+    obs, _ = env.reset(seed=0)
     policy = policies.RandomPolicy(env, seed=0)
     for _ in range(10):
-        env.step(policy.act())
+        obs, *_ = env.step(policy.act(obs))
     if env.device.type == "cuda":
         torch.cuda.synchronize()
     import time
 
     start = time.perf_counter()
     for _ in range(args.steps):
-        env.step(policy.act())
+        obs, *_ = env.step(policy.act(obs))
     if env.device.type == "cuda":
         torch.cuda.synchronize()
     wall = time.perf_counter() - start

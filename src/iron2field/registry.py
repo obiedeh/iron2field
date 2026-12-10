@@ -12,7 +12,7 @@ from typing import Any
 
 import torch
 
-from iron2field.envs.excavator_dig import DigTaskConfig, ExcavatorDigEnv
+from iron2field.envs.excavator_dig import DigEnvConfig, ExcavatorDigEnv
 
 EnvFactory = Callable[..., ExcavatorDigEnv]
 
@@ -35,8 +35,9 @@ def make(task_id: str, num_envs: int = 1, device: str | torch.device = "cpu",
          **overrides: Any) -> ExcavatorDigEnv:
     """Build ``num_envs`` environments of ``task_id`` on ``device``.
 
-    Keyword overrides replace fields of the task's config, for example
-    ``make("ExcavatorDig-v0", 64, episode_seconds=30.0)``.
+    Keyword overrides replace top-level fields of the environment config,
+    for example ``make("ExcavatorDig-v0", 64, episode_seconds=30.0)`` or
+    ``make("ExcavatorDig-v0", 64, task=DigTaskParams(person_probability=1.0))``.
     """
     try:
         factory = _REGISTRY[task_id]
@@ -48,7 +49,7 @@ def make(task_id: str, num_envs: int = 1, device: str | torch.device = "cpu",
 def _excavator_dig_v0(num_envs: int, device: str | torch.device,
                       **overrides: Any) -> ExcavatorDigEnv:
     """Excavator dig-and-load, version 0."""
-    return ExcavatorDigEnv(num_envs, DigTaskConfig(**overrides), device=device)
+    return ExcavatorDigEnv(num_envs, DigEnvConfig(**overrides), device=device)
 
 
 register("ExcavatorDig-v0", _excavator_dig_v0)

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 import torch
 
-from iron2field.kinematics import GRAVITY
+from iron2field.physics.kinematics import GRAVITY
 
 
 @dataclass(frozen=True)

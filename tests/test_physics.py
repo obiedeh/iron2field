@@ -4,14 +4,14 @@ import math
 
 import torch
 
-from iron2field.hydraulics import (
+from iron2field.physics.hydraulics import (
     CylinderParams,
     apply_deadband,
     cylinder_velocity,
     spool_step,
 )
-from iron2field.kinematics import ArmGeometry, gravity_torque, joint_points, tip_jacobian
-from iron2field.soil import SoilParams, cutting_force, fill_rate
+from iron2field.physics.kinematics import ArmGeometry, gravity_torque, joint_points, tip_jacobian
+from iron2field.physics.soil import SoilParams, cutting_force, fill_rate
 
 CYL = CylinderParams(cap_area=0.02, rod_area=0.012, supply_pressure=30e6,
                      no_load_speed=0.3, max_flow=1.0)
@@ -146,7 +146,7 @@ def test_fill_rate_is_swept_area():
 
 def test_scoop_speed_counts_only_motion_into_the_cavity():
     """Teeth pointing down: dragging toward the machine fills, plunging does not."""
-    from iron2field.soil import scoop_speed
+    from iron2field.physics.soil import scoop_speed
 
     angle = torch.tensor([-math.pi / 2] * 3)
     velocity = torch.tensor([[-1.0, 0.0], [0.0, -1.0], [1.0, 0.0]])

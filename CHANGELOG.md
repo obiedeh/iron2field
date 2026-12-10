@@ -2,6 +2,13 @@
 
 ## 2026-12-10
 
+- Architecture: split into `physics` (primitives), `machine` (design data,
+  state, per-machine parameters, pure `Dynamics` contract, nominal model with
+  a command delay line), `tasks` (scenarios, reward terms, observation
+  layout), `envs` (batching and auto-reset) and `control` (scripted cycle on
+  observations only). Controllers take `act(obs)`. Rollouts reproduce the
+  previous version bit for bit. Design of record in `docs/architecture.md`;
+  strict mypy passes.
 - Tooling: ruff rule set (docstrings, imports, bugbear, pyupgrade), strict
   mypy configuration, package metadata, dev extras and dynamic version.
 - Run records (`iron2field.run/1`: per-episode results, config hash, git
