@@ -1,56 +1,119 @@
+<div align="center">
+
 # iron2field
 
-**A policy that scores well in simulation has not moved any dirt yet.** iron2field trains learned control for heavy equipment (excavators first) and asks of every result: how much of the score survives a plant the policy was not trained on, and why the rest was lost.
+**Learned control for heavy hydraulic machines, judged by what survives transfer, not by what scores in training.**
 
-There is no real machine here. The stand-in is a held-out simulated plant with dynamics the training model cannot represent, so every transfer result in this repository is sim-to-sim and says so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
+[![ci](https://github.com/obiedeh/iron2field/actions/workflows/ci.yml/badge.svg)](https://github.com/obiedeh/iron2field/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.10 | 3.12](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
+![Typed](https://img.shields.io/badge/typing-mypy%20strict-informational)
 
-An EmbodiedEdge project. Apache-2.0.
+</div>
 
-> **Status, 2026-12-10: scaffold only.** No task, policy or result exists yet. A section is added here when its first measured result lands. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
+A policy that scores well in simulation has not moved any dirt yet. iron2field trains and evaluates control for excavators and asks of every result: how much of the score survives a machine the policy was not trained on, and why the rest was lost.
 
-## Excavator dig-and-load task (implemented, not yet trained)
+There is no real machine here. The stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository is sim-to-sim and says so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
-A batched simulation of a 20 t class backhoe excavator in plain PyTorch, so it runs on CPU while the GPU is busy, behind gymnasium's vector-environment interface (`reset(seed)`, `step(action)` returning observation, reward, terminated, truncated, info, with in-place auto-reset). An Isaac Lab backend would need a thin adapter for its dictionary observations.
+> [!NOTE]
+> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested. No policy has been trained and no result is reported yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
-- **Actuators** ([hydraulics.py](src/iron2field/physics/hydraulics.py)): boom, stick and bucket cylinders and the swing motor as valve-controlled actuators: orifice flow against load pressure, cap and rod areas, pump flow limit, stall at relief, command deadband and spool lag. Extension raises the boom, crowds the stick and curls the bucket, so digging works on the cap side as on a real backhoe.
-- **Arm** ([kinematics.py](src/iron2field/physics/kinematics.py)): planar boom, stick and bucket on a swing axis, tip Jacobian, gravity loads from point masses and the payload.
-- **Soil** ([soil.py](src/iron2field/physics/soil.py)): cutting resistance from the fundamental earthmoving equation with fixed N factors, bucket fill from area swept toward the cavity opening, hard ground outside the trench sector.
-- **Task** ([excavator_dig.py](src/iron2field/envs/excavator_dig.py)): dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s episodes at 20 Hz, a person in the swing path in half the episodes. Four reward terms reported separately: productivity (m^3 delivered), safety (exclusion-zone steps and truck contact), machine health (pressure above 90 % of relief, command jerk), operator quality (m^3 spilled).
-- **Scripted cycle** ([scripted.py](src/iron2field/control/scripted.py)): a state machine with proportional joint control. It is the solvability check in the test suite and the first classical reference. It ignores the person, so it is not a safety baseline.
+An EmbodiedEdge project.
 
-No training run and no measured result yet.
+## Quick start
 
-## The four questions
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # or a CUDA build
+pip install -e ".[dev]"
 
-Every result in this repository answers them, from committed records only.
+iron2field list                                   # registered tasks
+iron2field rollout --policy scripted --num-envs 16 --out reports/scratch/scripted.json
+iron2field bench --num-envs 1024 --steps 200      # environment throughput
+```
 
-1. **What ran, and on what.** Simulator, versions, policy and training recipe, board. Pending.
-2. **How the pipeline works.** Task, observations, actions, reward terms, training and scoring. Pending.
-3. **Issues found and their causes.** Every error is kept in [docs/ISSUES.md](docs/ISSUES.md), never cleaned up.
-4. **Each optimization with its measured before and after.** Pending.
+```python
+import iron2field
+from iron2field.control import ScriptedDigger
+
+env = iron2field.make("ExcavatorDig-v0", num_envs=64)
+obs, info = env.reset(seed=0)
+controller = ScriptedDigger(env.num_envs, env.cfg.machine, env.cfg.site)
+
+for _ in range(env.max_steps):
+    obs, reward, terminated, truncated, info = env.step(controller.act(obs))
+    if "final_episode" in info:
+        controller.reset_idx(info["final_index"])
+        print(info["final_episode"]["delivered"])     # m^3 per finished episode
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Controller<br/>act(obs)"] --> E["Vector env<br/>batching, auto-reset"]
+    E --> T["Task<br/>scenarios, reward terms, observation"]
+    E --> D["Dynamics<br/>pure step(state, command, params)"]
+    D --> P["Physics primitives<br/>valves, arm, soil"]
+    E --> R["Run records<br/>provenance, per-episode results"]
+```
+
+| Layer | Package | Status |
+|---|---|---|
+| Physics primitives: valve-controlled cylinders, arm kinematics and gravity, soil cutting and fill | [`physics`](src/iron2field/physics) | implemented |
+| Machine model: design data, state, per-machine parameters, pure `Dynamics` contract, nominal excavator with a command delay line | [`machine`](src/iron2field/machine) | implemented |
+| Task: scenarios, four named reward terms, observation layout | [`tasks`](src/iron2field/tasks) | implemented |
+| Vector environment and task registry | [`envs`](src/iron2field/envs), [`registry`](src/iron2field/registry.py) | implemented |
+| Controllers: scripted cycle on observations only | [`control`](src/iron2field/control) | implemented |
+| Run records and the `iron2field` command | [`records`](src/iron2field/records.py), [`cli`](src/iron2field/cli.py) | implemented |
+| Learned policies, sampling MPC, held-out plant, system identification, safety shield, Isaac Lab adapter | | planned |
+
+The design of record, with every contract and the reasons behind it, is [docs/architecture.md](docs/architecture.md). Three decisions shape everything else:
+
+- **Dynamics are pure functions of state.** Everything that evolves, including the command delay line, lives in `MachineState`. A planner can roll candidate commands forward from a copy, and system identification can replay a log through any model.
+- **Controllers see observations, never simulator state.** The same interface serves a scripted cycle, a planner and a learned policy, and a planner plans with its own model, never with the plant it is scored on.
+- **Reward is a set of named terms.** Productivity, safety, machine health and operator quality are reported separately, so a policy cannot hide a safety cost inside a productivity gain.
+
+## The task: `ExcavatorDig-v0`
+
+Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s episodes at 20 Hz, with a person in the swing path in half the episodes. Four spool commands in, 26 observations out. Full specification: [docs/tasks/excavator_dig_v0.md](docs/tasks/excavator_dig_v0.md).
+
+| Reward term | Measures |
+|---|---|
+| productivity | m^3 delivered into the truck |
+| safety | steps inside the person's exclusion radius, truck-bed contact |
+| machine health | load pressure above 90 % of relief, command jerk |
+| operator quality | m^3 spilled |
 
 ## Method
 
-- Pass and fail bars are written before the run, never fitted to it.
-- Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios, with the test named.
-- A simulation number is never reported as a field number. Where a sim-to-real gap is measured, both numbers and the gap are shown.
-- Weights, checkpoints and videos stay out of git; records cite them by SHA-256 and size.
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run.
+- Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
+- Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, seeds and a board label. Host names are never recorded.
+- Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.
 
-## Layout
+## The four questions
 
-```text
-src/iron2field/   Package (empty until the first measured module)
-tests/            Pytest suite, runs on a CPU-only machine
-docs/             Decision log and issues log
-```
+Every result here will answer them from committed records.
 
-## Tests
+1. **What ran, and on what.** Pending: no training run yet.
+2. **How the pipeline works.** [docs/architecture.md](docs/architecture.md) and the task specification.
+3. **Issues found and their causes.** Every one is kept in [docs/ISSUES.md](docs/ISSUES.md).
+4. **Each optimization with its measured before and after.** Pending.
+
+## Development
 
 ```bash
-pip install -e ".[dev]"
+ruff check src tests
+mypy
 pytest
 ```
 
-## Change log
+CI runs lint, strict type checks, tests on Python 3.10 and 3.12 (CPU only) and a package build. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-See [CHANGELOG.md](CHANGELOG.md).
+## Citation
+
+See [CITATION.cff](CITATION.cff).
+
+## License
+
+Apache-2.0. Change log: [CHANGELOG.md](CHANGELOG.md).

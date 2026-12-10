@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+- Project surface: README rewrite (quick start, architecture, status by
+  layer, method), task specification for `ExcavatorDig-v0`, CONTRIBUTING,
+  SECURITY, CITATION.cff, pull request template, pre-commit hooks, and CI
+  split into lint, strict type check, tests with coverage on Python 3.10 and
+  3.12, and package build.
 - Architecture: split into `physics` (primitives), `machine` (design data,
   state, per-machine parameters, pure `Dynamics` contract, nominal model with
   a command delay line), `tasks` (scenarios, reward terms, observation
