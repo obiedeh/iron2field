@@ -58,4 +58,15 @@ removed or rewritten; a later entry corrects an earlier one.
    person, entering the exclusion zone in about 30 % of episodes. Open, on
    purpose: it stays the fixed reference, and a learned policy must beat it on
    delivery and on safety.
+9. **Items 7 and 8 quoted numbers without run records.** The GPU failure
+   rates in item 8 (1.1 %, 0.6 %, 0.7 % over 4,096 starts per seed), its
+   "about 30 %", and the 100-environment comparison in item 7 came from
+   one-off scripts, not records. The recorded figures are: scripted policy
+   on evaluation seed 1000, 1,000 scenarios, delivers under 1 m^3 in 0.6 % of
+   episodes and enters the exclusion zone in 29.9 %
+   (`reports/baselines/2026-12-10/ExcavatorDig-v0_scripted_s1000.json`); the
+   same evaluation on the GPU
+   (`ExcavatorDig-v0_scripted_s1000_cuda.json`) matches it episode by
+   episode within the records' rounding of 1e-6. Fix: numbers are quoted from
+   records only.
 

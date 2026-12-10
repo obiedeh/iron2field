@@ -5,7 +5,12 @@
 - PPO vs SAC protocol proposed before any training
   (`docs/experiments/ppo_vs_sac_v0.md`): budget, seeds, fixed settings,
   safety gate and decision rules, with zero, random and scripted reference
-  records on 1,000 evaluation scenarios (`reports/baselines/2026-12-10/`).
+  records on 1,000 evaluation scenarios (`reports/baselines/2026-12-10/`),
+  and the scripted evaluation repeated on the GPU, matching the CPU record
+  within its rounding. Two-sided p = 0.10 for the n = 3 comparison, and the
+  winner must pass the safety gate. Random policy draws actions on the CPU,
+  so a seed gives the same actions on every device. Issue 9 corrects
+  unrecorded numbers in issues 7 and 8.
 - Contracts before training: a seeded plant-noise stream passed to
   `Dynamics.step`, kept apart from the scenario stream; scenarios drawn on
   the CPU so a seed gives the same scenarios on every device (it did not
@@ -13,10 +18,8 @@
   episode; the time limit is terminal for learning (decision log); run
   records name the dynamics class and hash its `MachineParams`; `rollout`
   writes to `runs/` by default; a committed regression fixture checks `-v0`
-  rollouts within float tolerance. CPU rollouts unchanged bit for bit. GPU
-  checked once on rtx-5090-workstation: about 2.4 million env-steps/s at
-  4,096 environments, per-episode results within 1e-6 of the CPU over 100
-  scenarios. Issues 7 and 8.
+  rollouts within float tolerance. CPU rollouts unchanged bit for bit.
+  Issues 7 to 9.
 - Wording matches what exists: README and package description no longer
   say the project trains or that the held-out plant exists; GPU marked
   untested; no release date before a release. Ruff pinned to one version in

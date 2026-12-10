@@ -47,14 +47,17 @@ class RandomPolicy:
     """Uniform random spool commands from a seeded generator."""
 
     def __init__(self, env: ExcavatorDigEnv, seed: int = 0) -> None:
-        """Bind to an environment with its own generator."""
+        """Bind to an environment with its own CPU generator.
+
+        Drawing on the CPU gives the same actions for a seed on every device.
+        """
         self.env = env
-        self.generator = torch.Generator(device=env.device).manual_seed(seed)
+        self.generator = torch.Generator().manual_seed(seed)
 
     def act(self, obs: torch.Tensor) -> torch.Tensor:
         """Uniform commands in [-1, 1]."""
-        u = torch.rand(self.env.num_envs, ACT_DIM, generator=self.generator,
-                       device=self.env.device)
+        u = torch.rand(self.env.num_envs, ACT_DIM, generator=self.generator).to(
+            self.env.device)
         return 2.0 * u - 1.0
 
     def reset_idx(self, idx: torch.Tensor) -> None:

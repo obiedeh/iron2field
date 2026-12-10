@@ -16,9 +16,18 @@ Commit fd30022, `rtx-5090-workstation`, CPU, evaluation seed 1000, 1,000 scenari
 | random | 0.000 | 4.2 % | 0.00 | 0.003 |
 | scripted | 2.907 (0.226) | 29.9 % | 0.00 | 0.075 |
 
-The zero policy's 0.3 % are scenarios where the person starts inside the zone, so some violations cannot be avoided. The scripted cycle ignores the person and fails to deliver in 0.6 % of scenarios (issue 8).
+The zero policy's 0.3 % are three scenarios where the person stands inside the zone around the resting bucket from the first step; a policy could avoid them only by moving away. The scripted cycle ignores the person and delivers under 1 m^3 in 0.6 % of scenarios (issues 8 and 9). The same scripted evaluation on the GPU (`ExcavatorDig-v0_scripted_s1000_cuda.json`, commit f05c41a) matches the CPU record episode by episode within the records' rounding of 1e-6.
 
-Throughput on the same board: about 2.4 million env-steps/s at 4,096 environments on the GPU (environment only, random actions).
+Throughput on the same board, from `iron2field bench` output (not a run record): about 2.4 million env-steps/s at 4,096 environments on the GPU, environment only, random actions.
+
+## Open before approval
+
+The random policy delivers nothing in 1,000 episodes, productivity is paid only when material lands in the truck, and these settings have not been piloted. Both algorithms may fail to learn within the budget, and tuning is not allowed inside this protocol. Two ways to approve:
+
+1. as written, accepting "neither learns" as a possible result; or
+2. with a declared pilot first: one short run per algorithm on seeds 100 and 101, never reported as a result, used only to set the settings below, which are then frozen before seeds 0 to 2 run.
+
+Reward shaping is out of scope either way: a change to the reward is a new task id.
 
 ## Fixed before any run
 
@@ -43,5 +52,5 @@ A run passes the gate on the evaluation scenarios when all three hold:
 ## Decision rules (n = 3 per algorithm)
 
 - **Against the scripted reference.** An algorithm beats the scripted reference when all three of its runs pass the gate and each delivers more than 2.907 m^3 per episode. When all three pass the gate and the mean delivery over its runs is at least 90 % of 2.907 m^3, the result is "safer than the reference at comparable delivery". Anything else is "does not beat the reference".
-- **PPO against SAC.** One algorithm is better when every one of its three runs ranks above every one of the other's three, ranking a run that fails the gate below any run that passes it and otherwise by mean delivery. Under no difference, this ordering has a probability of 1 in 20 (one-sided exact test, p = 0.05). Any other ordering is reported as "no difference shown at n = 3", with all six numbers.
+- **PPO against SAC.** One algorithm is better when all three of its runs pass the gate and every one of them ranks above every one of the other's three, ranking a run that fails the gate below any run that passes it and otherwise by mean delivery. No direction is named in advance, so under no difference either algorithm sweeps with probability 2 in 20 (two-sided exact test, p = 0.10). Three runs per side cannot reach p = 0.05 two-sided; this is the strongest claim n = 3 allows. Any other ordering is reported as "no difference shown at n = 3", with all six numbers.
 - Every run is reported, including failed ones, each from its run record.
