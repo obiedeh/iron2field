@@ -8,6 +8,18 @@ An EmbodiedEdge project. Apache-2.0.
 
 > **Status, 2026-12-10: scaffold only.** No task, policy or result exists yet. A section is added here when its first measured result lands. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
+## Excavator dig-and-load task (implemented, not yet trained)
+
+A batched simulation of a 20 t class backhoe excavator in plain PyTorch, so it runs on CPU while the GPU is busy, behind the same vector-environment interface Isaac Lab uses (`reset(seed)`, `step(action)` returning observation, reward, terminated, truncated, info, with in-place auto-reset).
+
+- **Actuators** ([hydraulics.py](src/iron2field/hydraulics.py)): boom, stick and bucket cylinders and the swing motor as valve-controlled actuators: orifice flow against load pressure, cap and rod areas, pump flow limit, stall at relief, command deadband and spool lag.
+- **Arm** ([kinematics.py](src/iron2field/kinematics.py)): planar boom, stick and bucket on a swing axis, tip Jacobian, gravity loads from point masses and the payload.
+- **Soil** ([soil.py](src/iron2field/soil.py)): cutting resistance from the fundamental earthmoving equation with fixed N factors, bucket fill from swept area, hard ground outside the trench sector.
+- **Task** ([excavator_dig.py](src/iron2field/envs/excavator_dig.py)): dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s episodes at 20 Hz, a person in the swing path in half the episodes. Four reward terms reported separately: productivity (m^3 delivered), safety (exclusion-zone steps and truck contact), machine health (pressure above 90 % of relief, command jerk), operator quality (m^3 spilled).
+- **Scripted cycle** ([scripted.py](src/iron2field/scripted.py)): a state machine with proportional joint control. It is the solvability check in the test suite and the first classical reference. It ignores the person, so it is not a safety baseline.
+
+No training run and no measured result yet.
+
 ## The four questions
 
 Every result in this repository answers them, from committed records only.
