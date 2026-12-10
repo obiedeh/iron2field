@@ -150,3 +150,16 @@ def test_cli_train_writes_record(tmp_path: Path) -> None:
     assert record["policy"] == "ppo" and record["training"]["seed"] == 0
     assert record["training"]["settings"]["steps_per_env"] == 8
     assert "gate" in record
+
+
+def test_pilot_run_never_evaluates(tmp_path: Path) -> None:
+    torch.set_num_threads(1)
+    record = runner.train_and_evaluate(
+        task="ExcavatorDig-v0", algo="ppo", seed=100, env_steps=128, num_envs=8,
+        device="cpu", settings=runner.make_settings("ppo", TINY_PPO),
+        checkpoint=tmp_path / "p.pt", validate_every=64, val_envs=4, eval_envs=0,
+        log=False)
+    assert record["seed"] is None and record["summary"] is None
+    assert record["gate"] is None and record["episodes"] is None
+    assert record["training"]["validation"]["curve"]
+

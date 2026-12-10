@@ -8,7 +8,8 @@ One run of the comparison protocol, end to end:
 2. save the final agent as a checkpoint;
 3. evaluate the final agent with its mean action on the evaluation scenarios
    (``eval_seed``, one episode in each of ``eval_envs`` environments), the
-   same pairing the reference records use;
+   same pairing the reference records use; ``eval_envs=0`` skips it, for a
+   pilot that must not see the evaluation scenarios;
 4. return a run record with the evaluation, the safety gate, the training
    settings and their hash, the checkpoint's SHA-256 and the curve.
 """
@@ -151,20 +152,27 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             "act_dim": env.action_shape[0], "settings": dataclasses.asdict(settings)}
     agent.eval()
     sha = save_checkpoint(checkpoint, agent, meta)
-    out = evaluate(agent, task, device, eval_envs, eval_seed)
-    episodes = out["episodes"]
+    evaluation: dict[str, Any] = {
+        "seed": None, "num_envs": 0, "episodes_per_env": 0, "summary": None,
+        "gate": None, "episodes": None, "env_steps": 0, "wall_seconds": 0.0}
+    if eval_envs > 0:
+        out = evaluate(agent, task, device, eval_envs, eval_seed)
+        episodes = out["episodes"]
+        evaluation = {
+            "seed": eval_seed,
+            "num_envs": eval_envs,
+            "episodes_per_env": 1,
+            "summary": {k: summarize(v) for k, v in episodes.items()},
+            "gate": safety_gate(episodes),
+            "episodes": {k: [round(x, 6) for x in v.tolist()] for k, v in episodes.items()},
+            "env_steps": out["env_steps"],
+            "wall_seconds": round(out["wall_seconds"], 3),
+        }
     return {
         "task_id": task,
         "lane": "simulation",
         "policy": algo,
-        "seed": eval_seed,
-        "num_envs": eval_envs,
-        "episodes_per_env": 1,
-        "summary": {k: summarize(v) for k, v in episodes.items()},
-        "gate": safety_gate(episodes),
-        "episodes": {k: [round(x, 6) for x in v.tolist()] for k, v in episodes.items()},
-        "env_steps": out["env_steps"],
-        "wall_seconds": round(out["wall_seconds"], 3),
+        **evaluation,
         "training": {
             "protocol": protocol,
             "algo": algo,

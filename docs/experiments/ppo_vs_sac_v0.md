@@ -25,7 +25,7 @@ Throughput on the same board, from `iron2field bench` output (not a run record):
 The random policy delivers nothing in 1,000 episodes and productivity is paid only when material lands in the truck, so both algorithms may fail to learn within the budget. The protocol was approved with a pilot first:
 
 - **Runs.** Both algorithms, settings as written below, training seeds 100 and 101: four runs. Each uses the full budget of 100 million environment steps, because a GPU check measured about 3 minutes per PPO run and 7 per SAC run, and a shorter pilot could miss learning that starts late.
-- **What it reads.** Only the validation curve (seed 2000, 200 scenarios). The pilot never evaluates on seed 1000, and no pilot number is reported as a result.
+- **What it reads.** Only the validation curve (seed 2000, 200 scenarios). The pilot never evaluates on seed 1000 (`iron2field train --eval-envs 0`), and no pilot number is reported as a result.
 - **What "learns" means.** Mean validation delivery at the end of the run of at least 0.29 m^3 per episode (10 % of the scripted reference) on both pilot seeds.
 - **Outcome.** If both algorithms learn, the settings below freeze unchanged and seeds 0 to 2 run. If either does not, the pilot stops and is reported to the owner with its curves. Any change of settings is then the owner's decision, gets the same budget of trials for both algorithms, may touch only learning rate, PPO steps per environment and entropy weight, SAC updates per vector step, random-action steps and initial entropy weight, and is written here before seeds 0 to 2 run.
 

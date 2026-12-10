@@ -87,6 +87,9 @@ def _cmd_train(args: argparse.Namespace) -> int:
         val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol)
     out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s1000.json"
     path = write_record(out_path, record)
+    if record["summary"] is None:
+        print(f"{args.algo} seed {args.seed}: trained, not evaluated, record {path}")
+        return 0
     delivered = record["summary"]["delivered"]["mean"]
     gate = "passes" if record["gate"]["passes"] else "fails"
     print(f"{args.algo} seed {args.seed}: delivered {delivered:.3f} m^3 per episode, "
@@ -168,7 +171,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="override a protocol setting (recorded with its hash)")
     train.add_argument("--validate-every", type=int, default=10_000_000)
     train.add_argument("--val-envs", type=int, default=200)
-    train.add_argument("--eval-envs", type=int, default=1000)
+    train.add_argument("--eval-envs", type=int, default=1000,
+                       help="evaluation scenarios on seed 1000; 0 skips evaluation (pilot)")
     train.add_argument("--protocol", default=None,
                        help="protocol label stored in the record, e.g. ppo_vs_sac_v0")
     train.add_argument("--checkpoint-dir", default="runs/checkpoints")

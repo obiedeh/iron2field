@@ -12,7 +12,8 @@
   re-evaluates a checkpoint. `iron2field.evaluation.safety_gate` scores the
   three gate conditions and is now in every rollout record too. Training
   envs spread their episode phase once after reset (decision log). PPO vs
-  SAC protocol approved with a declared pilot, defined before it ran.
+  SAC protocol approved with a declared pilot, defined before it ran;
+  `train --eval-envs 0` trains without touching the evaluation scenarios.
 - PPO vs SAC protocol proposed before any training
   (`docs/experiments/ppo_vs_sac_v0.md`): budget, seeds, fixed settings,
   safety gate and decision rules, with zero, random and scripted reference
