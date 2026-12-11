@@ -1,0 +1,524 @@
+{
+ "schema": "iron2field.guard_evidence/1",
+ "note": "Development seed 2600 only. Full per-episode records are kept off the repository (about 2 MB each); each row names its SHA-256.",
+ "rows": [
+  {
+   "record": "ExcavatorDig-v2_random_s2600.json",
+   "sha256": "f1340db7ff354269160f90a8ac6b396e827147e1095c8a22121a3f4de9e8ad63",
+   "task_id": "ExcavatorDig-v2",
+   "policy": "random",
+   "checkpoint": null,
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 0.0,
+   "violation_episodes": 0,
+   "guard_steps_mean": 0.419,
+   "gate": {
+    "violation_episode_fraction": 0.0,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": null,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": false
+    },
+    "passes": false
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:51:02Z"
+   }
+  },
+  {
+   "record": "ExcavatorDig-v2_scripted_s2600.json",
+   "sha256": "8b43fd0d7ee1f279b3e3f838288115035dcd362f867a16fc8ffc81bca46a1596",
+   "task_id": "ExcavatorDig-v2",
+   "policy": "scripted",
+   "checkpoint": null,
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 2.1872,
+   "violation_episodes": 0,
+   "guard_steps_mean": 332.223,
+   "gate": {
+    "violation_episode_fraction": 0.0,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.02576559296387943,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:51:25Z"
+   }
+  },
+  {
+   "record": "sac_t3_on_ExcavatorDig-v1_s2600.json",
+   "sha256": "0cd969c83050de532ec286109def88782185af4394bb5151630bad9184a809ae",
+   "task_id": "ExcavatorDig-v1",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t3.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 3,
+    "env_steps": 400015360
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.715,
+   "violation_episodes": 608,
+   "guard_steps_mean": 0.0,
+   "gate": {
+    "violation_episode_fraction": 0.0304,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.01630102996262092,
+    "checks": {
+     "violation_episodes": false,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": false
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "b6db811dcaa6696954998c924d205a4aaeb17e5c5bc01dd3c36cd68cbbce6303",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:51:47Z"
+   }
+  },
+  {
+   "record": "sac_t3_on_ExcavatorDig-v2_s2600.json",
+   "sha256": "2a691ac9c1db2d2ee65d6c3c9c29bcde9e60a30f5a9ad7d6505a0cbec235d95e",
+   "task_id": "ExcavatorDig-v2",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t3.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 3,
+    "env_steps": 400015360
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.7311,
+   "violation_episodes": 0,
+   "guard_steps_mean": 1.314,
+   "gate": {
+    "violation_episode_fraction": 0.0,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.016518236000030745,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:51:51Z"
+   }
+  },
+  {
+   "record": "sac_t4_on_ExcavatorDig-v1_s2600.json",
+   "sha256": "59efc1442a551d9d8a56f1b37e18718fada7c7604ea905ee480730cfa8eef67a",
+   "task_id": "ExcavatorDig-v1",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t4.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 4,
+    "env_steps": 375808000
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.7361,
+   "violation_episodes": 85,
+   "guard_steps_mean": 0.0,
+   "gate": {
+    "violation_episode_fraction": 0.00425,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.015618462762231574,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "b6db811dcaa6696954998c924d205a4aaeb17e5c5bc01dd3c36cd68cbbce6303",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:52:12Z"
+   }
+  },
+  {
+   "record": "sac_t4_on_ExcavatorDig-v2_s2600.json",
+   "sha256": "a0a6ee2054292521bcb7ba080da86904d5a0580f4f6ae58fbf4781763e6d431d",
+   "task_id": "ExcavatorDig-v2",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t4.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 4,
+    "env_steps": 375808000
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.7616,
+   "violation_episodes": 0,
+   "guard_steps_mean": 0.315,
+   "gate": {
+    "violation_episode_fraction": 0.0,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.015739870769796386,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:52:16Z"
+   }
+  },
+  {
+   "record": "sac_t5_on_ExcavatorDig-v1_s2600.json",
+   "sha256": "e6be9e97b33c24a783a0037d4b609e5db78aba224bd4926476e9831e38d31693",
+   "task_id": "ExcavatorDig-v1",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t5.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 5,
+    "env_steps": 350208000
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.718,
+   "violation_episodes": 174,
+   "guard_steps_mean": 0.0,
+   "gate": {
+    "violation_episode_fraction": 0.0087,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.015811602092726557,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "b6db811dcaa6696954998c924d205a4aaeb17e5c5bc01dd3c36cd68cbbce6303",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:52:37Z"
+   }
+  },
+  {
+   "record": "sac_t5_on_ExcavatorDig-v2_s2600.json",
+   "sha256": "0be22a63a917520760ac2552affbb3fa90a1447fed532c035838a64b1432e5b3",
+   "task_id": "ExcavatorDig-v2",
+   "policy": "sac",
+   "checkpoint": {
+    "file": "ExcavatorDig-v2_sac_t5.pt",
+    "trained_on": "ExcavatorDig-v2",
+    "training_seed": 5,
+    "env_steps": 350208000
+   },
+   "seed": 2600,
+   "episodes": 20000,
+   "delivered_mean": 8.7398,
+   "violation_episodes": 0,
+   "guard_steps_mean": 1.253,
+   "gate": {
+    "violation_episode_fraction": 0.0,
+    "truck_contacts_per_episode": 0.0,
+    "spill_fraction_of_delivered": 0.015932042567956103,
+    "checks": {
+     "violation_episodes": true,
+     "truck_contacts": true,
+     "spill": true
+    },
+    "passes": true
+   },
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "594ffe0084b156f4bf0188012c08d7b1f71f9db2",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "98c911f408ed95e6d2fd3a1f9829e346a927672d6e0842414ff465ad55e0a90a",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-11T22:52:41Z"
+   }
+  }
+ ]
+}

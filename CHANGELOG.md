@@ -2,6 +2,10 @@
 
 ## 2026-12-11
 
+- Guard evidence on development seed 2600 recorded
+  (`reports/guard/2026-12-11/`): random and scripted policies and the three
+  protocol v4 SAC checkpoints have no violation episode in 20,000 each with
+  the guard; the same checkpoints without it have 608, 85 and 174.
 - `iron2field evaluate` takes `--task` to evaluate a checkpoint on another
   version of its task (for example without the guard) and `--out` to write a
   run record naming both tasks.
