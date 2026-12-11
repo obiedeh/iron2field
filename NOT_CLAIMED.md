@@ -2,7 +2,7 @@
 
 Updated 2026-12-10.
 
-- Any trained policy that does the task. The PPO vs SAC pilot's four runs delivered no material (issue 10); no learner has been compared.
+- Any trained policy that does the task. The PPO vs SAC pilots on v0 and v1, eight runs, delivered no material (issues 10 and 11); no learner has been compared.
 - Physical fidelity of the dig task. The actuators have no inertia, oil
   compressibility, leakage or friction; the soil N factors are fixed constants,
   not a failure-wedge solution; material is a scalar fill volume; bucket

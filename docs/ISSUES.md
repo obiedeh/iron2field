@@ -81,8 +81,15 @@ removed or rewritten; a later entry corrects an earlier one.
     penalties without completing a dig, since productivity pays only when
     material lands in the truck. Both learners pass a positive control on a
     dense-reward task (`tests/test_learners_learn.py`), which rules out a
-    learner that cannot learn at all. Open: the fix (a new task version with
-    staged reward or start states, demonstrations, or the null as the result)
-    is the owner's decision under a new protocol version; nothing is tuned
-    inside v0.
+    learner that cannot learn at all. Nothing is tuned inside v0. Next step:
+    `ExcavatorDig-v1` with potential-based shaping under protocol v1
+    (decision log).
+11. **Potential-based shaping alone does not get either learner to deliver.**
+    In the v1 pilot (`ExcavatorDig-v1`, same seeds, budget and settings as
+    the v0 pilot), validation delivery is 0.000 m^3 at every checkpoint of all
+    four runs and no training episode delivers
+    (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`). PPO's task return
+    ends near zero as in v0; SAC's ends lower (-0.547 and -2.883), so it
+    moves more but completes no cycle. Open: the next step is the owner's
+    decision under a new protocol version; nothing is tuned inside v1.
 

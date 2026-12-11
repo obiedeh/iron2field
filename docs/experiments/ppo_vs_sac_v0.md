@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v0
 
-Status: approved 2026-12-10 with the declared pilot (option 2 below). The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run and the settings below are unchanged; the next step is the owner's decision (see Pilot outcome). A later change is a new version of this file with its reason, and runs made under an older version are reported under that version.
+Status: approved 2026-12-10 with the declared pilot (option 2 below). The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run and the settings below are unchanged; the owner chose to continue on a shaped task version under [protocol v1](ppo_vs_sac_v1.md). A later change is a new version of this file with its reason, and runs made under an older version are reported under that version.
 
 ## Question
 
