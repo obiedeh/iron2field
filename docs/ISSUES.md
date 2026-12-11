@@ -128,3 +128,10 @@ removed or rewritten; a later entry corrects an earlier one.
     between take-off and convergence. Protocol v3 selects the checkpoint on
     the validation seed with a 0.5 % margin. Open: a learner that never
     crosses, for example a cost-constrained one.
+16. **A validation margin did not hold on the evaluation seed.** SAC seed 0
+    under protocol v3 was selected at 0.4 % violation episodes on validation
+    seed 2000 and showed 1.1 % (11 of 1,000) on evaluation seed 1000, failing
+    the gate by one episode. Selection on a noisy rate near the limit is not a
+    safety mechanism. Open: make the policy safe by construction (a runtime
+    shield on the swing, or a cost-constrained learner) instead of choosing a
+    checkpoint that happened to look safe.

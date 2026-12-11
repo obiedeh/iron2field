@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v1 with action hold, a phase-stratified curriculum and gate-filtered selection
 
-Status: written 2026-12-11, before any run under it, after an exploratory phase on development seeds only. A later change is a new version of this file with its reason.
+Status: written 2026-12-11, before any run under it, after an exploratory phase on development seeds only. Pilot and confirmatory runs finished the same day (see Pilot outcome and Outcome): SAC delivers about 2.9 times the scripted reference on all three seeds but one run fails the safety gate by one episode, so neither algorithm beats the reference under these rules. A later change is a new version of this file with its reason.
 
 ## Why a v3
 
@@ -55,6 +55,28 @@ Commit 9c72097, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/20
 | SAC, seed 101 | 2,666 s | 325.6M | 8.400 | yes |
 
 SAC learns on both pilot seeds, so seeds 0 to 2 run for both algorithms. SAC seed 101's last point had 1.2 % violation episodes on validation; the 0.5 % margin kept its 325.6M point instead. PPO seed 100 began to deliver in its last 25 million steps; PPO seed 101 did not deliver at any point.
+
+## Outcome (2026-12-11)
+
+Seeds 0 to 2, evaluation seed 1000, 1,000 scenarios each. Records and the `compare` output: `reports/results/2026-12-11/v3/`. Source at commit c7056b4 for all six runs (the protocol commit 9c72097 plus the scripted reference record). The three SAC records say `git_dirty: true`: the pilot records were being copied into `reports/` as untracked files when SAC started; no tracked file differed from c7056b4.
+
+| Algorithm | Seed | Selected checkpoint | Delivered, m^3/episode | Violation episodes | Truck contacts/episode | Spill / delivered | Gate |
+|---|---|---|---|---|---|---|---|
+| PPO | 0 | 25.1M | 0.000 | 0.2 % | 0.000 | n/a | passes |
+| PPO | 1 | 25.1M | 0.000 | 0.3 % | 0.000 | n/a | passes |
+| PPO | 2 | 300.3M | 3.983 | 0.3 % | 0.000 | 1.2 % | passes |
+| SAC | 0 | 375.8M | 8.388 | 1.1 % | 0.000 | 1.5 % | **fails** |
+| SAC | 1 | 375.8M | 8.414 | 0.5 % | 0.000 | 1.8 % | passes |
+| SAC | 2 | 250.9M | 8.283 | 0.3 % | 0.000 | 1.5 % | passes |
+
+Verdicts under `compare --rules v3`:
+
+- **PPO against the reference: does not beat the reference.** Two of three seeds never delivered from the task's starts (issue 14).
+- **SAC against the reference: does not beat the reference.** Every seed delivered about 2.9 times the reference's 2.907 m^3, but seed 0 had 11 of 1,000 evaluation episodes with a violation, one over the gate's limit of 10. Its selected checkpoint had 0.4 % on the validation seed, inside the 0.5 % margin (issue 16).
+- **PPO against SAC: no difference shown at n = 3** (p = 0.10 for a sweep; the ranking puts a failing run last, so SAC seed 0 ranks below every PPO run).
+- **Success as fixed before the phase: not met.** Neither algorithm beats the reference nor is safer at comparable delivery under these rules.
+
+Not changed after the fact: the selection rule, the margin, the seeds and the gate. A development continuation of PPO seed 201 to a billion steps also ended at 0.000 m^3, which supports issue 14.
 
 ## Safety gate and decision rules
 

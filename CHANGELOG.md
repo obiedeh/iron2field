@@ -2,6 +2,11 @@
 
 ## 2026-12-11
 
+- Protocol v3 outcome recorded (`reports/results/2026-12-11/v3/`, v3
+  document, README status, issue 16): SAC 8.39, 8.41 and 8.28 m^3 per
+  episode on evaluation seed 1000, seed 0 failing the gate with 1.1 %
+  violation episodes; PPO 0.00, 0.00 and 3.98. Neither beats the reference
+  under the v3 rules.
 - Protocol v3 pilot recorded (`reports/pilot/2026-12-11/v3/`): SAC learns
   on both pilot seeds (8.46 and 8.40 m^3 per episode on validation), PPO on
   neither (0.17 and 0.00), so seeds 0 to 2 run for both.
