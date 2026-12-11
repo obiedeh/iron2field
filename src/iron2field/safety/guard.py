@@ -1,0 +1,101 @@
+"""A machine-side guard that keeps the bucket tip out of the person's exclusion zone.
+
+The guard sits where a production machine's boundary limiting sits: in the
+machine controller, between whatever commands the machine (an operator, a
+scripted cycle or a learned policy) and the valves. It does not learn and
+does not read the commanding policy; it reads the machine state, the
+person's position and the machine model.
+
+Rule, at every control step: accept the incoming command only if the
+machine, after one step under that command followed by braking (zero
+command) for the length of the command delay line plus ``brake_steps``,
+keeps its bucket tip at least ``margin`` beyond the exclusion radius at
+every step. Otherwise send the brake instead.
+
+Why this holds: an accepted command was checked as "the commands already
+queued, then braking". Braking at the next step therefore follows a path
+that was already checked, so by induction the tip never enters the zone as
+long as the machine starts outside it, the model the guard uses is the model
+that moves the machine, and braking brings the machine to rest within the
+look-ahead. The task version that uses the guard never starts a tip inside
+the zone. With a different plant (randomized parameters, a learned model)
+the guarantee becomes a margin, and its size must be shown for that plant.
+
+Only machines whose tip is within ``screen`` metres of the zone's edge are
+checked, so the look-ahead costs little when the person is far away.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from dataclasses import dataclass
+from typing import Any
+
+import torch
+
+from iron2field.machine.dynamics import Dynamics, tip_world
+from iron2field.machine.params import MachineParams
+from iron2field.machine.state import MachineState
+from iron2field.tasks.dig import DigTaskParams, Scenario
+
+
+@dataclass(frozen=True)
+class GuardParams:
+    """Guard settings; part of the configuration hash of a guarded task."""
+
+    margin: float = 0.1
+    brake_steps: int = 8
+    screen: float = 4.0
+
+
+def take(batch: Any, rows: torch.Tensor) -> Any:
+    """Rows of a dataclass whose fields all have the batch as leading dimension."""
+    return type(batch)(**{f.name: getattr(batch, f.name)[rows]
+                          for f in dataclasses.fields(batch)})
+
+
+class ExclusionGuard:
+    """Filter commands so the bucket tip stays outside the exclusion zone."""
+
+    def __init__(self, params: GuardParams, task: DigTaskParams, dynamics: Dynamics,
+                 dt: float) -> None:
+        """Use ``dynamics``, the model that moves the machine, for the look-ahead."""
+        self.params, self.task, self.dynamics, self.dt = params, task, dynamics, dt
+        self.horizon = dynamics.spec.max_latency_steps + params.brake_steps
+
+    def clearance(self, state: MachineState, scenario: Scenario) -> torch.Tensor:
+        """Distance from the bucket tip to the zone's edge (m); +inf with no person."""
+        _, height, xy = tip_world(state.q, state.swing, self.dynamics.spec)
+        gap = (xy - scenario.person_xy).norm(dim=-1)
+        vertical = (height - self.task.person_height).clamp(min=0.0)
+        distance = torch.sqrt(gap**2 + vertical**2) - self.task.exclusion_radius
+        return torch.where(scenario.person_present, distance,
+                           torch.full_like(distance, float("inf")))
+
+    def check(self, state: MachineState, command: torch.Tensor, params: MachineParams,
+              scenario: Scenario) -> torch.Tensor:
+        """Whether one step of ``command`` then braking keeps the margin (per row)."""
+        brake = torch.zeros_like(command)
+        state, _ = self.dynamics.step(state, command, params, self.dt)
+        worst = self.clearance(state, scenario)
+        for _ in range(self.horizon):
+            state, _ = self.dynamics.step(state, brake, params, self.dt)
+            worst = torch.minimum(worst, self.clearance(state, scenario))
+        return worst >= self.params.margin
+
+    def filter(self, state: MachineState, command: torch.Tensor, params: MachineParams,
+               scenario: Scenario) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return the command to send and, per row, whether the guard braked."""
+        braked = torch.zeros(command.shape[0], dtype=torch.bool, device=command.device)
+        near = (self.clearance(state, scenario) < self.params.screen).nonzero().squeeze(-1)
+        if near.numel() == 0:
+            return command, braked
+        safe = self.check(take(state, near), command[near], take(params, near),
+                          take(scenario, near))
+        unsafe = near[~safe]
+        if unsafe.numel() == 0:
+            return command, braked
+        out = command.clone()
+        out[unsafe] = 0.0
+        braked[unsafe] = True
+        return out, braked

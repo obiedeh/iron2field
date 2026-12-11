@@ -2,6 +2,15 @@
 
 ## 2026-12-11
 
+- `ExcavatorDig-v2`: v1 plus a machine-side exclusion guard
+  (`iron2field.safety`, `ExclusionGuard`, `GuardParams`): a command is sent
+  only if one step of it followed by braking through the delay line and the
+  spool lag keeps the bucket tip 0.1 m outside the zone, else the guard
+  brakes. People drawn within 1 m of the start pose are redrawn. Episode
+  results gain `guard_steps` (zero for v0 and v1; their config hashes are
+  unchanged). On development seed 2600, 20,000 episodes each: random and
+  scripted policies have no violation under the guard. Tests in
+  `tests/test_guard.py`.
 - Protocol v3 outcome recorded (`reports/results/2026-12-11/v3/`, v3
   document, README status, issue 16): SAC 8.39, 8.41 and 8.28 m^3 per
   episode on evaluation seed 1000, seed 0 failing the gate with 1.1 %

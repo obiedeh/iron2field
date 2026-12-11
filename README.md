@@ -92,6 +92,8 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 `ExcavatorDig-v1` is the same task plus one potential-based `shaping` term that credits filling the bucket and carrying it toward the truck, without changing which policy is best ([protocol v1](docs/experiments/ppo_vs_sac_v1.md)). Dynamics, scenarios and the four terms above are identical, so delivery and safety compare across versions episode by episode.
 
+`ExcavatorDig-v2` adds a machine-side guard that sits between any controller and the valves and brakes when the next command could carry the bucket tip into the person's exclusion zone, checked by looking ahead through the command delay and spool lag with the machine model. On 20,000 development episodes each, a random policy and the scripted cycle (which enters the zone in about 30 % of episodes unguarded) had no violation under the guard; the scripted cycle delivers 2.19 m^3 instead of 2.91 because the guard holds it where its path crosses the person.
+
 ## Method
 
 - Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1` (pilot: neither learns) and [v2](docs/experiments/ppo_vs_sac_v2.md) with a training-only start curriculum and squashed PPO (pilot: neither learns). [v3](docs/experiments/ppo_vs_sac_v3.md) adds action hold, phase-stratified curriculum starts and gate-filtered checkpoint selection, fixed after an exploratory phase on development seeds.
