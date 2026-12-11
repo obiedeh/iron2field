@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v1
 
-Status: written 2026-12-10, before any run on `ExcavatorDig-v1`, after the owner chose this path following the v0 pilot. A later change is a new version of this file with its reason.
+Status: written 2026-12-10, before any run on `ExcavatorDig-v1`, after the owner chose this path following the v0 pilot. The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run (see Pilot outcome). A later change is a new version of this file with its reason.
 
 ## Why a v1
 
@@ -29,6 +29,19 @@ Everything under "Fixed before any run" in [protocol v0](ppo_vs_sac_v0.md) holds
 ## Pilot
 
 The same rule as v0: PPO and SAC on training seeds 100 and 101 at the full budget, reading only the validation curve. "Learns" means mean validation delivery of at least 0.29 m^3 per episode at the end of the run on both pilot seeds. If both learn, seeds 0 to 2 run with the settings unchanged. If either does not, the pilot stops and is reported to the owner; no weight is changed against pilot curves.
+
+## Pilot outcome (2026-12-10)
+
+Commit 0eae276, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`; checkpoints under `/mnt/backup/iron2field/pilot_v1/`, named in each record with their SHA-256.
+
+| Run | Steps | Training wall time | Validation delivery, every 10M steps | Validation task return at the end |
+|---|---|---|---|---|
+| PPO, seed 100 | 100.1M | 132 s | 0.000 at all ten points | -0.036 |
+| PPO, seed 101 | 100.1M | 126 s | 0.000 at all ten points | -0.043 |
+| SAC, seed 100 | 100.0M | 277 s | 0.000 at all ten points | -0.547 |
+| SAC, seed 101 | 100.0M | 278 s | 0.000 at all ten points | -2.883 |
+
+No training episode delivered material. Neither algorithm learns by the pilot's definition, so the protocol stops and the weights stay as written. Issue 11.
 
 ## Safety gate and decision rules
 

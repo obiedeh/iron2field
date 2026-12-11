@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+- PPO vs SAC pilot on `ExcavatorDig-v1` recorded
+  (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`): four 100M-step GPU
+  runs, none delivered material, so protocol v1 stops before seeds 0 to 2
+  (issue 11). README status, the four questions and NOT_CLAIMED updated.
 - `ExcavatorDig-v1`: v0 plus a potential-based `shaping` term (fill, and
   closeness of a loaded bucket to the dump pose; weights 3.0 and 4.0 derived
   from the scripted reference record), with its own config type so v0's

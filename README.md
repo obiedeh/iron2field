@@ -16,7 +16,7 @@ A policy that scores well in simulation has not moved any dirt yet. iron2field i
 There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
 > [!NOTE]
-> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented. The first study's pilot ran: neither learner delivered material in 100 million steps (issue 10), so no comparison result exists yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
+> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented. The first study's pilots ran on v0 and on the shaped v1: neither learner delivered material in 100 million steps on either (issues 10 and 11), so no comparison result exists yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
 An EmbodiedEdge project.
 
@@ -93,7 +93,7 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 ## Method
 
-- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1`.
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1` (pilot: neither learns).
 - Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
 - Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, the machine model and a hash of its parameters, seeds and a board label. Host names are never recorded.
 - Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.
@@ -102,7 +102,7 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 Every result here will answer them from committed records.
 
-1. **What ran, and on what.** Reference policies (zero, random, scripted; `reports/baselines/2026-12-10/`) and the PPO vs SAC pilot, four 100M-step GPU runs that delivered nothing (`reports/pilot/2026-12-10/`).
+1. **What ran, and on what.** Reference policies (zero, random, scripted; `reports/baselines/2026-12-10/`) and the PPO vs SAC pilots on `ExcavatorDig-v0` and `-v1`, eight 100M-step GPU runs that delivered nothing (`reports/pilot/2026-12-10/`).
 2. **How the pipeline works.** [docs/architecture.md](docs/architecture.md) and the task specification.
 3. **Issues found and their causes.** Every one is kept in [docs/ISSUES.md](docs/ISSUES.md).
 4. **Each optimization with its measured before and after.** Pending.
