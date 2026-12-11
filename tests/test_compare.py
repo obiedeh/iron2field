@@ -70,3 +70,28 @@ def test_cli_compare_prints_a_table(tmp_path: Path, capsys) -> None:
     text = capsys.readouterr().out
     assert "| ppo | 0 | 3.100 |" in text
     assert to_markdown(compare(load([Path(x) for x in paths]))) in text
+
+
+def test_v3_rules_do_not_let_a_mean_hide_a_seed_that_never_learned() -> None:
+    runs = [record("ppo", 0, 0.0), record("ppo", 1, 8.2), record("ppo", 2, 2.8)]
+    assert compare(runs)["against_reference"]["ppo"] == ("safer than the reference at "
+                                                        "comparable delivery")
+    assert compare(runs, rules="v3")["against_reference"]["ppo"] == (
+        "does not beat the reference")
+    even = [record("sac", s, 2.7) for s in range(3)]
+    assert compare(even, rules="v3")["against_reference"]["sac"] == (
+        "safer than the reference at comparable delivery")
+    with pytest.raises(ValueError):
+        compare(runs, rules="v9")
+
+
+def test_records_from_different_evaluation_seeds_are_refused(tmp_path: Path) -> None:
+    paths = []
+    for i, seed in enumerate((1000, 2600)):
+        rec = record("ppo", i, 3.0)
+        rec["seed"] = seed
+        p = tmp_path / f"{i}.json"
+        p.write_text(json.dumps(rec))
+        paths.append(p)
+    with pytest.raises(ValueError, match="seed"):
+        load(paths)

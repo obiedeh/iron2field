@@ -118,7 +118,8 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
                        start_bank_probability: float = 0.0, start_bank_seed: int = 3000,
                        start_bank_envs: int = 64,
                        start_bank_stratify: bool = False,
-                       select: str = "final") -> dict[str, Any]:
+                       select: str = "final",
+                       select_max_violation: float | None = None) -> dict[str, Any]:
     """Run one protocol run end to end and return its run record.
 
     ``start_bank_probability > 0`` installs the start-state curriculum on the
@@ -127,8 +128,12 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
     ``select`` picks the checkpoint that is saved and evaluated: ``final`` is
     the last update; ``gated_best`` is the validation point with the most
     delivery among those whose validation episodes pass the full safety gate,
-    falling back to the final update when none passes. Selection reads the
-    validation seed only, never the evaluation seed.
+    falling back to the final update when none passes. With
+    ``select_max_violation`` a point also needs at most that fraction of
+    validation episodes with a violation, a margin under the gate's limit
+    so that a kept checkpoint is unlikely to cross it on the evaluation
+    seed. Selection reads the validation seed only, never the evaluation
+    seed.
     """
     if select not in SELECTIONS:
         raise ValueError(f"select must be one of {SELECTIONS}, not {select!r}")
@@ -168,7 +173,10 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             **{k: round(v, 6) for k, v in stats.items()},
         }
         curve.append(point)
-        if gate["passes"] and point["val_delivered"] > best["delivered"]:
+        eligible = gate["passes"] and (
+            select_max_violation is None
+            or gate["violation_episode_fraction"] <= select_max_violation)
+        if eligible and point["val_delivered"] > best["delivered"]:
             best.update(delivered=point["val_delivered"], env_steps=steps,
                         state={k: v.detach().clone() for k, v in agent.state_dict().items()})
         if log:
@@ -225,7 +233,8 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             "settings_sha256": settings_hash(settings),
             "curriculum": None if curriculum is None else curriculum.describe(),
             "checkpoint": checkpoint.name,
-            "selection": {"rule": select, "env_steps": selected_steps,
+            "selection": {"rule": select, "max_violation": select_max_violation,
+                          "env_steps": selected_steps,
                           "gated_point_found": best["state"] is not None},
             "checkpoint_sha256": sha,
             "validation": {"seed": val_seed, "num_envs": val_envs, "curve": curve},

@@ -88,6 +88,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
         val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol,
         start_bank_probability=args.start_bank_prob, start_bank_seed=args.start_bank_seed,
         start_bank_stratify=args.start_bank_stratify, select=args.select,
+        select_max_violation=args.select_max_violation,
         val_seed=args.val_seed, eval_seed=args.eval_seed)
     out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s{args.eval_seed}.json"
     path = write_record(out_path, record)
@@ -121,7 +122,8 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     """Apply the comparison protocol's decision rules to evaluation records."""
     from iron2field.compare import compare, load, to_markdown
 
-    print(to_markdown(compare(load([Path(p) for p in args.records]))), end="")
+    result = compare(load([Path(p) for p in args.records]), rules=args.rules)
+    print(to_markdown(result), end="")
     return 0
 
 
@@ -196,6 +198,9 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--select", default="final", choices=["final", "gated_best"],
                        help="checkpoint to keep: last update, or best gate-passing "
                             "validation point")
+    train.add_argument("--select-max-violation", type=float, default=None,
+                       help="with gated_best, also require at most this fraction of "
+                            "validation episodes with a violation")
     train.add_argument("--val-seed", type=int, default=2000, help="validation scenario seed")
     train.add_argument("--eval-seed", type=int, default=1000, help="evaluation scenario seed")
     train.add_argument("--checkpoint-dir", default="runs/checkpoints")
@@ -213,6 +218,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     cmp_ = sub.add_parser("compare", help="apply the protocol's decision rules to records")
     cmp_.add_argument("records", nargs="+", help="evaluation run records (JSON)")
+    cmp_.add_argument("--rules", default="v0", choices=["v0", "v3"],
+                      help="decision rules: v0 (protocols v0 to v2) or v3 (each run, "
+                           "not the mean, reaches 90 %% of the reference)")
     cmp_.set_defaults(func=_cmd_compare)
 
     bench = sub.add_parser("bench", help="measure environment throughput")

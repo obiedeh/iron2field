@@ -8,7 +8,9 @@ rules allow, nothing stronger:
   safety gate and each delivers more than the reference; when every run
   passes and the mean delivery over runs is at least 90 % of the reference,
   it is "safer than the reference at comparable delivery"; otherwise it does
-  not beat the reference;
+  not beat the reference. Rules ``v3`` (protocol v3) ask each run, not the
+  mean, to reach 90 %, so a seed that never learned cannot hide behind one
+  that did;
 * **between two algorithms:** one is better when every one of its runs
   passes the gate and ranks above every run of the other, ranking a run that
   fails the gate below any run that passes and otherwise by mean delivery.
@@ -24,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 REFERENCE_DELIVERY = 2.907  # m^3 per episode, scripted, evaluation seed 1000
+RULES = ("v0", "v3")
 
 
 def load(paths: list[Path]) -> list[dict[str, Any]]:
@@ -34,6 +37,11 @@ def load(paths: list[Path]) -> list[dict[str, Any]]:
         if record.get("summary") is None or record.get("gate") is None:
             raise ValueError(f"{path} has no evaluation (a pilot record?)")
         records.append(record)
+    for key in ("task_id", "seed"):
+        values = {r.get(key) for r in records}
+        if len(values) > 1:
+            raise ValueError(f"records differ in {key}: {sorted(map(str, values))}; "
+                             "compare only runs evaluated on the same task and seed")
     return records
 
 
@@ -52,14 +60,17 @@ def run_row(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def against_reference(rows: list[dict[str, Any]],
-                      reference: float = REFERENCE_DELIVERY) -> str:
+                      reference: float = REFERENCE_DELIVERY, rules: str = "v0") -> str:
     """Verdict of one algorithm's runs against the reference delivery."""
+    if rules not in RULES:
+        raise ValueError(f"rules must be one of {RULES}, not {rules!r}")
     if not rows or not all(r["passes"] for r in rows):
         return "does not beat the reference"
     if all(r["delivered"] > reference for r in rows):
         return "beats the reference"
     mean = sum(r["delivered"] for r in rows) / len(rows)
-    if mean >= 0.9 * reference:
+    lowest = min(r["delivered"] for r in rows)
+    if (lowest if rules == "v3" else mean) >= 0.9 * reference:
         return "safer than the reference at comparable delivery"
     return "does not beat the reference"
 
@@ -81,15 +92,16 @@ def head_to_head(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> dict[str, 
 
 
 def compare(records: list[dict[str, Any]],
-            reference: float = REFERENCE_DELIVERY) -> dict[str, Any]:
+            reference: float = REFERENCE_DELIVERY, rules: str = "v0") -> dict[str, Any]:
     """Per-run rows, per-algorithm verdicts and, for two algorithms, the test."""
     rows = sorted((run_row(r) for r in records), key=lambda r: (r["algo"], r["seed"]))
     algos = sorted({r["algo"] for r in rows})
     by_algo = {name: [r for r in rows if r["algo"] == name] for name in algos}
     out: dict[str, Any] = {
         "reference_delivery": reference,
+        "rules": rules,
         "runs": rows,
-        "against_reference": {name: against_reference(by_algo[name], reference)
+        "against_reference": {name: against_reference(by_algo[name], reference, rules)
                               for name in algos},
     }
     if len(algos) == 2:
@@ -114,7 +126,8 @@ def to_markdown(result: dict[str, Any]) -> str:
     lines.append("")
     for name, verdict in result["against_reference"].items():
         lines.append(f"- {name} against the scripted reference "
-                     f"({result['reference_delivery']:.3f} m^3): {verdict}.")
+                     f"({result['reference_delivery']:.3f} m^3, rules "
+                     f"{result['rules']}): {verdict}.")
     if "head_to_head" in result:
         h = result["head_to_head"]
         lines.append(f"- Head to head: {h['result']} (two-sided exact p = {h['p_value']:.2f} "

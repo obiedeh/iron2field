@@ -2,6 +2,12 @@
 
 ## 2026-12-11
 
+- `compare --rules v3`: "safer than the reference at comparable delivery"
+  needs each run, not the mean over runs, to reach 90 % of the reference,
+  so a seed that never learned cannot hide behind one that did. `v0` stays
+  the default for protocols v0 to v2. `compare` refuses records evaluated on
+  different tasks or seeds. `train --select-max-violation` keeps a margin
+  under the gate's violation limit when choosing the checkpoint.
 - Gate-filtered checkpoint selection (`select="gated_best"`, `train
   --select gated_best`): the kept checkpoint is the validation point with
   the most delivery among those whose validation episodes pass the full

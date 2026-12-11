@@ -13,14 +13,14 @@ from iron2field.algos import runner, sac
 TINY_PPO = {"steps_per_env": "8", "epochs": "1", "minibatches": "2", "hidden": "16,16"}
 
 
-def run(tmp_path: Path, select: str) -> dict[str, object]:
+def run(tmp_path: Path, select: str, max_violation: float | None = None) -> dict[str, object]:
     torch.set_num_threads(1)
     settings = runner.make_settings("ppo", TINY_PPO)
     return runner.train_and_evaluate(
         task="ExcavatorDig-v1", algo="ppo", seed=3, env_steps=16 * 8 * 4, num_envs=16,
         device="cpu", settings=settings, checkpoint=tmp_path / f"{select}.pt",
         validate_every=16 * 8, val_envs=4, val_seed=2500, eval_envs=4, eval_seed=2600,
-        protocol="test", log=False, select=select)
+        protocol="test", log=False, select=select, select_max_violation=max_violation)
 
 
 def test_gated_best_keeps_the_best_gate_passing_validation_point(tmp_path: Path) -> None:
@@ -61,3 +61,15 @@ def test_sac_counts_env_steps_not_decisions_under_hold() -> None:
     sac.train(env, settings, 32 * 5 * 3, seed=0, progress_every=1,
               on_update=lambda steps, agent, stats: seen.append(steps))
     assert seen == [32 * 5, 32 * 5 * 2, 32 * 5 * 3]  # three held decisions, not fifteen
+
+
+def test_violation_margin_is_recorded_and_a_zero_margin_still_selects(tmp_path: Path) -> None:
+    record = run(tmp_path, "gated_best", max_violation=0.0)
+    selection = record["training"]["selection"]
+    assert selection["max_violation"] == 0.0
+    curve = record["training"]["validation"]["curve"]
+    eligible = [p for p in curve if p["val_gate_passes"] and p["val_violation_episodes"] == 0.0]
+    if eligible:
+        top = max(p["val_delivered"] for p in eligible)
+        assert selection["env_steps"] == next(
+            p for p in eligible if p["val_delivered"] == top)["env_steps"]
