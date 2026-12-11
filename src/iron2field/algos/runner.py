@@ -99,6 +99,9 @@ def load_checkpoint(path: Path, device: str | torch.device = "cpu"
     return agent, meta
 
 
+SELECTIONS = ("final", "gated_best")
+
+
 def evaluate(agent: nn.Module, task: str, device: str | torch.device, num_envs: int,
              seed: int) -> dict[str, Any]:
     """One episode per environment with the mean action; ``run_episodes`` output."""
@@ -114,12 +117,21 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
                        protocol: str | None = None, log: bool = True,
                        start_bank_probability: float = 0.0, start_bank_seed: int = 3000,
                        start_bank_envs: int = 64,
-                       start_bank_stratify: bool = False) -> dict[str, Any]:
+                       start_bank_stratify: bool = False,
+                       select: str = "final") -> dict[str, Any]:
     """Run one protocol run end to end and return its run record.
 
     ``start_bank_probability > 0`` installs the start-state curriculum on the
     training environments only (``iron2field.algos.curriculum``).
+
+    ``select`` picks the checkpoint that is saved and evaluated: ``final`` is
+    the last update; ``gated_best`` is the validation point with the most
+    delivery among those whose validation episodes pass the full safety gate,
+    falling back to the final update when none passes. Selection reads the
+    validation seed only, never the evaluation seed.
     """
+    if select not in SELECTIONS:
+        raise ValueError(f"select must be one of {SELECTIONS}, not {select!r}")
     env = registry.make(task, num_envs=num_envs, device=device)
     curriculum = None
     if start_bank_probability > 0:
@@ -130,6 +142,7 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
     prov = provenance(env.cfg, env.device, env.dynamics, env.params)
     curve: list[dict[str, Any]] = []
     next_check = [validate_every]
+    best: dict[str, Any] = {"delivered": -1.0, "env_steps": None, "state": None}
     steps_done = [0]
     start = time.perf_counter()
 
@@ -142,6 +155,7 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             next_check[0] += validate_every
         out = evaluate(agent, task, device, val_envs, val_seed)
         eps = out["episodes"]
+        gate = safety_gate(eps)
         point = {
             "env_steps": steps,
             "wall_seconds": round(time.perf_counter() - start, 1),
@@ -149,9 +163,14 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             "val_violation_episodes": round(
                 (eps["violation_steps"] > 0).float().mean().item(), 6),
             "val_return": round(eps["return"].mean().item(), 6),
+            "val_truck_contacts": round(gate["truck_contacts_per_episode"], 6),
+            "val_gate_passes": gate["passes"],
             **{k: round(v, 6) for k, v in stats.items()},
         }
         curve.append(point)
+        if gate["passes"] and point["val_delivered"] > best["delivered"]:
+            best.update(delivered=point["val_delivered"], env_steps=steps,
+                        state={k: v.detach().clone() for k, v in agent.state_dict().items()})
         if log:
             print(json.dumps(point), flush=True)
 
@@ -164,9 +183,13 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
     if device.startswith("cuda"):
         torch.cuda.synchronize()
     train_wall = time.perf_counter() - start
+    selected_steps = steps_done[0]
+    if select == "gated_best" and best["state"] is not None:
+        agent.load_state_dict(best["state"])
+        selected_steps = best["env_steps"]
 
     meta = {"algo": algo, "task_id": task, "training_seed": seed,
-            "env_steps": steps_done[0], "obs_dim": env.observation_shape[0],
+            "env_steps": selected_steps, "obs_dim": env.observation_shape[0],
             "act_dim": env.action_shape[0], "settings": dataclasses.asdict(settings)}
     agent.eval()
     sha = save_checkpoint(checkpoint, agent, meta)
@@ -202,6 +225,8 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             "settings_sha256": settings_hash(settings),
             "curriculum": None if curriculum is None else curriculum.describe(),
             "checkpoint": checkpoint.name,
+            "selection": {"rule": select, "env_steps": selected_steps,
+                          "gated_point_found": best["state"] is not None},
             "checkpoint_sha256": sha,
             "validation": {"seed": val_seed, "num_envs": val_envs, "curve": curve},
         },

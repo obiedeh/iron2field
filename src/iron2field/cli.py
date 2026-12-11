@@ -86,8 +86,10 @@ def _cmd_train(args: argparse.Namespace) -> int:
         num_envs=args.num_envs, device=args.device, settings=settings,
         checkpoint=ckpt_dir / f"{stem}.pt", validate_every=args.validate_every,
         val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol,
-        start_bank_probability=args.start_bank_prob, start_bank_seed=args.start_bank_seed)
-    out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s1000.json"
+        start_bank_probability=args.start_bank_prob, start_bank_seed=args.start_bank_seed,
+        start_bank_stratify=args.start_bank_stratify, select=args.select,
+        val_seed=args.val_seed, eval_seed=args.eval_seed)
+    out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s{args.eval_seed}.json"
     path = write_record(out_path, record)
     if record["summary"] is None:
         print(f"{args.algo} seed {args.seed}: trained, not evaluated, record {path}")
@@ -189,9 +191,17 @@ def build_parser() -> argparse.ArgumentParser:
                        help="share of training episodes started from scripted-cycle states")
     train.add_argument("--start-bank-seed", type=int, default=3000,
                        help="scenario seed of the start-state bank")
+    train.add_argument("--start-bank-stratify", action="store_true",
+                       help="draw bank starts evenly across scripted-cycle phases")
+    train.add_argument("--select", default="final", choices=["final", "gated_best"],
+                       help="checkpoint to keep: last update, or best gate-passing "
+                            "validation point")
+    train.add_argument("--val-seed", type=int, default=2000, help="validation scenario seed")
+    train.add_argument("--eval-seed", type=int, default=1000, help="evaluation scenario seed")
     train.add_argument("--checkpoint-dir", default="runs/checkpoints")
     train.add_argument("--out", default=None,
-                       help="run record path (default: runs/<task>_<algo>_t<seed>_s1000.json)")
+                       help="run record path "
+                            "(default: runs/<task>_<algo>_t<seed>_s<eval-seed>.json)")
     train.set_defaults(func=_cmd_train)
 
     ev = sub.add_parser("evaluate", help="evaluate a saved checkpoint")

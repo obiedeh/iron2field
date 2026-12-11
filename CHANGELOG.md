@@ -2,6 +2,13 @@
 
 ## 2026-12-11
 
+- Gate-filtered checkpoint selection (`select="gated_best"`, `train
+  --select gated_best`): the kept checkpoint is the validation point with
+  the most delivery among those whose validation episodes pass the full
+  safety gate, else the final update; the record stores the rule and the
+  chosen step. Validation points now record truck contacts and the gate.
+  `train` gains `--start-bank-stratify`, `--val-seed` and `--eval-seed`.
+  SAC step counting under action hold is tested.
 - Action hold (`iron2field.algos.hold.ActionHold`, `action_hold` in PPO and
   SAC settings): the learner decides every `k` control steps, sees the
   discounted sum of the held steps' rewards and discounts by `gamma**k`, so
