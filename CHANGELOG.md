@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- `iron2field evaluate` takes `--task` to evaluate a checkpoint on another
+  version of its task (for example without the guard) and `--out` to write a
+  run record naming both tasks.
 - Protocol v4 outcome recorded (`reports/results/2026-12-11/v4/`, v4
   document, README status, NOT_CLAIMED, issue 16): SAC plus guard beats the
   scripted reference on evaluation seed 1000 (8.73, 8.76 and 8.74 m^3 per

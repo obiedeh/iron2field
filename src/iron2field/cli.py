@@ -103,18 +103,50 @@ def _cmd_train(args: argparse.Namespace) -> int:
 
 
 def _cmd_evaluate(args: argparse.Namespace) -> int:
-    """Evaluate a saved checkpoint and print its summary and gate."""
+    """Evaluate a saved checkpoint, print its summary and gate, optionally record it.
+
+    ``--task`` evaluates on another version of the task than the one the
+    checkpoint was trained on (for example without the guard); it must keep
+    the observation and action sizes.
+    """
     import json
 
     from iron2field.algos import runner
 
     torch.set_num_threads(args.threads)
     agent, meta = runner.load_checkpoint(Path(args.checkpoint), args.device)
-    out = runner.evaluate(agent, meta["task_id"], args.device, args.num_envs, args.seed)
+    task = args.task or meta["task_id"]
+    env = registry.make(task, num_envs=args.num_envs, device=args.device)
+    if (env.observation_shape[0], env.action_shape[0]) != (meta["obs_dim"], meta["act_dim"]):
+        raise SystemExit(f"{task} does not match the checkpoint's observation and action sizes")
+    prov = provenance(env.cfg, env.device, env.dynamics, env.params)
+    out = runner.evaluate(agent, task, args.device, args.num_envs, args.seed)
     episodes = out["episodes"]
     print(json.dumps({"algo": meta["algo"], "training_seed": meta["training_seed"],
+                      "trained_on": meta["task_id"], "evaluated_on": task,
                       "delivered": summarize(episodes["delivered"]),
                       "gate": safety_gate(episodes)}, indent=2))
+    if args.out:
+        record = {
+            "task_id": task,
+            "lane": "simulation",
+            "policy": meta["algo"],
+            "seed": args.seed,
+            "num_envs": args.num_envs,
+            "episodes_per_env": 1,
+            "summary": {k: summarize(v) for k, v in episodes.items()},
+            "gate": safety_gate(episodes),
+            "episodes": {k: [round(x, 6) for x in v.tolist()] for k, v in episodes.items()},
+            "env_steps": out["env_steps"],
+            "wall_seconds": round(out["wall_seconds"], 3),
+            "checkpoint": {"file": Path(args.checkpoint).name,
+                           "trained_on": meta["task_id"],
+                           "training_seed": meta["training_seed"],
+                           "env_steps": meta["env_steps"]},
+            "config": dataclasses.asdict(env.cfg),
+            "provenance": prov,
+        }
+        write_record(Path(args.out), record)
     return 0
 
 
@@ -211,8 +243,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     ev = sub.add_parser("evaluate", help="evaluate a saved checkpoint")
     common(ev)
-    ev.set_defaults(num_envs=1000)
+    ev.set_defaults(num_envs=1000, task=None)
     ev.add_argument("--checkpoint", required=True)
+    ev.add_argument("--out", default=None, help="write a run record to this path")
     ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
     ev.set_defaults(func=_cmd_evaluate)
 
