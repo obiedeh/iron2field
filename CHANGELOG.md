@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- Protocol v3 pilot recorded (`reports/pilot/2026-12-11/v3/`): SAC learns
+  on both pilot seeds (8.46 and 8.40 m^3 per episode on validation), PPO on
+  neither (0.17 and 0.00), so seeds 0 to 2 run for both.
 - Scripted reference on `ExcavatorDig-v1`, evaluation seed 1000, recorded
   with its gate (`reports/baselines/2026-12-11/`): 2.907 m^3 per episode,
   gate fails with 29.9 % of episodes entering the exclusion zone.

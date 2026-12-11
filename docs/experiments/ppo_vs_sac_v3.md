@@ -43,6 +43,19 @@ Unlike v0 to v2, one algorithm failing the pilot does not stop the protocol. Fin
 
 This is the fourth recipe judged on pilot seeds 100 and 101 (the first under this recipe; the exploration used other seeds), so a pass is screening, not evidence. Only seeds 0 to 2 evaluated on seed 1000 are confirmatory.
 
+## Pilot outcome (2026-12-11)
+
+Commit 9c72097, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-11/v3/`; checkpoints under `/mnt/backup/iron2field/checkpoints_v3/`. Each run took about 168,000 training starts from the bank (SHA-256 beginning 50edb4bc3cbe) and refused 958 to 1,015 inside the exclusion zone.
+
+| Run | Training wall time | Selected checkpoint | Validation delivery there, m^3/episode | Learns (at least 0.29) |
+|---|---|---|---|---|
+| PPO, seed 100 | 1,733 s | 400.1M | 0.168 | no |
+| PPO, seed 101 | 1,733 s | 25.1M | 0.000 | no |
+| SAC, seed 100 | 2,666 s | 400.0M | 8.459 | yes |
+| SAC, seed 101 | 2,666 s | 325.6M | 8.400 | yes |
+
+SAC learns on both pilot seeds, so seeds 0 to 2 run for both algorithms. SAC seed 101's last point had 1.2 % violation episodes on validation; the 0.5 % margin kept its 325.6M point instead. PPO seed 100 began to deliver in its last 25 million steps; PPO seed 101 did not deliver at any point.
+
 ## Safety gate and decision rules
 
 Applied by `iron2field compare --rules v3` to the six evaluation records.
