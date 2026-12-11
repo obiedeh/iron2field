@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+- Protocol v2 pilot recorded (`reports/pilot/2026-12-10/v2/`): four 100M-step
+  GPU runs, none delivered from the task's starts, so v2 stops before seeds
+  0 to 2 (issue 13). `iron2field compare` applies the protocols' decision
+  rules (gate, scripted reference, two-sided sweep test) to evaluation
+  records and refuses pilot records.
 - Protocol v2 written before any run under it: `ExcavatorDig-v1` with a
   training-only start-state curriculum (`iron2field.algos.curriculum`, half
   of training episodes start from scripted-cycle states with commands

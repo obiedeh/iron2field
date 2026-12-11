@@ -1,10 +1,11 @@
-"""Command line: ``iron2field list | rollout | train | evaluate | bench``.
+"""Command line: ``iron2field list | rollout | train | evaluate | compare | bench``.
 
 ``rollout`` writes a run record for a reference policy (see
 ``iron2field.records``); ``train`` trains PPO or SAC, saves a checkpoint and
 writes the run record of its evaluation; ``evaluate`` re-evaluates a saved
-checkpoint; ``bench`` measures environment throughput. Set ``IRON2FIELD_BOARD`` to the board label
-before a run that will be committed.
+checkpoint; ``compare`` applies the comparison protocol's decision rules to
+evaluation records; ``bench`` measures environment throughput. Set
+``IRON2FIELD_BOARD`` to the board label before a run that will be committed.
 """
 
 from __future__ import annotations
@@ -114,6 +115,14 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_compare(args: argparse.Namespace) -> int:
+    """Apply the comparison protocol's decision rules to evaluation records."""
+    from iron2field.compare import compare, load, to_markdown
+
+    print(to_markdown(compare(load([Path(p) for p in args.records]))), end="")
+    return 0
+
+
 def _cmd_bench(args: argparse.Namespace) -> int:
     """Measure environment steps per second with seeded random actions."""
     torch.set_num_threads(args.threads)
@@ -191,6 +200,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--checkpoint", required=True)
     ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
     ev.set_defaults(func=_cmd_evaluate)
+
+    cmp_ = sub.add_parser("compare", help="apply the protocol's decision rules to records")
+    cmp_.add_argument("records", nargs="+", help="evaluation run records (JSON)")
+    cmp_.set_defaults(func=_cmd_compare)
 
     bench = sub.add_parser("bench", help="measure environment throughput")
     common(bench)

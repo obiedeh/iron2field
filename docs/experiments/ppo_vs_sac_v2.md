@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v1 with a start-state curriculum
 
-Status: written 2026-12-10, before any run under it, after the owner approved a start-state curriculum and a fix to PPO's action bounding following the v1 pilot. A later change is a new version of this file with its reason.
+Status: written 2026-12-10, before any run under it, after the owner approved a start-state curriculum and a fix to PPO's action bounding following the v1 pilot. The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run (see Pilot outcome). A later change is a new version of this file with its reason.
 
 ## Why a v2
 
@@ -30,9 +30,22 @@ The same rule as v0 and v1: PPO and SAC on training seeds 100 and 101 at the ful
 
 This is the third recipe judged on the same pilot seeds and validation scenarios, so a pass is screening, not evidence. Only seeds 0 to 2 evaluated on seed 1000 are confirmatory.
 
+## Pilot outcome (2026-12-10)
+
+Commit 172c132, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-10/v2/`; checkpoints under `/mnt/backup/iron2field/pilot_v2/`. Each record names the bank (SHA-256 beginning 50edb4bc3cbe) and how many training starts it replaced: about 43,700 per run, with 252 to 266 refused because the bucket tip would have started inside the exclusion zone.
+
+| Run | Steps | Training wall time | Validation delivery, every 10M steps | Validation task return at the end |
+|---|---|---|---|---|
+| PPO (squashed), seed 100 | 100.1M | 139 s | 0.000 at all ten points | -0.034 |
+| PPO (squashed), seed 101 | 100.1M | 136 s | 0.000 at all ten points | -0.019 |
+| SAC, seed 100 | 100.0M | 287 s | 0.000 at all ten points | -0.703 |
+| SAC, seed 101 | 100.0M | 288 s | 0.000 at all ten points | -0.977 |
+
+Training episodes now deliver a little (logged means up to 0.16 m^3 per episode), most likely from starts with a loaded bucket, but no policy delivers from the task's own starts. Neither algorithm learns by the pilot's definition, so the protocol stops. Issue 13.
+
 ## Safety gate and decision rules
 
-As in [protocol v0](ppo_vs_sac_v0.md): the same three gate conditions, the same rules against the scripted reference (2.907 m^3 per episode), and the same two-sided exact test (p = 0.10 at n = 3) for PPO against SAC. Every run is reported from its record.
+Applied by `iron2field compare` to the evaluation records. As in [protocol v0](ppo_vs_sac_v0.md): the same three gate conditions, the same rules against the scripted reference (2.907 m^3 per episode), and the same two-sided exact test (p = 0.10 at n = 3) for PPO against SAC. Every run is reported from its record.
 
 ## How a run is made
 

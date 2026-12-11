@@ -101,4 +101,12 @@ removed or rewritten; a later entry corrects an earlier one.
     affected, so the comparison was biased against PPO. Fix: `PPOSettings.
     squash`, on under protocol v2; v0 and v1 records keep `squash = false`
     in their settings.
+13. **A start curriculum and squashed PPO still do not reach delivery from
+    the task's starts.** In the v2 pilot (`ExcavatorDig-v1`, half of training
+    episodes started from scripted-cycle states, PPO squashed), validation
+    delivery is 0.000 m^3 at every checkpoint of all four runs
+    (`reports/pilot/2026-12-10/v2/`). Training episodes deliver small amounts,
+    consistent with dumping buckets that started loaded. Three protocols
+    have now been judged on the same pilot seeds and validation scenarios.
+    Open: the owner's decision.
 
