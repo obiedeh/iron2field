@@ -2,6 +2,23 @@
 
 ## 2026-12-10
 
+- PPO vs SAC pilot recorded (`reports/pilot/2026-12-10/`): four 100M-step
+  GPU runs, none delivered material, so the protocol stops before seeds 0 to
+  2 (issue 10). Positive control: both learners improve on a dense-reward
+  task in `tests/test_learners_learn.py`. README status, the four questions
+  and NOT_CLAIMED updated.
+- PPO and SAC learners (`iron2field.algos`) with the study's settings as
+  defaults: done is `terminated | truncated` with no bootstrap across the
+  in-place reset, SAC stores the final observation of a finished row,
+  observation statistics are kept in the checkpoint and frozen at evaluation,
+  replay stays on the GPU. `iron2field train` checkpoints the agent and
+  writes a run record with the validation curve, the settings and their
+  hash, the checkpoint hash and the safety gate; `iron2field evaluate`
+  re-evaluates a checkpoint. `iron2field.evaluation.safety_gate` scores the
+  three gate conditions and is now in every rollout record too. Training
+  envs spread their episode phase once after reset (decision log). PPO vs
+  SAC protocol approved with a declared pilot, defined before it ran;
+  `train --eval-envs 0` trains without touching the evaluation scenarios.
 - PPO vs SAC protocol proposed before any training
   (`docs/experiments/ppo_vs_sac_v0.md`): budget, seeds, fixed settings,
   safety gate and decision rules, with zero, random and scripted reference

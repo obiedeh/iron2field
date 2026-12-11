@@ -127,6 +127,20 @@ class ExcavatorDigEnv:
         self._reset_idx(torch.arange(self.num_envs, device=self.device))
         return self._observe(), {}
 
+    def stagger_episodes(self, generator: torch.Generator) -> torch.Tensor:
+        """Spread the running episodes over the time limit; for training only.
+
+        After ``reset`` every episode starts at step 0, and with a fixed time
+        limit they would end together forever, so each on-policy batch would
+        cover one slice of the shift. This sets each environment's step count
+        to a random point in ``[0, max_steps)``, so its first episode is
+        shorter and later resets spread out. The machine state is unchanged.
+        Evaluation never calls it. Returns the new observation.
+        """
+        offset = torch.randint(0, self.max_steps, (self.num_envs,), generator=generator)
+        self.step_count = offset.to(self.device)
+        return self._observe()
+
     def step(self, action: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor,
                                                   torch.Tensor, dict[str, Any]]:
         """Advance one control step; finished environments reset in place."""

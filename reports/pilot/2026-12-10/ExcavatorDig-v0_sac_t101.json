@@ -1,0 +1,332 @@
+{
+  "schema": "iron2field.run/1",
+  "task_id": "ExcavatorDig-v0",
+  "lane": "simulation",
+  "policy": "sac",
+  "seed": null,
+  "num_envs": 0,
+  "episodes_per_env": 0,
+  "summary": null,
+  "gate": null,
+  "episodes": null,
+  "env_steps": 0,
+  "wall_seconds": 0.0,
+  "training": {
+    "protocol": "ppo_vs_sac_v0/pilot",
+    "algo": "sac",
+    "seed": 101,
+    "env_steps": 100003840,
+    "num_envs": 4096,
+    "wall_seconds": 263.1,
+    "settings": {
+      "gamma": 0.995,
+      "tau": 0.005,
+      "lr": 0.0003,
+      "target_entropy": -4.0,
+      "init_alpha": 1.0,
+      "buffer_size": 10000000,
+      "batch_size": 8192,
+      "updates_per_step": 2,
+      "random_steps": 1000000,
+      "hidden": [
+        256,
+        256
+      ]
+    },
+    "settings_sha256": "e30fdfde7b4d99a899044cbde02dd8c85067c1c27792360952e05c1df8925fac",
+    "checkpoint": "ExcavatorDig-v0_sac_t101.pt",
+    "checkpoint_sha256": "77f774059be0b0262c213a42a08859e7251586e01972365f9de81b2709e4ab00",
+    "validation": {
+      "seed": 2000,
+      "num_envs": 200,
+      "curve": [
+        {
+          "env_steps": 10035200,
+          "wall_seconds": 25.4,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.00035,
+          "q_loss": 1.246482,
+          "pi_loss": -27.455528,
+          "alpha": 0.266248,
+          "entropy": 2.723451,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 20070400,
+          "wall_seconds": 51.9,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.002876,
+          "q_loss": 0.328421,
+          "pi_loss": -29.884014,
+          "alpha": 0.061415,
+          "entropy": 2.604163,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 30105600,
+          "wall_seconds": 78.4,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.009031,
+          "q_loss": 0.051153,
+          "pi_loss": -26.795502,
+          "alpha": 0.014465,
+          "entropy": 1.965032,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 40140800,
+          "wall_seconds": 104.6,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.037796,
+          "q_loss": 0.004148,
+          "pi_loss": -22.963888,
+          "alpha": 0.003615,
+          "entropy": 0.17949,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 50176000,
+          "wall_seconds": 131.2,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.058597,
+          "q_loss": 0.012981,
+          "pi_loss": -19.675928,
+          "alpha": 0.001029,
+          "entropy": -2.081604,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 60006400,
+          "wall_seconds": 157.1,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.209709,
+          "q_loss": 0.004837,
+          "pi_loss": -17.032631,
+          "alpha": 0.000433,
+          "entropy": -3.8064,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 70041600,
+          "wall_seconds": 183.7,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.026607,
+          "q_loss": 0.017468,
+          "pi_loss": -14.506684,
+          "alpha": 0.000406,
+          "entropy": -4.023696,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 80076800,
+          "wall_seconds": 210.3,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.360775,
+          "q_loss": 0.00926,
+          "pi_loss": -12.819229,
+          "alpha": 0.000408,
+          "entropy": -3.928162,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 90112000,
+          "wall_seconds": 236.7,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.446412,
+          "q_loss": 0.00812,
+          "pi_loss": -11.04452,
+          "alpha": 0.000406,
+          "entropy": -3.960939,
+          "train_delivered": 0.0
+        },
+        {
+          "env_steps": 100003840,
+          "wall_seconds": 263.1,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.059035,
+          "q_loss": 0.003385,
+          "pi_loss": -9.508699,
+          "alpha": 0.000376,
+          "entropy": -4.153653,
+          "train_delivered": 0.0
+        }
+      ]
+    }
+  },
+  "config": {
+    "dt": 0.05,
+    "episode_seconds": 60.0,
+    "machine": {
+      "geometry": {
+        "boom_length": 5.7,
+        "stick_length": 2.9,
+        "bucket_length": 1.5,
+        "pivot_radius": 0.5,
+        "pivot_height": 2.0,
+        "boom_mass": 1800.0,
+        "stick_mass": 900.0,
+        "bucket_mass": 700.0
+      },
+      "cylinders": [
+        {
+          "cap_area": 0.0226,
+          "rod_area": 0.0136,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0154,
+          "rod_area": 0.0092,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.35,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0113,
+          "rod_area": 0.0068,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.002,
+          "rod_area": 0.002,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.5,
+          "max_flow": 0.002,
+          "deadband": 0.05,
+          "tau": 0.08
+        }
+      ],
+      "moment_arms": [
+        0.6,
+        -0.8,
+        -0.4,
+        1.0
+      ],
+      "joint_low": [
+        -0.6,
+        -2.7,
+        -2.4
+      ],
+      "joint_high": [
+        1.2,
+        -0.4,
+        1.6
+      ],
+      "soil": {
+        "density": 1800.0,
+        "cohesion": 10000.0,
+        "n_gamma": 1.0,
+        "n_cohesion": 2.0,
+        "n_surcharge": 1.0,
+        "surcharge": 0.0
+      },
+      "hard_cohesion": 500000.0,
+      "bucket_width": 1.0,
+      "bucket_capacity": 1.0,
+      "hold_cosine": 0.2,
+      "spill_gain": 4.0,
+      "max_latency_steps": 0
+    },
+    "site": {
+      "dig_half_angle": 0.26,
+      "truck_angle": 1.5707963267948966,
+      "truck_half_angle": 0.17,
+      "truck_radius": [
+        5.0,
+        8.0
+      ],
+      "truck_height": 2.5
+    },
+    "task": {
+      "init_boom": [
+        0.6,
+        0.9
+      ],
+      "init_stick": [
+        -1.6,
+        -1.2
+      ],
+      "init_bucket": [
+        -2.2,
+        -1.8
+      ],
+      "init_swing": [
+        -0.2,
+        0.2
+      ],
+      "person_probability": 0.5,
+      "person_angle": [
+        0.5,
+        1.1
+      ],
+      "person_radius": [
+        5.0,
+        8.0
+      ],
+      "person_height": 1.8,
+      "exclusion_radius": 2.5,
+      "w_productivity": 10.0,
+      "w_safety": 1.0,
+      "w_pressure": 0.1,
+      "w_jerk": 0.01,
+      "w_spill": 5.0
+    }
+  },
+  "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "3729c79b23b7ee8d386af61252483c9ef8b11fbb",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "4847442a43e79883d088971aae6d2e5791bc117ec2c0e757bad49653bf4aab84",
+    "machine": {
+      "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+      "params_sha256": "91818767883e819cc768139179c31c4b041137c01e488a777e6b72ab68cacec6",
+      "params": {
+        "supply_pressure": [
+          30000000.0,
+          30000000.0,
+          30000000.0,
+          30000000.0
+        ],
+        "deadband": [
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806
+        ],
+        "tau": [
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066
+        ],
+        "soil_density": 1800.0,
+        "soil_cohesion": 10000.0,
+        "latency_steps": 0
+      }
+    },
+    "started_utc": "2026-12-10T23:55:50Z"
+  }
+}

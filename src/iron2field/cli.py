@@ -1,7 +1,9 @@
-"""Command line: ``iron2field list | rollout | bench``.
+"""Command line: ``iron2field list | rollout | train | evaluate | bench``.
 
-``rollout`` writes a run record (see ``iron2field.records``); ``bench``
-measures environment throughput. Set ``IRON2FIELD_BOARD`` to the board label
+``rollout`` writes a run record for a reference policy (see
+``iron2field.records``); ``train`` trains PPO or SAC, saves a checkpoint and
+writes the run record of its evaluation; ``evaluate`` re-evaluates a saved
+checkpoint; ``bench`` measures environment throughput. Set ``IRON2FIELD_BOARD`` to the board label
 before a run that will be committed.
 """
 
@@ -15,6 +17,7 @@ from pathlib import Path
 import torch
 
 from iron2field import policies, registry
+from iron2field.evaluation import safety_gate
 from iron2field.records import provenance, summarize, write_record
 from iron2field.rollout import run_episodes
 
@@ -42,6 +45,7 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
         "num_envs": args.num_envs,
         "episodes_per_env": args.episodes,
         "summary": {k: summarize(v) for k, v in episodes.items()},
+        "gate": safety_gate(episodes),
         "episodes": {k: [round(x, 6) for x in v.tolist()] for k, v in episodes.items()},
         "env_steps": out["env_steps"],
         "wall_seconds": round(out["wall_seconds"], 3),
@@ -54,6 +58,58 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
     delivered = record["summary"]["delivered"]
     print(f"{args.policy}: delivered {delivered['mean']:.3f} m^3 per episode "
           f"(n={delivered['n']}), record {path}")
+    return 0
+
+
+def _parse_sets(items: list[str]) -> dict[str, str]:
+    """Turn ``key=value`` strings into a dictionary."""
+    out: dict[str, str] = {}
+    for item in items:
+        key, sep, value = item.partition("=")
+        if not sep:
+            raise SystemExit(f"--set expects key=value, got {item!r}")
+        out[key] = value
+    return out
+
+
+def _cmd_train(args: argparse.Namespace) -> int:
+    """Train PPO or SAC, save a checkpoint, write the evaluation's run record."""
+    from iron2field.algos import runner
+
+    torch.set_num_threads(args.threads)
+    settings = runner.make_settings(args.algo, _parse_sets(args.set))
+    stem = f"{args.task}_{args.algo}_t{args.seed}"
+    ckpt_dir = Path(args.checkpoint_dir)
+    record = runner.train_and_evaluate(
+        task=args.task, algo=args.algo, seed=args.seed, env_steps=args.env_steps,
+        num_envs=args.num_envs, device=args.device, settings=settings,
+        checkpoint=ckpt_dir / f"{stem}.pt", validate_every=args.validate_every,
+        val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol)
+    out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s1000.json"
+    path = write_record(out_path, record)
+    if record["summary"] is None:
+        print(f"{args.algo} seed {args.seed}: trained, not evaluated, record {path}")
+        return 0
+    delivered = record["summary"]["delivered"]["mean"]
+    gate = "passes" if record["gate"]["passes"] else "fails"
+    print(f"{args.algo} seed {args.seed}: delivered {delivered:.3f} m^3 per episode, "
+          f"gate {gate}, record {path}")
+    return 0
+
+
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    """Evaluate a saved checkpoint and print its summary and gate."""
+    import json
+
+    from iron2field.algos import runner
+
+    torch.set_num_threads(args.threads)
+    agent, meta = runner.load_checkpoint(Path(args.checkpoint), args.device)
+    out = runner.evaluate(agent, meta["task_id"], args.device, args.num_envs, args.seed)
+    episodes = out["episodes"]
+    print(json.dumps({"algo": meta["algo"], "training_seed": meta["training_seed"],
+                      "delivered": summarize(episodes["delivered"]),
+                      "gate": safety_gate(episodes)}, indent=2))
     return 0
 
 
@@ -104,6 +160,32 @@ def build_parser() -> argparse.ArgumentParser:
                       help="path of the JSON run record (default: runs/<task>_<policy>_s<seed>"
                            ".json; runs/ is ignored, copy kept records into reports/)")
     roll.set_defaults(func=_cmd_rollout)
+
+    train = sub.add_parser("train", help="train PPO or SAC and write a run record")
+    common(train)
+    train.set_defaults(num_envs=4096, device="cuda")
+    train.add_argument("--algo", required=True, choices=["ppo", "sac"])
+    train.add_argument("--seed", type=int, default=0, help="training seed")
+    train.add_argument("--env-steps", type=int, default=100_000_000)
+    train.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                       help="override a protocol setting (recorded with its hash)")
+    train.add_argument("--validate-every", type=int, default=10_000_000)
+    train.add_argument("--val-envs", type=int, default=200)
+    train.add_argument("--eval-envs", type=int, default=1000,
+                       help="evaluation scenarios on seed 1000; 0 skips evaluation (pilot)")
+    train.add_argument("--protocol", default=None,
+                       help="protocol label stored in the record, e.g. ppo_vs_sac_v0")
+    train.add_argument("--checkpoint-dir", default="runs/checkpoints")
+    train.add_argument("--out", default=None,
+                       help="run record path (default: runs/<task>_<algo>_t<seed>_s1000.json)")
+    train.set_defaults(func=_cmd_train)
+
+    ev = sub.add_parser("evaluate", help="evaluate a saved checkpoint")
+    common(ev)
+    ev.set_defaults(num_envs=1000)
+    ev.add_argument("--checkpoint", required=True)
+    ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
+    ev.set_defaults(func=_cmd_evaluate)
 
     bench = sub.add_parser("bench", help="measure environment throughput")
     common(bench)
