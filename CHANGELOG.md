@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- Scripted reference on `ExcavatorDig-v1`, evaluation seed 1000, recorded
+  with its gate (`reports/baselines/2026-12-11/`): 2.907 m^3 per episode,
+  gate fails with 29.9 % of episodes entering the exclusion zone.
 - Protocol v3 written before any run under it
   (`docs/experiments/ppo_vs_sac_v3.md`): action hold 5, phase-stratified
   curriculum, SAC at 16 updates per step, 400M steps, gate-filtered
