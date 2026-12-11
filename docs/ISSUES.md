@@ -135,3 +135,6 @@ removed or rewritten; a later entry corrects an earlier one.
     safety mechanism. Open: make the policy safe by construction (a runtime
     shield on the swing, or a cost-constrained learner) instead of choosing a
     checkpoint that happened to look safe.
+    Addressed 2026-12-11 by `ExcavatorDig-v2` and protocol v4: with the
+    machine-side guard, six confirmatory runs had no violation episode in
+    6,000. A learned policy that is safe without the guard remains open.

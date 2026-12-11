@@ -15,6 +15,14 @@ Updated 2026-12-10.
 - The scripted cycle as a performance reference. It is a solvability check,
   not tuned for productivity, and it ignores the person (29.9 % of its
   episodes on evaluation seed 1000 enter the exclusion zone).
+- That a learned policy alone is safe. The protocol v4 result is for learner
+  plus machine-side guard; the same SAC recipe without the guard failed the
+  gate once in three runs under protocol v3.
+- That the guard's no-violation guarantee holds beyond the nominal plant. It
+  looks ahead with the model that moves the machine; with randomized or
+  identified parameters, a learned model or a real machine, the guarantee
+  becomes a margin whose size has to be shown for that plant. Only the
+  bucket tip is guarded, not the boom or stick.
 - Any cycle time or delivery rate of a real excavator. Learned policies
   complete about 7.6 dump cycles a minute in this model against the scripted
   cycle's 3 because the model allows it (no swing inertia, no operator or

@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v2, learner plus machine-side guard
 
-Status: written 2026-12-11, before any run under it, after protocol v3's outcome. A later change is a new version of this file with its reason.
+Status: written 2026-12-11, before any run under it, after protocol v3's outcome. Pilot and confirmatory runs finished the same day (see Pilot outcome and Outcome): SAC plus guard beats the scripted reference on all three seeds with no violation; PPO plus guard does not. A later change is a new version of this file with its reason.
 
 ## Why a v4, and what the claim becomes
 
@@ -42,6 +42,29 @@ Commit ac0c665, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/20
 | SAC, seed 103 | 13,056 s | 350.2M | 8.758 | 0.0 % | yes |
 
 SAC learns on both pilot seeds, so seeds 3 to 5 run for both algorithms. The SAC confirmatory runs were started once both SAC pilots had passed 0.29 m^3 at an eligible validation point (from that point the selected point cannot fall below the bar), before the pilots finished; the PPO confirmatory runs after the PPO pilots ended. Wall times are long because up to eight runs shared the GPU.
+
+## Outcome (2026-12-11)
+
+Seeds 3 to 5, evaluation seed 1000, 1,000 scenarios each. Records and the `compare` output: `reports/results/2026-12-11/v4/`. All six runs from commit ac0c665 with a clean tree.
+
+| Algorithm | Seed | Selected checkpoint | Delivered, m^3/episode | Violation episodes | Truck contacts/episode | Spill / delivered | Guard braking, steps/episode | Gate |
+|---|---|---|---|---|---|---|---|---|
+| PPO | 3 | 400.1M | 3.983 | 0.0 % | 0.000 | 0.6 % | 5.7 | passes |
+| PPO | 4 | 400.1M | 3.844 | 0.0 % | 0.000 | 0.5 % | 3.3 | passes |
+| PPO | 5 | 50.1M | 0.000 | 0.0 % | 0.000 | n/a | 38.0 | passes |
+| SAC | 3 | 400.0M | 8.725 | 0.0 % | 0.000 | 1.6 % | 1.7 | passes |
+| SAC | 4 | 375.8M | 8.759 | 0.0 % | 0.000 | 1.6 % | 0.3 | passes |
+| SAC | 5 | 350.2M | 8.736 | 0.0 % | 0.000 | 1.6 % | 1.9 | passes |
+
+Verdicts under `compare --rules v3`:
+
+- **SAC plus guard against the reference: beats the reference.** Each run passes the gate and delivers 8.73 to 8.76 m^3 per episode against 2.907, about three times the scripted cycle, with no violation episode in 3,000. The guard braked on average 0.3 to 1.9 of 1,200 steps per episode: the policy learned to keep its distance, and the guard covers the rest.
+- **PPO plus guard against the reference: does not beat the reference.** Two seeds delivered 3.98 and 3.84, above the bar; seed 5 never delivered from the task's starts (issue 14).
+- **PPO against SAC: SAC better** (every SAC run ranks above every PPO run; two-sided exact p = 0.10, the smallest this design can give at n = 3).
+- **Second reference:** the guarded scripted cycle delivers 2.211 m^3 on the same seed with the gate passing.
+- **Success as fixed before the exploratory phase: met.**
+
+What this does and does not establish is in NOT_CLAIMED: it is a simulation result for the nominal plant, the guard's guarantee assumes the model that moves the machine is the model it looks ahead with, and the cycle time says nothing about a real machine.
 
 ## Decision rules
 
