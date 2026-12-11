@@ -1,7 +1,74 @@
 # Changelog
 
+## 2026-12-11
+
+- The curriculum bank hash no longer needs numpy, which is not a runtime
+  dependency (CI failed without it); the bytes hashed, and so every recorded
+  bank hash, are unchanged.
+- `ExcavatorDig-v2`: v1 plus a machine-side exclusion guard
+  (`iron2field.safety`, `ExclusionGuard`, `GuardParams`): a command is sent
+  only if one step of it followed by braking through the delay line and the
+  spool lag keeps the bucket tip 0.1 m outside the zone, else the guard
+  brakes. People drawn within 1 m of the start pose are redrawn. Episode
+  results gain `guard_steps` (zero for v0 and v1; their config hashes are
+  unchanged). On development seed 2600, 20,000 episodes each: random and
+  scripted policies have no violation under the guard. Tests in
+  `tests/test_guard.py`.
+- Protocol v3 outcome recorded (`reports/results/2026-12-11/v3/`, v3
+  document, README status, issue 16): SAC 8.39, 8.41 and 8.28 m^3 per
+  episode on evaluation seed 1000, seed 0 failing the gate with 1.1 %
+  violation episodes; PPO 0.00, 0.00 and 3.98. Neither beats the reference
+  under the v3 rules.
+- Protocol v3 pilot recorded (`reports/pilot/2026-12-11/v3/`): SAC learns
+  on both pilot seeds (8.46 and 8.40 m^3 per episode on validation), PPO on
+  neither (0.17 and 0.00), so seeds 0 to 2 run for both.
+- Scripted reference on `ExcavatorDig-v1`, evaluation seed 1000, recorded
+  with its gate (`reports/baselines/2026-12-11/`): 2.907 m^3 per episode,
+  gate fails with 29.9 % of episodes entering the exclusion zone.
+- Protocol v3 written before any run under it
+  (`docs/experiments/ppo_vs_sac_v3.md`): action hold 5, phase-stratified
+  curriculum, SAC at 16 updates per step, 400M steps, gate-filtered
+  selection with a 0.5 % violation margin, `compare --rules v3`; findings of
+  the exploratory phase on development seeds, issues 14 and 15, NOT_CLAIMED
+  lines on cycle time and the reference's gate failure, decision log entry.
+- `compare --rules v3`: "safer than the reference at comparable delivery"
+  needs each run, not the mean over runs, to reach 90 % of the reference,
+  so a seed that never learned cannot hide behind one that did. `v0` stays
+  the default for protocols v0 to v2. `compare` refuses records evaluated on
+  different tasks or seeds. `train --select-max-violation` keeps a margin
+  under the gate's violation limit when choosing the checkpoint.
+- Gate-filtered checkpoint selection (`select="gated_best"`, `train
+  --select gated_best`): the kept checkpoint is the validation point with
+  the most delivery among those whose validation episodes pass the full
+  safety gate, else the final update; the record stores the rule and the
+  chosen step. Validation points now record truck contacts and the gate.
+  `train` gains `--start-bank-stratify`, `--val-seed` and `--eval-seed`.
+  SAC step counting under action hold is tested.
+- Action hold (`iron2field.algos.hold.ActionHold`, `action_hold` in PPO and
+  SAC settings): the learner decides every `k` control steps, sees the
+  discounted sum of the held steps' rewards and discounts by `gamma**k`, so
+  the task and its shaping are unchanged. `DeterministicPolicy` repeats each
+  decision `k` steps at evaluation. PPO's update count now divides by `k`
+  (it trained `k` times the requested steps before).
+- Start curriculum `stratify` option: a bank start draws a phase of the
+  scripted cycle uniformly, then a state of that phase, so short phases are
+  as common as long ones. Tests in `tests/test_hold.py`.
+
 ## 2026-12-10
 
+- Protocol v2 pilot recorded (`reports/pilot/2026-12-10/v2/`): four 100M-step
+  GPU runs, none delivered from the task's starts, so v2 stops before seeds
+  0 to 2 (issue 13). `iron2field compare` applies the protocols' decision
+  rules (gate, scripted reference, two-sided sweep test) to evaluation
+  records and refuses pilot records.
+- Protocol v2 written before any run under it: `ExcavatorDig-v1` with a
+  training-only start-state curriculum (`iron2field.algos.curriculum`, half
+  of training episodes start from scripted-cycle states with commands
+  zeroed, starts inside the exclusion zone refused, shaping potential reset)
+  and PPO squashed with tanh (`PPOSettings.squash`, issue 12). `train`
+  gains `--start-bank-prob` and `--start-bank-seed`; records store the
+  curriculum, the bank's SHA-256 and how many starts it replaced. Boolean
+  settings parse from `--set`.
 - PPO vs SAC pilot on `ExcavatorDig-v1` recorded
   (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`): four 100M-step GPU
   runs, none delivered material, so protocol v1 stops before seeds 0 to 2

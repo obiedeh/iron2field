@@ -12,7 +12,12 @@ from typing import Any
 
 import torch
 
-from iron2field.envs.excavator_dig import DigEnvConfig, DigEnvConfigV1, ExcavatorDigEnv
+from iron2field.envs.excavator_dig import (
+    DigEnvConfig,
+    DigEnvConfigV1,
+    DigEnvConfigV2,
+    ExcavatorDigEnv,
+)
 
 EnvFactory = Callable[..., ExcavatorDigEnv]
 
@@ -63,3 +68,12 @@ def _excavator_dig_v1(num_envs: int, device: str | torch.device,
 
 register("ExcavatorDig-v1", _excavator_dig_v1)
 
+
+
+def _excavator_dig_v2(num_envs: int, device: str | torch.device,
+                      **overrides: Any) -> ExcavatorDigEnv:
+    """Excavator dig-and-load, version 2: v1 plus the machine-side exclusion guard."""
+    return ExcavatorDigEnv(num_envs, DigEnvConfigV2(**overrides), device=device)
+
+
+register("ExcavatorDig-v2", _excavator_dig_v2)

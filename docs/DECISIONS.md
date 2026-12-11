@@ -53,3 +53,30 @@ hash are untouched, so v0 records keep pairing with new ones. The jerk and
 pressure penalties, which also tax exploration, are left as they are:
 changing them would change the objective, not only the signal.
 
+## 2026-12-10: protocol v2, a training-only start curriculum and squashed PPO
+
+After the v1 pilot the owner approved two changes. Training episodes start
+from scripted-cycle states half of the time, so delivery is reachable early
+and the learners can work back toward digging; only states are copied, never
+commands, and evaluation never uses it, so results stay paired with every
+earlier record. PPO now squashes its actions with tanh like SAC, because the
+clamp had removed its exploration (issue 12). The reset hook that carries the
+curriculum is an attribute of the environment, not part of its config, so
+the v0 and v1 config hashes are unchanged.
+
+
+## 2026-12-11: protocol v3, action hold, phase-stratified starts and gate-filtered selection
+
+The owner asked for the study to be carried to a result. An exploratory phase
+on development seeds (200 to 202, validation 2500, evaluation 2600) found what
+the v2 pilot lacked: deciding every 5 control steps, and drawing curriculum
+starts evenly over the scripted cycle's phases, let both learners deliver from
+the task's own starts. Protocol v3 fixes that recipe, a 400 million step
+budget, and checkpoint selection on the validation seed with a 0.5 % margin
+under the gate's violation limit, before any run under it. Two rules change
+with stated reasons: one algorithm failing the pilot no longer stops the
+protocol (PPO is known to fail on some seeds, issue 14), and the comparable-
+delivery verdict asks each run, not the mean, to reach 90 % of the reference.
+SAC's update rate was chosen on development curves and PPO's settings were
+not tuned, so the result compares these recipes, not the algorithms in
+general.

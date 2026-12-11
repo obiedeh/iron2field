@@ -11,6 +11,12 @@ protocol fixes for both learners:
   use the same input.
 
 Advantages are normalized over the whole batch before each update.
+
+With ``squash`` the environment receives ``tanh`` of the Gaussian sample, as
+in SAC, so the mean cannot drift past the action bounds where the
+environment's clamp would remove all exploration noise. The ratio uses the
+Gaussian log-probability of the stored pre-squash sample; the tanh Jacobian
+is the same for the old and new policy and cancels.
 """
 
 from __future__ import annotations
@@ -23,6 +29,7 @@ import torch
 from torch import nn
 
 from iron2field.algos.common import RunningNorm, mlp
+from iron2field.algos.hold import ActionHold
 from iron2field.envs.excavator_dig import ExcavatorDigEnv
 
 
@@ -42,6 +49,8 @@ class PPOSettings:
     max_grad_norm: float = 1.0
     init_log_std: float = 0.0
     hidden: tuple[int, ...] = (256, 256)
+    squash: bool = False
+    action_hold: int = 1
 
 
 class PPOAgent(nn.Module):
@@ -54,6 +63,8 @@ class PPOAgent(nn.Module):
         self.actor = mlp(obs_dim, act_dim, settings.hidden)
         self.critic = mlp(obs_dim, 1, settings.hidden)
         self.log_std = nn.Parameter(torch.full((act_dim,), settings.init_log_std))
+        self.squash = settings.squash
+        self.action_hold = settings.action_hold
 
     def policy(self, obs_n: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Return mean and log standard deviation for normalized observations."""
@@ -68,7 +79,7 @@ class PPOAgent(nn.Module):
     def mean_action(self, obs: torch.Tensor) -> torch.Tensor:
         """Deterministic action for raw observations."""
         a: torch.Tensor = self.actor(self.norm(obs))
-        return a
+        return torch.tanh(a) if self.squash else a
 
 
 def gaussian_log_prob(action: torch.Tensor, mean: torch.Tensor,
@@ -113,6 +124,10 @@ def train(env: ExcavatorDigEnv, settings: PPOSettings, env_steps: int, seed: int
     ``on_update(steps_so_far, agent, stats)`` runs after every update.
     """
     torch.manual_seed(seed)
+    k = settings.action_hold
+    gamma = settings.gamma ** k
+    if k > 1:
+        env = ActionHold(env, k, settings.gamma)  # type: ignore[assignment]
     device = env.device
     n, t_len = env.num_envs, settings.steps_per_env
     obs_dim, act_dim = env.observation_shape[0], env.action_shape[0]
@@ -128,7 +143,7 @@ def train(env: ExcavatorDigEnv, settings: PPOSettings, env_steps: int, seed: int
     buf_done = torch.zeros(t_len, n, device=device)
     buf_val = torch.zeros(t_len, n, device=device)
 
-    updates = math.ceil(env_steps / (n * t_len))
+    updates = math.ceil(env_steps / (n * t_len * k))
     batch = n * t_len
     mb_size = batch // settings.minibatches
     steps = 0
@@ -144,15 +159,16 @@ def train(env: ExcavatorDigEnv, settings: PPOSettings, env_steps: int, seed: int
                 buf_act[t] = action
                 buf_logp[t] = gaussian_log_prob(action, mean, log_std)
                 buf_val[t] = agent.value(obs_n)
-                obs, reward, terminated, truncated, info = env.step(action)
+                env_action = torch.tanh(action) if settings.squash else action
+                obs, reward, terminated, truncated, info = env.step(env_action)
                 buf_rew[t] = reward
                 buf_done[t] = (terminated | truncated).float()
                 if "final_episode" in info:
                     finished.append(info["final_episode"]["delivered"])
             next_value = agent.value(agent.norm(obs))
             adv, ret = gae(buf_rew, buf_val, buf_done, next_value,
-                           settings.gamma, settings.gae_lambda)
-        steps += batch
+                           gamma, settings.gae_lambda)
+        steps += batch * k
 
         b_obs = buf_obs.reshape(batch, obs_dim)
         b_act = buf_act.reshape(batch, act_dim)

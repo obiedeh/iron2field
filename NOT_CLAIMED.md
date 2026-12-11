@@ -2,7 +2,7 @@
 
 Updated 2026-12-10.
 
-- Any trained policy that does the task. The PPO vs SAC pilots on v0 and v1, eight runs, delivered no material (issues 10 and 11); no learner has been compared.
+- Any trained policy that does the task. The PPO vs SAC pilots under three protocols, twelve runs, delivered no material from the task's starts (issues 10, 11 and 13); no learner has been compared.
 - Physical fidelity of the dig task. The actuators have no inertia, oil
   compressibility, leakage or friction; the soil N factors are fixed constants,
   not a failure-wedge solution; material is a scalar fill volume; bucket
@@ -13,7 +13,13 @@ Updated 2026-12-10.
   model yet; only the bucket tip is checked against the person, not the boom
   or stick; the ground surface never changes as material is removed.
 - The scripted cycle as a performance reference. It is a solvability check,
-  not tuned for productivity, and it ignores the person.
+  not tuned for productivity, and it ignores the person (29.9 % of its
+  episodes on evaluation seed 1000 enter the exclusion zone).
+- Any cycle time or delivery rate of a real excavator. Learned policies
+  complete about 7.6 dump cycles a minute in this model against the scripted
+  cycle's 3 because the model allows it (no swing inertia, no operator or
+  comfort limits beyond hydraulic flow); a delivery multiple over the
+  scripted reference is a statement about this model only.
 - Any behaviour of a real machine. All planned work is simulation until a
   field trial is recorded.
 - That the planned hydraulic actuator model matches a real hydraulic system.

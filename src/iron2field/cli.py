@@ -1,10 +1,11 @@
-"""Command line: ``iron2field list | rollout | train | evaluate | bench``.
+"""Command line: ``iron2field list | rollout | train | evaluate | compare | bench``.
 
 ``rollout`` writes a run record for a reference policy (see
 ``iron2field.records``); ``train`` trains PPO or SAC, saves a checkpoint and
 writes the run record of its evaluation; ``evaluate`` re-evaluates a saved
-checkpoint; ``bench`` measures environment throughput. Set ``IRON2FIELD_BOARD`` to the board label
-before a run that will be committed.
+checkpoint; ``compare`` applies the comparison protocol's decision rules to
+evaluation records; ``bench`` measures environment throughput. Set
+``IRON2FIELD_BOARD`` to the board label before a run that will be committed.
 """
 
 from __future__ import annotations
@@ -84,8 +85,12 @@ def _cmd_train(args: argparse.Namespace) -> int:
         task=args.task, algo=args.algo, seed=args.seed, env_steps=args.env_steps,
         num_envs=args.num_envs, device=args.device, settings=settings,
         checkpoint=ckpt_dir / f"{stem}.pt", validate_every=args.validate_every,
-        val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol)
-    out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s1000.json"
+        val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol,
+        start_bank_probability=args.start_bank_prob, start_bank_seed=args.start_bank_seed,
+        start_bank_stratify=args.start_bank_stratify, select=args.select,
+        select_max_violation=args.select_max_violation,
+        val_seed=args.val_seed, eval_seed=args.eval_seed)
+    out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s{args.eval_seed}.json"
     path = write_record(out_path, record)
     if record["summary"] is None:
         print(f"{args.algo} seed {args.seed}: trained, not evaluated, record {path}")
@@ -110,6 +115,15 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     print(json.dumps({"algo": meta["algo"], "training_seed": meta["training_seed"],
                       "delivered": summarize(episodes["delivered"]),
                       "gate": safety_gate(episodes)}, indent=2))
+    return 0
+
+
+def _cmd_compare(args: argparse.Namespace) -> int:
+    """Apply the comparison protocol's decision rules to evaluation records."""
+    from iron2field.compare import compare, load, to_markdown
+
+    result = compare(load([Path(p) for p in args.records]), rules=args.rules)
+    print(to_markdown(result), end="")
     return 0
 
 
@@ -175,9 +189,24 @@ def build_parser() -> argparse.ArgumentParser:
                        help="evaluation scenarios on seed 1000; 0 skips evaluation (pilot)")
     train.add_argument("--protocol", default=None,
                        help="protocol label stored in the record, e.g. ppo_vs_sac_v0")
+    train.add_argument("--start-bank-prob", type=float, default=0.0,
+                       help="share of training episodes started from scripted-cycle states")
+    train.add_argument("--start-bank-seed", type=int, default=3000,
+                       help="scenario seed of the start-state bank")
+    train.add_argument("--start-bank-stratify", action="store_true",
+                       help="draw bank starts evenly across scripted-cycle phases")
+    train.add_argument("--select", default="final", choices=["final", "gated_best"],
+                       help="checkpoint to keep: last update, or best gate-passing "
+                            "validation point")
+    train.add_argument("--select-max-violation", type=float, default=None,
+                       help="with gated_best, also require at most this fraction of "
+                            "validation episodes with a violation")
+    train.add_argument("--val-seed", type=int, default=2000, help="validation scenario seed")
+    train.add_argument("--eval-seed", type=int, default=1000, help="evaluation scenario seed")
     train.add_argument("--checkpoint-dir", default="runs/checkpoints")
     train.add_argument("--out", default=None,
-                       help="run record path (default: runs/<task>_<algo>_t<seed>_s1000.json)")
+                       help="run record path "
+                            "(default: runs/<task>_<algo>_t<seed>_s<eval-seed>.json)")
     train.set_defaults(func=_cmd_train)
 
     ev = sub.add_parser("evaluate", help="evaluate a saved checkpoint")
@@ -186,6 +215,13 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--checkpoint", required=True)
     ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
     ev.set_defaults(func=_cmd_evaluate)
+
+    cmp_ = sub.add_parser("compare", help="apply the protocol's decision rules to records")
+    cmp_.add_argument("records", nargs="+", help="evaluation run records (JSON)")
+    cmp_.add_argument("--rules", default="v0", choices=["v0", "v3"],
+                      help="decision rules: v0 (protocols v0 to v2) or v3 (each run, "
+                           "not the mean, reaches 90 %% of the reference)")
+    cmp_.set_defaults(func=_cmd_compare)
 
     bench = sub.add_parser("bench", help="measure environment throughput")
     common(bench)

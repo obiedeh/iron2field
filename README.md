@@ -16,7 +16,7 @@ A policy that scores well in simulation has not moved any dirt yet. iron2field i
 There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
 > [!NOTE]
-> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented. The first study's pilots ran on v0 and on the shaped v1: neither learner delivered material in 100 million steps on either (issues 10 and 11), so no comparison result exists yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
+> **Status, 2026-12-11.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented. The first study's pilots ran under three protocols (v0, the shaped v1, and v2 with a start curriculum and squashed PPO): no learner delivered material from the task's starts in 100 million steps (issues 10, 11 and 13). Under protocol v3 (2026-12-11; action hold, phase-stratified curriculum starts, gate-filtered checkpoint selection) SAC delivered 8.28 to 8.41 m^3 per episode on all three confirmatory seeds against the scripted reference's 2.907, which itself fails the safety gate, but one SAC run failed the gate by one episode in 1,000, so by the rules fixed before the runs neither algorithm beats the reference (issue 16); PPO delivered on one seed of three (issue 14). What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
 An EmbodiedEdge project.
 
@@ -33,6 +33,7 @@ iron2field bench --num-envs 1024 --steps 200      # environment throughput
 # PPO or SAC with the study's settings (4,096 envs on the GPU, 100M steps):
 iron2field train --algo ppo --seed 0              # checkpoint + runs/ExcavatorDig-v0_ppo_t0_s1000.json
 iron2field evaluate --checkpoint runs/checkpoints/ExcavatorDig-v0_ppo_t0.pt
+iron2field compare runs/*_s1000.json              # the protocol's verdict from records
 ```
 
 ```python
@@ -91,9 +92,11 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 `ExcavatorDig-v1` is the same task plus one potential-based `shaping` term that credits filling the bucket and carrying it toward the truck, without changing which policy is best ([protocol v1](docs/experiments/ppo_vs_sac_v1.md)). Dynamics, scenarios and the four terms above are identical, so delivery and safety compare across versions episode by episode.
 
+`ExcavatorDig-v2` adds a machine-side guard that sits between any controller and the valves and brakes when the next command could carry the bucket tip into the person's exclusion zone, checked by looking ahead through the command delay and spool lag with the machine model. On 20,000 development episodes each, a random policy and the scripted cycle (which enters the zone in about 30 % of episodes unguarded) had no violation under the guard; the scripted cycle delivers 2.19 m^3 instead of 2.91 because the guard holds it where its path crosses the person.
+
 ## Method
 
-- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1` (pilot: neither learns).
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1` (pilot: neither learns) and [v2](docs/experiments/ppo_vs_sac_v2.md) with a training-only start curriculum and squashed PPO (pilot: neither learns). [v3](docs/experiments/ppo_vs_sac_v3.md) adds action hold, phase-stratified curriculum starts and gate-filtered checkpoint selection, fixed after an exploratory phase on development seeds.
 - Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
 - Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, the machine model and a hash of its parameters, seeds and a board label. Host names are never recorded.
 - Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.
@@ -102,7 +105,7 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 Every result here will answer them from committed records.
 
-1. **What ran, and on what.** Reference policies (zero, random, scripted; `reports/baselines/2026-12-10/`) and the PPO vs SAC pilots on `ExcavatorDig-v0` and `-v1`, eight 100M-step GPU runs that delivered nothing (`reports/pilot/2026-12-10/`).
+1. **What ran, and on what.** Reference policies (zero, random, scripted; `reports/baselines/2026-12-10/`) and the PPO vs SAC pilots on `ExcavatorDig-v0` and `-v1`, twelve 100M-step GPU runs across three protocols that delivered nothing from the task's starts (`reports/pilot/2026-12-10/`).
 2. **How the pipeline works.** [docs/architecture.md](docs/architecture.md) and the task specification.
 3. **Issues found and their causes.** Every one is kept in [docs/ISSUES.md](docs/ISSUES.md).
 4. **Each optimization with its measured before and after.** Pending.

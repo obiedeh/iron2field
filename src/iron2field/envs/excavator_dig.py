@@ -33,6 +33,7 @@ environment's device and differs between devices.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -42,6 +43,7 @@ from iron2field.machine.dynamics import Dynamics, NominalExcavator
 from iron2field.machine.params import MachineParams
 from iron2field.machine.spec import MachineSpec, SiteGeometry
 from iron2field.machine.state import MachineState
+from iron2field.safety.guard import ExclusionGuard, GuardParams
 from iron2field.tasks.dig import (
     ACT_DIM,
     OBS_DIM,
@@ -64,7 +66,7 @@ def plant_seed(seed: int) -> int:
 
 
 EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
-                "peak_pressure", "return")
+                "peak_pressure", "return", "guard_steps")
 
 
 @dataclass(frozen=True)
@@ -86,6 +88,24 @@ class DigEnvConfigV1(DigEnvConfig):
     """
 
     shaping: ShapingParams = field(default_factory=ShapingParams)
+
+
+@dataclass(frozen=True)
+class DigEnvConfigV2(DigEnvConfigV1):
+    """``ExcavatorDig-v2``: v1 with a machine-side exclusion guard.
+
+    The guard (``iron2field.safety.guard``) filters every command before it
+    reaches the machine, whatever sends it. A person drawn so that the
+    machine's start pose has its bucket tip within ``start_clearance`` metres
+    of the exclusion zone is drawn again (up to ``start_redraws`` times, then
+    left out), because no controller can avoid a violation that exists at
+    the first step. ``guard_steps`` in the episode results counts the steps
+    the guard braked.
+    """
+
+    guard: GuardParams = field(default_factory=GuardParams)
+    start_clearance: float = 1.0
+    start_redraws: int = 16
 
 
 class ExcavatorDigEnv:
@@ -124,7 +144,13 @@ class ExcavatorDigEnv:
         self.potential = (None if shaping is None
                           else DigPotential(shaping, self.cfg.machine, self.cfg.site))
         self.shaping_gamma = 1.0 if shaping is None else shaping.gamma
+        # Training-only hook to replace start states after sampling (a start
+        # curriculum); evaluation environments never set it.
+        self.reset_hook: Callable[[ExcavatorDigEnv, torch.Tensor], None] | None = None
         self.phi = torch.zeros(num_envs, device=self.device)
+        guard = getattr(self.cfg, "guard", None)
+        self.guard = (None if guard is None
+                      else ExclusionGuard(guard, self.cfg.task, self.dynamics, self.cfg.dt))
 
     def _reset_idx(self, idx: torch.Tensor) -> None:
         """Start new episodes in the listed environments."""
@@ -132,14 +158,37 @@ class ExcavatorDigEnv:
             return
         state, scenario = self.task.sample_initial(int(idx.numel()), self.generator,
                                                    self.device)
+        if self.guard is not None:
+            self._clear_start(state, scenario)
         self.state.assign(idx, state)
         self.scenario.assign(idx, scenario)
         self.prev_command[idx] = 0.0
         self.step_count[idx] = 0
+        if self.reset_hook is not None:
+            self.reset_hook(self, idx)
         if self.potential is not None:
             self.phi[idx] = self.potential(self.state)[idx]
         for value in self.episode.values():
             value[idx] = 0.0
+
+    def _clear_start(self, state: MachineState, scenario: Scenario) -> None:
+        """Redraw people placed too close to a start pose (guarded versions only)."""
+        assert self.guard is not None
+        clearance = getattr(self.cfg, "start_clearance", 0.0)
+        redraws = getattr(self.cfg, "start_redraws", 0)
+        p = self.cfg.task
+        for _ in range(redraws):
+            close = self.guard.clearance(state, scenario) < clearance
+            if not bool(close.any()):
+                return
+            n = int(close.sum())
+            u = torch.rand(n, 2, generator=self.generator).to(self.device)
+            angle = p.person_angle[0] + (p.person_angle[1] - p.person_angle[0]) * u[:, 0]
+            radius = p.person_radius[0] + (p.person_radius[1] - p.person_radius[0]) * u[:, 1]
+            scenario.person_xy[close] = torch.stack(
+                (radius * torch.cos(angle), radius * torch.sin(angle)), -1)
+        close = self.guard.clearance(state, scenario) < clearance
+        scenario.person_present[close] = False
 
     def _observe(self) -> torch.Tensor:
         """Observation for the current state."""
@@ -175,6 +224,10 @@ class ExcavatorDigEnv:
                                                   torch.Tensor, dict[str, Any]]:
         """Advance one control step; finished environments reset in place."""
         command = action.to(self.device).clamp(-1.0, 1.0)
+        braked = None
+        if self.guard is not None:
+            command, braked = self.guard.filter(self.state, command, self.params,
+                                                self.scenario)
         self.state, events = self.dynamics.step(self.state, command, self.params,
                                                 self.cfg.dt, self.plant_generator)
         terms, violation = self.task.reward(self.state, events, command,
@@ -190,6 +243,8 @@ class ExcavatorDigEnv:
         ep["peak_pressure"] = torch.maximum(
             ep["peak_pressure"], self.state.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
         ep["return"] += reward
+        if braked is not None:
+            ep["guard_steps"] += braked.float()
 
         self.step_count += 1
         truncated = self.step_count >= self.max_steps

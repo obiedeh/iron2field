@@ -90,6 +90,48 @@ removed or rewritten; a later entry corrects an earlier one.
     four runs and no training episode delivers
     (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`). PPO's task return
     ends near zero as in v0; SAC's ends lower (-0.547 and -2.883), so it
-    moves more but completes no cycle. Open: the next step is the owner's
-    decision under a new protocol version; nothing is tuned inside v1.
+    moves more but completes no cycle. Nothing is tuned inside v1. Next
+    step: protocol v2 (decision log).
+12. **PPO's exploration was removed by the action clamp.** PPO samples an
+    unbounded Gaussian and the environment clamps commands to [-1, 1]. In
+    the v0 and v1 pilot checkpoints the means sat at about 2 to 2.8 in three
+    of four dimensions with standard deviations of 0.03 to 0.3, so nearly
+    every clamped action was at its bound and the noise had no effect (a
+    one-off check, not a run record). SAC squashes with tanh and was not
+    affected, so the comparison was biased against PPO. Fix: `PPOSettings.
+    squash`, on under protocol v2; v0 and v1 records keep `squash = false`
+    in their settings.
+13. **A start curriculum and squashed PPO still do not reach delivery from
+    the task's starts.** In the v2 pilot (`ExcavatorDig-v1`, half of training
+    episodes started from scripted-cycle states, PPO squashed), validation
+    delivery is 0.000 m^3 at every checkpoint of all four runs
+    (`reports/pilot/2026-12-10/v2/`). Training episodes deliver small amounts,
+    consistent with dumping buckets that started loaded. Three protocols
+    have now been judged on the same pilot seeds and validation scenarios.
+    Open: the owner's decision.
 
+    Closed 2026-12-11 by protocol v3: action hold plus a phase-stratified
+    curriculum reach delivery from the task's starts on development seeds.
+
+## 2026-12-11: exploratory phase before protocol v3
+
+14. **PPO is seed-sensitive under the v3 recipe.** On development seeds 200
+    and 202 PPO took off at about 140 and 250 million steps; on seed 201 it
+    delivered only from curriculum starts and never from the task's starts,
+    with entropy falling steadily, through 750 million steps of a billion-step
+    continuation. An entropy bonus of 0.002 did not change that by 400
+    million steps; 0.01 drove entropy up without delivery. SAC took off on
+    all three seeds. Open: protocol v3 reports PPO per seed; a fix is future
+    work.
+15. **Violations rise while a policy speeds up its cycle.** Several runs
+    crossed the 1 % violation-episode limit on validation for a stretch
+    between take-off and convergence. Protocol v3 selects the checkpoint on
+    the validation seed with a 0.5 % margin. Open: a learner that never
+    crosses, for example a cost-constrained one.
+16. **A validation margin did not hold on the evaluation seed.** SAC seed 0
+    under protocol v3 was selected at 0.4 % violation episodes on validation
+    seed 2000 and showed 1.1 % (11 of 1,000) on evaluation seed 1000, failing
+    the gate by one episode. Selection on a noisy rate near the limit is not a
+    safety mechanism. Open: make the policy safe by construction (a runtime
+    shield on the swing, or a cost-constrained learner) instead of choosing a
+    checkpoint that happened to look safe.

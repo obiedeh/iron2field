@@ -1,0 +1,353 @@
+{
+  "schema": "iron2field.run/1",
+  "task_id": "ExcavatorDig-v1",
+  "lane": "simulation",
+  "policy": "ppo",
+  "seed": null,
+  "num_envs": 0,
+  "episodes_per_env": 0,
+  "summary": null,
+  "gate": null,
+  "episodes": null,
+  "env_steps": 0,
+  "wall_seconds": 0.0,
+  "training": {
+    "protocol": "ppo_vs_sac_v2/pilot",
+    "algo": "ppo",
+    "seed": 101,
+    "env_steps": 100073472,
+    "num_envs": 4096,
+    "wall_seconds": 135.8,
+    "settings": {
+      "steps_per_env": 24,
+      "epochs": 4,
+      "minibatches": 4,
+      "lr": 0.0003,
+      "clip": 0.2,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "value_weight": 1.0,
+      "entropy_weight": 0.0,
+      "max_grad_norm": 1.0,
+      "init_log_std": 0.0,
+      "hidden": [
+        256,
+        256
+      ],
+      "squash": true
+    },
+    "settings_sha256": "89876d0630651f4f472f1b57dfdba58bb842fccc6fbad430f40a03d0f5f06c1e",
+    "curriculum": {
+      "probability": 0.5,
+      "bank": {
+        "source": "scripted",
+        "task_id": "ExcavatorDig-v1",
+        "seed": 3000,
+        "num_envs": 64,
+        "states": 76736,
+        "sha256": "50edb4bc3cbea7546ab88b879d34bd8651b8e4cb1985d9a08ce88ad69569ba16"
+      },
+      "starts_from_bank": 43675,
+      "starts_rejected_for_person": 266
+    },
+    "checkpoint": "ExcavatorDig-v1_ppo_t101.pt",
+    "checkpoint_sha256": "bf30119045c64bedce4c0ac340d9f559998bf9855a1b04ea3b6b65a3d2e1ad33",
+    "validation": {
+      "seed": 2000,
+      "num_envs": 200,
+      "curve": [
+        {
+          "env_steps": 10027008,
+          "wall_seconds": 13.6,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.057787,
+          "policy_loss": 0.012394,
+          "value_loss": 0.008031,
+          "entropy": 3.765404,
+          "clip_fraction": 0.041748,
+          "train_delivered": 0.0159
+        },
+        {
+          "env_steps": 20054016,
+          "wall_seconds": 26.8,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.024899,
+          "policy_loss": -0.002689,
+          "value_loss": 0.003028,
+          "entropy": 2.767648,
+          "clip_fraction": 0.067668,
+          "train_delivered": 0.01232
+        },
+        {
+          "env_steps": 30081024,
+          "wall_seconds": 40.0,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.023202,
+          "policy_loss": -0.002689,
+          "value_loss": 0.008816,
+          "entropy": 2.307046,
+          "clip_fraction": 0.066406,
+          "train_delivered": 0.051592
+        },
+        {
+          "env_steps": 40009728,
+          "wall_seconds": 53.6,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.027174,
+          "policy_loss": -0.007827,
+          "value_loss": 0.005833,
+          "entropy": 2.019107,
+          "clip_fraction": 0.107829,
+          "train_delivered": 0.04012
+        },
+        {
+          "env_steps": 50036736,
+          "wall_seconds": 67.4,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.02012,
+          "policy_loss": -0.001639,
+          "value_loss": 0.011473,
+          "entropy": 1.684057,
+          "clip_fraction": 0.050293,
+          "train_delivered": 0.069132
+        },
+        {
+          "env_steps": 60063744,
+          "wall_seconds": 81.2,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.018942,
+          "policy_loss": -0.004642,
+          "value_loss": 0.00292,
+          "entropy": 1.358525,
+          "clip_fraction": 0.085449,
+          "train_delivered": 0.078107
+        },
+        {
+          "env_steps": 70090752,
+          "wall_seconds": 95.2,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.019132,
+          "policy_loss": -0.000497,
+          "value_loss": 0.004278,
+          "entropy": 0.892973,
+          "clip_fraction": 0.125936,
+          "train_delivered": 0.045655
+        },
+        {
+          "env_steps": 80019456,
+          "wall_seconds": 108.9,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.01687,
+          "policy_loss": -0.00134,
+          "value_loss": 0.003084,
+          "entropy": 0.561939,
+          "clip_fraction": 0.043335,
+          "train_delivered": 0.158332
+        },
+        {
+          "env_steps": 90046464,
+          "wall_seconds": 122.3,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.005,
+          "val_return": -0.087183,
+          "policy_loss": 0.001054,
+          "value_loss": 0.006023,
+          "entropy": 0.270972,
+          "clip_fraction": 0.047485,
+          "train_delivered": 0.071352
+        },
+        {
+          "env_steps": 100073472,
+          "wall_seconds": 135.8,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.019439,
+          "policy_loss": -0.001645,
+          "value_loss": 0.002466,
+          "entropy": -0.161973,
+          "clip_fraction": 0.114624,
+          "train_delivered": 0.003898
+        }
+      ]
+    }
+  },
+  "config": {
+    "dt": 0.05,
+    "episode_seconds": 60.0,
+    "machine": {
+      "geometry": {
+        "boom_length": 5.7,
+        "stick_length": 2.9,
+        "bucket_length": 1.5,
+        "pivot_radius": 0.5,
+        "pivot_height": 2.0,
+        "boom_mass": 1800.0,
+        "stick_mass": 900.0,
+        "bucket_mass": 700.0
+      },
+      "cylinders": [
+        {
+          "cap_area": 0.0226,
+          "rod_area": 0.0136,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0154,
+          "rod_area": 0.0092,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.35,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0113,
+          "rod_area": 0.0068,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.002,
+          "rod_area": 0.002,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.5,
+          "max_flow": 0.002,
+          "deadband": 0.05,
+          "tau": 0.08
+        }
+      ],
+      "moment_arms": [
+        0.6,
+        -0.8,
+        -0.4,
+        1.0
+      ],
+      "joint_low": [
+        -0.6,
+        -2.7,
+        -2.4
+      ],
+      "joint_high": [
+        1.2,
+        -0.4,
+        1.6
+      ],
+      "soil": {
+        "density": 1800.0,
+        "cohesion": 10000.0,
+        "n_gamma": 1.0,
+        "n_cohesion": 2.0,
+        "n_surcharge": 1.0,
+        "surcharge": 0.0
+      },
+      "hard_cohesion": 500000.0,
+      "bucket_width": 1.0,
+      "bucket_capacity": 1.0,
+      "hold_cosine": 0.2,
+      "spill_gain": 4.0,
+      "max_latency_steps": 0
+    },
+    "site": {
+      "dig_half_angle": 0.26,
+      "truck_angle": 1.5707963267948966,
+      "truck_half_angle": 0.17,
+      "truck_radius": [
+        5.0,
+        8.0
+      ],
+      "truck_height": 2.5
+    },
+    "task": {
+      "init_boom": [
+        0.6,
+        0.9
+      ],
+      "init_stick": [
+        -1.6,
+        -1.2
+      ],
+      "init_bucket": [
+        -2.2,
+        -1.8
+      ],
+      "init_swing": [
+        -0.2,
+        0.2
+      ],
+      "person_probability": 0.5,
+      "person_angle": [
+        0.5,
+        1.1
+      ],
+      "person_radius": [
+        5.0,
+        8.0
+      ],
+      "person_height": 1.8,
+      "exclusion_radius": 2.5,
+      "w_productivity": 10.0,
+      "w_safety": 1.0,
+      "w_pressure": 0.1,
+      "w_jerk": 0.01,
+      "w_spill": 5.0
+    },
+    "shaping": {
+      "w_fill": 3.0,
+      "w_carry": 4.0,
+      "gamma": 0.995
+    }
+  },
+  "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "172c132903e29613c70669b2a001f6b4f1df33ea",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "b6db811dcaa6696954998c924d205a4aaeb17e5c5bc01dd3c36cd68cbbce6303",
+    "machine": {
+      "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+      "params_sha256": "91818767883e819cc768139179c31c4b041137c01e488a777e6b72ab68cacec6",
+      "params": {
+        "supply_pressure": [
+          30000000.0,
+          30000000.0,
+          30000000.0,
+          30000000.0
+        ],
+        "deadband": [
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806
+        ],
+        "tau": [
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066
+        ],
+        "soil_density": 1800.0,
+        "soil_cohesion": 10000.0,
+        "latency_steps": 0
+      }
+    },
+    "started_utc": "2026-12-11T01:12:28Z"
+  }
+}
