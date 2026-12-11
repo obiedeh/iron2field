@@ -2,6 +2,13 @@
 
 ## 2026-12-10
 
+- `ExcavatorDig-v1`: v0 plus a potential-based `shaping` term (fill, and
+  closeness of a loaded bucket to the dump pose; weights 3.0 and 4.0 derived
+  from the scripted reference record), with its own config type so v0's
+  config hash is unchanged; the episode `return` stays the task reward.
+  Tests pin the v0 hash against the committed baselines, the shaping sum
+  over an episode, and v0 and v1 matching on delivery and safety. Protocol
+  `ppo_vs_sac_v1` written before any v1 run.
 - PPO vs SAC pilot recorded (`reports/pilot/2026-12-10/`): four 100M-step
   GPU runs, none delivered material, so the protocol stops before seeds 0 to
   2 (issue 10). Positive control: both learners improve on a dense-reward

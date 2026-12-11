@@ -81,8 +81,7 @@ removed or rewritten; a later entry corrects an earlier one.
     penalties without completing a dig, since productivity pays only when
     material lands in the truck. Both learners pass a positive control on a
     dense-reward task (`tests/test_learners_learn.py`), which rules out a
-    learner that cannot learn at all. Open: the fix (a new task version with
-    staged reward or start states, demonstrations, or the null as the result)
-    is the owner's decision under a new protocol version; nothing is tuned
-    inside v0.
+    learner that cannot learn at all. Nothing is tuned inside v0. Next step:
+    `ExcavatorDig-v1` with potential-based shaping under protocol v1
+    (decision log).
 

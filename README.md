@@ -89,9 +89,11 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 | machine health | load pressure above 90 % of relief, command jerk |
 | operator quality | m^3 spilled |
 
+`ExcavatorDig-v1` is the same task plus one potential-based `shaping` term that credits filling the bucket and carrying it toward the truck, without changing which policy is best ([protocol v1](docs/experiments/ppo_vs_sac_v1.md)). Dynamics, scenarios and the four terms above are identical, so delivery and safety compare across versions episode by episode.
+
 ## Method
 
-- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study, approved with a declared pilot: [PPO vs SAC](docs/experiments/ppo_vs_sac_v0.md).
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study: [PPO vs SAC v0](docs/experiments/ppo_vs_sac_v0.md) (pilot: neither learns), continued as [v1](docs/experiments/ppo_vs_sac_v1.md) on `ExcavatorDig-v1`.
 - Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
 - Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, the machine model and a hash of its parameters, seeds and a board label. Host names are never recorded.
 - Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.

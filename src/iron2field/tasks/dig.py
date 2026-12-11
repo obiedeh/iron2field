@@ -12,11 +12,19 @@ Reward terms, reported separately and summed with the weights below:
 * ``machine_health``: load pressure above 90 % of relief (fraction clamped at
   1.2, since larger values only mean a stall), and command jerk;
 * ``operator_quality``: material spilled outside the truck (m^3).
+
+``DigPotential`` adds the optional ``shaping`` term of ``ExcavatorDig-v1``:
+potential-based shaping, ``gamma * phi(s') - phi(s)`` with ``phi = 0`` at the
+end of an episode, which leaves the optimal policy of the task reward
+unchanged (Ng, Harada and Russell, 1999) when ``gamma`` is the learner's
+discount. The potential rises with the bucket's fill and, for a loaded
+bucket, with how close the tip is to the dump pose over the truck.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import math
 from dataclasses import dataclass
 
 import torch
@@ -167,3 +175,46 @@ class DigTask:
             torch.stack((present * px / 10.0, present * py / 10.0, present), -1),
             time_fraction.unsqueeze(-1),
         ), dim=-1)
+
+
+@dataclass(frozen=True)
+class ShapingParams:
+    """Weights of the dig-and-load potential and the discount it assumes.
+
+    A full bucket is worth ``w_fill``; held at the dump pose it is worth
+    ``w_fill + w_carry``. Both stay below the productivity reward for
+    delivering a full bucket, so dumping always pays more than holding.
+    """
+
+    w_fill: float = 3.0
+    w_carry: float = 4.0
+    gamma: float = 0.995
+
+
+class DigPotential:
+    """State potential for shaping: fill, and closeness to the dump pose."""
+
+    def __init__(self, params: ShapingParams, spec: MachineSpec, site: SiteGeometry) -> None:
+        """Bind weights to the machine design and site."""
+        self.params = params
+        self.spec = spec
+        self.site = site
+
+    def __call__(self, state: MachineState) -> torch.Tensor:
+        """Potential of each environment's state, shape ``(num_envs,)``.
+
+        Closeness is the mean of three terms in [0, 1]: swing angle to the
+        truck, tip height relative to the truck bed, and tip radius relative to
+        the bed's radial span.
+        """
+        p, site = self.params, self.site
+        fill = state.fill / self.spec.bucket_capacity
+        radial, height, _ = tip_world(state.q, state.swing, self.spec)
+        angle = 1.0 - wrap_angle(state.swing - site.truck_angle).abs() / math.pi
+        lift = (height / site.truck_height).clamp(0.0, 1.0)
+        near, far = site.truck_radius
+        middle, half = 0.5 * (near + far), 0.5 * (far - near)
+        reach = 1.0 - (((radial - middle).abs() - half).clamp(min=0.0) / middle).clamp(max=1.0)
+        closeness = (angle + lift + reach) / 3.0
+        return fill * (p.w_fill + p.w_carry * closeness)
+

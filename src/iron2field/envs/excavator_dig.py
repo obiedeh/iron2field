@@ -18,6 +18,11 @@ Learning contract: the 60 s limit is part of the task (delivery per shift) and
 the observation carries the elapsed fraction, so learners treat ``truncated``
 as the end of the return (no bootstrap). See ``docs/DECISIONS.md``.
 
+``ExcavatorDig-v1`` (config ``DigEnvConfigV1``) adds a potential-based
+``shaping`` term to the reward and to ``info["reward_terms"]``. It is not
+added to the episode's ``return``, which stays the task reward, so returns
+compare across versions.
+
 Two random streams: ``generator`` draws scenarios and ``plant_generator`` is
 passed to ``Dynamics.step`` for plant noise, so adding noise to a model never
 shifts the scenarios a seed produces. Scenarios are drawn on the CPU, so a
@@ -37,7 +42,15 @@ from iron2field.machine.dynamics import Dynamics, NominalExcavator
 from iron2field.machine.params import MachineParams
 from iron2field.machine.spec import MachineSpec, SiteGeometry
 from iron2field.machine.state import MachineState
-from iron2field.tasks.dig import ACT_DIM, OBS_DIM, DigTask, DigTaskParams, Scenario
+from iron2field.tasks.dig import (
+    ACT_DIM,
+    OBS_DIM,
+    DigPotential,
+    DigTask,
+    DigTaskParams,
+    Scenario,
+    ShapingParams,
+)
 
 
 def plant_seed(seed: int) -> int:
@@ -63,6 +76,16 @@ class DigEnvConfig:
     machine: MachineSpec = field(default_factory=MachineSpec)
     site: SiteGeometry = field(default_factory=SiteGeometry)
     task: DigTaskParams = field(default_factory=DigTaskParams)
+
+
+@dataclass(frozen=True)
+class DigEnvConfigV1(DigEnvConfig):
+    """``ExcavatorDig-v1``: the v0 configuration plus potential-based shaping.
+
+    A separate type, so the v0 configuration and its hash stay unchanged.
+    """
+
+    shaping: ShapingParams = field(default_factory=ShapingParams)
 
 
 class ExcavatorDigEnv:
@@ -97,6 +120,11 @@ class ExcavatorDigEnv:
         self.prev_command = torch.zeros(num_envs, ACT_DIM, device=self.device)
         self.step_count = torch.zeros(num_envs, dtype=torch.long, device=self.device)
         self.episode = {k: torch.zeros(num_envs, device=self.device) for k in EPISODE_KEYS}
+        shaping = getattr(self.cfg, "shaping", None)
+        self.potential = (None if shaping is None
+                          else DigPotential(shaping, self.cfg.machine, self.cfg.site))
+        self.shaping_gamma = 1.0 if shaping is None else shaping.gamma
+        self.phi = torch.zeros(num_envs, device=self.device)
 
     def _reset_idx(self, idx: torch.Tensor) -> None:
         """Start new episodes in the listed environments."""
@@ -108,6 +136,8 @@ class ExcavatorDigEnv:
         self.scenario.assign(idx, scenario)
         self.prev_command[idx] = 0.0
         self.step_count[idx] = 0
+        if self.potential is not None:
+            self.phi[idx] = self.potential(self.state)[idx]
         for value in self.episode.values():
             value[idx] = 0.0
 
@@ -163,6 +193,14 @@ class ExcavatorDigEnv:
 
         self.step_count += 1
         truncated = self.step_count >= self.max_steps
+        if self.potential is not None:
+            # Shaping is added after ``return``, which stays the task reward.
+            phi = self.potential(self.state)
+            next_phi = torch.where(truncated, torch.zeros_like(phi), phi)
+            shaping = self.shaping_gamma * next_phi - self.phi
+            self.phi = phi
+            terms["shaping"] = shaping
+            reward = reward + shaping
         terminated = torch.zeros_like(truncated)
         info: dict[str, Any] = {"reward_terms": terms, "events": events}
         done_idx = truncated.nonzero(as_tuple=False).squeeze(-1)

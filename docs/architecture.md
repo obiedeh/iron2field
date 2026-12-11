@@ -98,7 +98,7 @@ Gymnasium's vector convention: `reset(seed) -> (obs, info)`, `step(action) -> (o
 
 ### Versioning
 
-Task ids carry a version (`ExcavatorDig-v0`). Any change to dynamics, observation layout or reward registers a new version. A run record names the task id, the hash of the full config, the dynamics class and a hash of every machine's `MachineParams`, so two records that agree on all four ran the same problem. A committed fixture (`tests/data/regression_v0.json`) checks `-v0` rollouts within float tolerance on every CI run. Refactors that keep a version must reproduce its rollouts exactly; the machine and task split of 2026-12-10 was checked this way against a saved rollout (random and scripted policies, seeded, across auto-resets): observations and rewards bit-identical.
+Task ids carry a version (`ExcavatorDig-v0`). Any change to dynamics, observation layout or reward registers a new version: `ExcavatorDig-v1` adds a potential-based shaping term through its own config type, `DigEnvConfigV1`, so v0's config and hash do not change. A run record names the task id, the hash of the full config, the dynamics class and a hash of every machine's `MachineParams`, so two records that agree on all four ran the same problem. A committed fixture (`tests/data/regression_v0.json`) checks `-v0` rollouts within float tolerance on every CI run. Refactors that keep a version must reproduce its rollouts exactly; the machine and task split of 2026-12-10 was checked this way against a saved rollout (random and scripted policies, seeded, across auto-resets): observations and rewards bit-identical.
 
 ## Key decisions
 

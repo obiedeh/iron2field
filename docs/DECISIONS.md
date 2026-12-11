@@ -41,3 +41,15 @@ of each environment is shortened. Evaluation and validation start every
 episode at step 0, so their scenarios stay paired with the reference
 records. The protocol lists this under its fixed settings.
 
+## 2026-12-10: shape the dig reward in a new task version, not inside v0
+
+After the v0 pilot (issue 10) the owner chose a shaped task over
+demonstrations or accepting the null. Demonstrations from the scripted cycle
+were rejected because that cycle ignores the person and would teach the
+behaviour the safety gate rejects. The shaping is potential-based, so the
+optimal policy of the task reward is unchanged, and it lives in
+`ExcavatorDig-v1` with its own config type: `DigEnvConfig` and the v0 config
+hash are untouched, so v0 records keep pairing with new ones. The jerk and
+pressure penalties, which also tax exploration, are left as they are:
+changing them would change the objective, not only the signal.
+
