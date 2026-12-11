@@ -1,0 +1,131 @@
+"""Excavator dig-and-load as a batched, auto-resetting vector environment.
+
+The environment only wires parts together: a machine model (``Dynamics``),
+per-machine ``MachineParams``, and the ``DigTask`` that samples scenarios,
+scores steps and builds observations. It owns batching, seeding, auto-reset
+and episode statistics, and nothing else.
+
+Interface (gymnasium's vector convention): ``reset(seed)`` returns ``(obs,
+info)``; ``step(action)`` returns ``(obs, reward, terminated, truncated,
+info)`` as tensors of shape ``(num_envs, ...)``. Finished environments reset
+in place and report their episode in ``info["final_episode"]`` with their
+indices in ``info["final_index"]``. Isaac Lab's direct workflow uses the same
+step signature with dictionary observations, so an Isaac Lab backend needs an
+adapter at this level.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import torch
+
+from iron2field.machine.dynamics import Dynamics, NominalExcavator
+from iron2field.machine.params import MachineParams
+from iron2field.machine.spec import MachineSpec, SiteGeometry
+from iron2field.machine.state import MachineState
+from iron2field.tasks.dig import ACT_DIM, OBS_DIM, DigTask, DigTaskParams, Scenario
+
+EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
+                "peak_pressure", "return")
+
+
+@dataclass(frozen=True)
+class DigEnvConfig:
+    """Control step, episode length, machine design, site and task."""
+
+    dt: float = 0.05
+    episode_seconds: float = 60.0
+    machine: MachineSpec = field(default_factory=MachineSpec)
+    site: SiteGeometry = field(default_factory=SiteGeometry)
+    task: DigTaskParams = field(default_factory=DigTaskParams)
+
+
+class ExcavatorDigEnv:
+    """Batched dig-and-load environments on one torch device."""
+
+    def __init__(self, num_envs: int, cfg: DigEnvConfig | None = None,
+                 device: str | torch.device = "cpu",
+                 dynamics: Dynamics | None = None,
+                 params: MachineParams | None = None) -> None:
+        """Build ``num_envs`` environments; call ``reset`` next.
+
+        ``dynamics`` defaults to the nominal model and ``params`` to data-sheet
+        values; pass others to train or test against a different machine.
+        """
+        self.cfg = cfg or DigEnvConfig()
+        self.num_envs = num_envs
+        self.device = torch.device(device)
+        self.max_steps = round(self.cfg.episode_seconds / self.cfg.dt)
+        self.observation_shape = (OBS_DIM,)
+        self.action_shape = (ACT_DIM,)
+        self.dynamics: Dynamics = dynamics or NominalExcavator(
+            self.cfg.machine, self.cfg.site, self.device)
+        self.params = params or MachineParams.nominal(self.cfg.machine, num_envs, self.device)
+        self.task = DigTask(self.cfg.task, self.cfg.machine, self.cfg.site)
+        self.generator = torch.Generator(device=self.device)
+        self.state = MachineState.zeros(num_envs, self.cfg.machine.max_latency_steps,
+                                        self.device)
+        self.scenario = Scenario(
+            person_present=torch.zeros(num_envs, dtype=torch.bool, device=self.device),
+            person_xy=torch.zeros(num_envs, 2, device=self.device))
+        self.prev_command = torch.zeros(num_envs, ACT_DIM, device=self.device)
+        self.step_count = torch.zeros(num_envs, dtype=torch.long, device=self.device)
+        self.episode = {k: torch.zeros(num_envs, device=self.device) for k in EPISODE_KEYS}
+
+    def _reset_idx(self, idx: torch.Tensor) -> None:
+        """Start new episodes in the listed environments."""
+        if idx.numel() == 0:
+            return
+        state, scenario = self.task.sample_initial(int(idx.numel()), self.generator,
+                                                   self.device)
+        self.state.assign(idx, state)
+        self.scenario.assign(idx, scenario)
+        self.prev_command[idx] = 0.0
+        self.step_count[idx] = 0
+        for value in self.episode.values():
+            value[idx] = 0.0
+
+    def _observe(self) -> torch.Tensor:
+        """Observation for the current state."""
+        fraction = self.step_count.float() / self.max_steps
+        return self.task.observe(self.state, self.scenario, fraction)
+
+    def reset(self, seed: int | None = None) -> tuple[torch.Tensor, dict[str, Any]]:
+        """Reset every environment; a seed makes the episode stream repeatable."""
+        if seed is not None:
+            self.generator.manual_seed(seed)
+        self._reset_idx(torch.arange(self.num_envs, device=self.device))
+        return self._observe(), {}
+
+    def step(self, action: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor,
+                                                  torch.Tensor, dict[str, Any]]:
+        """Advance one control step; finished environments reset in place."""
+        command = action.to(self.device).clamp(-1.0, 1.0)
+        self.state, events = self.dynamics.step(self.state, command, self.params,
+                                                self.cfg.dt)
+        terms, violation = self.task.reward(self.state, events, command,
+                                            self.prev_command, self.scenario)
+        reward = sum(terms.values(), torch.zeros_like(events.delivered))
+        self.prev_command = command
+
+        ep = self.episode
+        ep["delivered"] += events.delivered
+        ep["spilled"] += events.spilled
+        ep["violation_steps"] += violation
+        ep["truck_contacts"] += events.truck_contact
+        ep["peak_pressure"] = torch.maximum(
+            ep["peak_pressure"], self.state.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
+        ep["return"] += reward
+
+        self.step_count += 1
+        truncated = self.step_count >= self.max_steps
+        terminated = torch.zeros_like(truncated)
+        info: dict[str, Any] = {"reward_terms": terms, "events": events}
+        done_idx = truncated.nonzero(as_tuple=False).squeeze(-1)
+        if done_idx.numel():
+            info["final_episode"] = {k: v[done_idx].clone() for k, v in ep.items()}
+            info["final_index"] = done_idx
+            self._reset_idx(done_idx)
+        return self._observe(), reward, terminated, truncated, info

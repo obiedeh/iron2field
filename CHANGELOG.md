@@ -2,6 +2,38 @@
 
 ## 2026-12-10
 
+- Wording matches what exists: README and package description no longer
+  say the project trains or that the held-out plant exists; GPU marked
+  untested; no release date before a release. Ruff pinned to one version in
+  CI, dev extras and pre-commit.
+- Project surface: README rewrite (quick start, architecture, status by
+  layer, method), task specification for `ExcavatorDig-v0`, CONTRIBUTING,
+  SECURITY, CITATION.cff, pull request template, pre-commit hooks, and CI
+  split into lint, strict type check, tests with coverage on Python 3.10 and
+  3.12, and package build.
+- Architecture: split into `physics` (primitives), `machine` (design data,
+  state, per-machine parameters, pure `Dynamics` contract, nominal model with
+  a command delay line), `tasks` (scenarios, reward terms, observation
+  layout), `envs` (batching and auto-reset) and `control` (scripted cycle on
+  observations only). Controllers take `act(obs)`. Rollouts reproduce the
+  previous version bit for bit. Design of record in `docs/architecture.md`;
+  strict mypy passes.
+- Tooling: ruff rule set (docstrings, imports, bugbear, pyupgrade), strict
+  mypy configuration, package metadata, dev extras and dynamic version.
+- Run records (`iron2field.run/1`: per-episode results, config hash, git
+  commit and dirty flag, board label, no host names), reference policies
+  (zero, random, scripted) and the `iron2field` command (`list`, `rollout`,
+  `bench`).
+- Task registry: `iron2field.make("ExcavatorDig-v0", num_envs)`, versioned
+  ids that are never overwritten, typed package marker.
+- Dig task fixes before any training: signed moment arms so crowd and curl
+  extend their cylinders (cap side), fill only from motion into the bucket
+  cavity, cutting resistance against the intended motion (no stall chatter),
+  pressure fraction clamped for reward and observations; torch in CI.
+- Excavator dig-and-load task: batched valve-controlled hydraulics, boom, stick
+  and bucket kinematics with swing, earthmoving-equation soil resistance,
+  four reward terms, scripted reference cycle, analytic physics tests and
+  task tests. Not trained yet.
 - Scaffold: README with scope and status, engineering rules, NOT_CLAIMED list,
   decision and issues logs, package stub, repository hygiene tests and CI.
   No task, policy or result yet.

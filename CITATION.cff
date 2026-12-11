@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use iron2field, please cite it as below."
+title: "iron2field: learned control for heavy hydraulic machines, measured by transfer"
+authors:
+  - family-names: Edeh
+    given-names: Obinna
+repository-code: "https://github.com/obiedeh/iron2field"
+license: Apache-2.0
+version: 0.1.0.dev0

@@ -11,3 +11,9 @@ __pycache__/
 runs/
 logs/
 outputs/
+reports/scratch/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
