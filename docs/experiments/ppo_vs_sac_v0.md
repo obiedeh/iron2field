@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v0
 
-Status: approved 2026-12-10 with the declared pilot (option 2 below). The settings are frozen once the pilot ends, before the first run on seeds 0 to 2. A later change is a new version of this file with its reason, and runs made under an older version are reported under that version.
+Status: approved 2026-12-10 with the declared pilot (option 2 below). The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run and the settings below are unchanged; the next step is the owner's decision (see Pilot outcome). A later change is a new version of this file with its reason, and runs made under an older version are reported under that version.
 
 ## Question
 
@@ -30,6 +30,19 @@ The random policy delivers nothing in 1,000 episodes and productivity is paid on
 - **Outcome.** If both algorithms learn, the settings below freeze unchanged and seeds 0 to 2 run. If either does not, the pilot stops and is reported to the owner with its curves. Any change of settings is then the owner's decision, gets the same budget of trials for both algorithms, may touch only learning rate, PPO steps per environment and entropy weight, SAC updates per vector step, random-action steps and initial entropy weight, and is written here before seeds 0 to 2 run.
 
 Reward shaping is out of scope either way: a change to the reward is a new task id.
+
+## Pilot outcome (2026-12-10)
+
+Commit 3729c79, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-10/`; checkpoints under `/mnt/backup/iron2field/pilot/`, named in each record with their SHA-256.
+
+| Run | Steps | Training wall time | Validation delivery, every 10M steps | Validation return at the end |
+|---|---|---|---|---|
+| PPO, seed 100 | 100.1M | 114 s | 0.000 at all ten points | -0.050 |
+| PPO, seed 101 | 100.1M | 117 s | 0.000 at all ten points | -0.036 |
+| SAC, seed 100 | 100.0M | 263 s | 0.000 at all ten points | -0.064 |
+| SAC, seed 101 | 100.0M | 263 s | 0.000 at all ten points | -0.059 |
+
+No training episode delivered material either (`train_delivered` 0.000 in every logged interval). Neither algorithm learns by the pilot's definition, so the protocol stops here. Both learners improve on a small dense-reward task through the same code (`tests/test_learners_learn.py`), so the zero is a property of this task's reward with these settings, not a learner that cannot learn. Both converge to returns near zero: they avoid every penalty by not completing a dig. Issue 10.
 
 ## Fixed before any run
 

@@ -70,3 +70,19 @@ removed or rewritten; a later entry corrects an earlier one.
    episode within the records' rounding of 1e-6. Fix: numbers are quoted from
    records only.
 
+## 2026-12-10: PPO vs SAC pilot
+
+10. **Neither learner delivers material on `ExcavatorDig-v0`.** In the
+    declared pilot (PPO and SAC, seeds 100 and 101, 100 million steps each,
+    protocol settings), validation delivery is 0.000 m^3 at every checkpoint
+    of all four runs, and no training episode delivers
+    (`reports/pilot/2026-12-10/`). Validation return ends between -0.064 and
+    -0.036: the policies learn to avoid the pressure, jerk and safety
+    penalties without completing a dig, since productivity pays only when
+    material lands in the truck. Both learners pass a positive control on a
+    dense-reward task (`tests/test_learners_learn.py`), which rules out a
+    learner that cannot learn at all. Open: the fix (a new task version with
+    staged reward or start states, demonstrations, or the null as the result)
+    is the owner's decision under a new protocol version; nothing is tuned
+    inside v0.
+

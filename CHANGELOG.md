@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+- PPO vs SAC pilot recorded (`reports/pilot/2026-12-10/`): four 100M-step
+  GPU runs, none delivered material, so the protocol stops before seeds 0 to
+  2 (issue 10). Positive control: both learners improve on a dense-reward
+  task in `tests/test_learners_learn.py`. README status, the four questions
+  and NOT_CLAIMED updated.
 - PPO and SAC learners (`iron2field.algos`) with the study's settings as
   defaults: done is `terminated | truncated` with no bootstrap across the
   in-place reset, SAC stores the final observation of a finished row,

@@ -16,7 +16,7 @@ A policy that scores well in simulation has not moved any dirt yet. iron2field i
 There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
 
 > [!NOTE]
-> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented for the first study. No training result is reported yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
+> **Status, 2026-12-10.** The first task, `ExcavatorDig-v0`, is implemented and tested, and PPO and SAC learners are implemented. The first study's pilot ran: neither learner delivered material in 100 million steps (issue 10), so no comparison result exists yet. What is not established is listed in [NOT_CLAIMED.md](NOT_CLAIMED.md).
 
 An EmbodiedEdge project.
 
@@ -100,7 +100,7 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 Every result here will answer them from committed records.
 
-1. **What ran, and on what.** Reference policies only (zero, random, scripted; `reports/baselines/2026-12-10/`). No training run yet.
+1. **What ran, and on what.** Reference policies (zero, random, scripted; `reports/baselines/2026-12-10/`) and the PPO vs SAC pilot, four 100M-step GPU runs that delivered nothing (`reports/pilot/2026-12-10/`).
 2. **How the pipeline works.** [docs/architecture.md](docs/architecture.md) and the task specification.
 3. **Issues found and their causes.** Every one is kept in [docs/ISSUES.md](docs/ISSUES.md).
 4. **Each optimization with its measured before and after.** Pending.
