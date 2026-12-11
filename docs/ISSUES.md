@@ -40,3 +40,33 @@ removed or rewritten; a later entry corrects an earlier one.
    spool openings would produce under gravity alone, so a stalled cylinder
    keeps meeting the soil. The reward and observations clamp the pressure
    fraction at 1.2; values above 1.0 still mean a stall.
+
+## 2026-12-10: contracts before training
+
+7. **A seed drew different scenarios on CPU and GPU.** The scenario generator
+   lived on the environment's device, and torch's CUDA and CPU generators give
+   different streams, so seed 1000 produced different start states on the GPU.
+   Found on the first GPU run: with 16 environments the scripted cycle
+   delivered 0 m^3 in 2 of them on the GPU and in none on the CPU. Cause:
+   device-dependent scenarios, not GPU physics. Fix: scenarios are drawn on a
+   CPU generator and moved to the device. With 100 environments at seed 1000,
+   per-episode results now match between CPU and GPU within 1e-6 m^3; CPU
+   rollouts are unchanged bit for bit.
+8. **The scripted cycle is not a complete baseline.** Over 4,096 start states
+   for each of seeds 0, 1 and 2 on the GPU, it delivers under 1 m^3 in 1.1 %,
+   0.6 % and 0.7 % of them (low boom with an open bucket), and it ignores the
+   person, entering the exclusion zone in about 30 % of episodes. Open, on
+   purpose: it stays the fixed reference, and a learned policy must beat it on
+   delivery and on safety.
+9. **Items 7 and 8 quoted numbers without run records.** The GPU failure
+   rates in item 8 (1.1 %, 0.6 %, 0.7 % over 4,096 starts per seed), its
+   "about 30 %", and the 100-environment comparison in item 7 came from
+   one-off scripts, not records. The recorded figures are: scripted policy
+   on evaluation seed 1000, 1,000 scenarios, delivers under 1 m^3 in 0.6 % of
+   episodes and enters the exclusion zone in 29.9 %
+   (`reports/baselines/2026-12-10/ExcavatorDig-v0_scripted_s1000.json`); the
+   same evaluation on the GPU
+   (`ExcavatorDig-v0_scripted_s1000_cuda.json`) matches it episode by
+   episode within the records' rounding of 1e-6. Fix: numbers are quoted from
+   records only.
+

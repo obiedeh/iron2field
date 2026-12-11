@@ -8,14 +8,26 @@ and episode statistics, and nothing else.
 Interface (gymnasium's vector convention): ``reset(seed)`` returns ``(obs,
 info)``; ``step(action)`` returns ``(obs, reward, terminated, truncated,
 info)`` as tensors of shape ``(num_envs, ...)``. Finished environments reset
-in place and report their episode in ``info["final_episode"]`` with their
-indices in ``info["final_index"]``. Isaac Lab's direct workflow uses the same
-step signature with dictionary observations, so an Isaac Lab backend needs an
-adapter at this level.
+in place and report their episode in ``info["final_episode"]``, their last
+observation before the reset in ``info["final_obs"]`` (rows aligned with
+``info["final_index"]``), and their indices in ``info["final_index"]``.
+Isaac Lab's direct workflow uses the same step signature with dictionary
+observations, so an Isaac Lab backend needs an adapter at this level.
+
+Learning contract: the 60 s limit is part of the task (delivery per shift) and
+the observation carries the elapsed fraction, so learners treat ``truncated``
+as the end of the return (no bootstrap). See ``docs/DECISIONS.md``.
+
+Two random streams: ``generator`` draws scenarios and ``plant_generator`` is
+passed to ``Dynamics.step`` for plant noise, so adding noise to a model never
+shifts the scenarios a seed produces. Scenarios are drawn on the CPU, so a
+seed gives the same scenarios on every device; plant noise is drawn on the
+environment's device and differs between devices.
 """
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -26,6 +38,17 @@ from iron2field.machine.params import MachineParams
 from iron2field.machine.spec import MachineSpec, SiteGeometry
 from iron2field.machine.state import MachineState
 from iron2field.tasks.dig import ACT_DIM, OBS_DIM, DigTask, DigTaskParams, Scenario
+
+
+def plant_seed(seed: int) -> int:
+    """Seed of the plant-noise stream, derived from the episode seed.
+
+    Hashing keeps it apart from every scenario seed, so seed ``s`` never
+    reuses the scenario stream of another seed for noise.
+    """
+    digest = hashlib.sha256(f"iron2field.plant:{seed}".encode()).digest()
+    return int.from_bytes(digest[:8], "little") >> 1
+
 
 EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
                 "peak_pressure", "return")
@@ -64,7 +87,8 @@ class ExcavatorDigEnv:
             self.cfg.machine, self.cfg.site, self.device)
         self.params = params or MachineParams.nominal(self.cfg.machine, num_envs, self.device)
         self.task = DigTask(self.cfg.task, self.cfg.machine, self.cfg.site)
-        self.generator = torch.Generator(device=self.device)
+        self.generator = torch.Generator()  # CPU: same scenarios on every device
+        self.plant_generator = torch.Generator(device=self.device)
         self.state = MachineState.zeros(num_envs, self.cfg.machine.max_latency_steps,
                                         self.device)
         self.scenario = Scenario(
@@ -93,9 +117,13 @@ class ExcavatorDigEnv:
         return self.task.observe(self.state, self.scenario, fraction)
 
     def reset(self, seed: int | None = None) -> tuple[torch.Tensor, dict[str, Any]]:
-        """Reset every environment; a seed makes the episode stream repeatable."""
+        """Reset every environment; a seed makes the episode stream repeatable.
+
+        Without a seed both random streams continue where they were.
+        """
         if seed is not None:
             self.generator.manual_seed(seed)
+            self.plant_generator.manual_seed(plant_seed(seed))
         self._reset_idx(torch.arange(self.num_envs, device=self.device))
         return self._observe(), {}
 
@@ -104,7 +132,7 @@ class ExcavatorDigEnv:
         """Advance one control step; finished environments reset in place."""
         command = action.to(self.device).clamp(-1.0, 1.0)
         self.state, events = self.dynamics.step(self.state, command, self.params,
-                                                self.cfg.dt)
+                                                self.cfg.dt, self.plant_generator)
         terms, violation = self.task.reward(self.state, events, command,
                                             self.prev_command, self.scenario)
         reward = sum(terms.values(), torch.zeros_like(events.delivered))
@@ -126,6 +154,7 @@ class ExcavatorDigEnv:
         done_idx = truncated.nonzero(as_tuple=False).squeeze(-1)
         if done_idx.numel():
             info["final_episode"] = {k: v[done_idx].clone() for k, v in ep.items()}
+            info["final_obs"] = self._observe()[done_idx]
             info["final_index"] = done_idx
             self._reset_idx(done_idx)
         return self._observe(), reward, terminated, truncated, info

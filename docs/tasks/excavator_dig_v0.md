@@ -13,7 +13,9 @@ env = iron2field.make("ExcavatorDig-v0", num_envs=64)
 |---|---|
 | Control step | 0.05 s (20 Hz) |
 | Episode | 60 s, 1,200 steps, truncation only (no early termination) |
-| Reset | In place, per environment, when its episode ends |
+| Reset | In place, per environment, when its episode ends; `info["final_obs"]` holds the last observation, rows aligned with `info["final_index"]` |
+| End of return | The time limit is part of the task, and the observation carries the elapsed fraction, so learners treat `truncated` as terminal (no bootstrap) |
+| Seeding | `reset(seed)` seeds the scenario stream (drawn on the CPU, the same on every device) and a separate plant-noise stream on the environment's device |
 
 ## Actions
 

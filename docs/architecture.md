@@ -89,11 +89,11 @@ Training sums the terms; evaluation reports each one, so a policy cannot hide a 
 
 ### Environment (`iron2field.envs`)
 
-Gymnasium's vector convention: `reset(seed) -> (obs, info)`, `step(action) -> (obs, reward, terminated, truncated, info)`, tensors shaped `(num_envs, ...)`, finished environments reset in place and reported in `info["final_episode"]` with `info["final_index"]`. Isaac Lab's direct workflow returns the same tuple with dictionary observations (`VecEnvObs`), so its backend is an adapter at this interface.
+Gymnasium's vector convention: `reset(seed) -> (obs, info)`, `step(action) -> (obs, reward, terminated, truncated, info)`, tensors shaped `(num_envs, ...)`, finished environments reset in place and reported in `info["final_episode"]`, with their last observation in `info["final_obs"]` (rows aligned with `info["final_index"]`; gymnasium 1.x uses full-batch arrays with a mask instead). Learners treat the time limit as terminal. `reset(seed)` seeds two streams: scenarios, drawn on the CPU so a seed means the same scenarios on every device, and plant noise, passed to `Dynamics.step` as its `generator`. Isaac Lab's direct workflow returns the same tuple with dictionary observations (`VecEnvObs`), so its backend is an adapter at this interface.
 
 ### Versioning
 
-Task ids carry a version (`ExcavatorDig-v0`). Any change to dynamics, observation layout or reward registers a new version. A run record names the task id and the hash of the full config, so two records with the same id and hash ran the same problem. Refactors that keep a version must reproduce its rollouts exactly; the machine and task split of 2026-12-10 was checked this way against a saved rollout (random and scripted policies, seeded, across auto-resets): observations and rewards bit-identical.
+Task ids carry a version (`ExcavatorDig-v0`). Any change to dynamics, observation layout or reward registers a new version. A run record names the task id, the hash of the full config, the dynamics class and a hash of every machine's `MachineParams`, so two records that agree on all four ran the same problem. A committed fixture (`tests/data/regression_v0.json`) checks `-v0` rollouts within float tolerance on every CI run. Refactors that keep a version must reproduce its rollouts exactly; the machine and task split of 2026-12-10 was checked this way against a saved rollout (random and scripted policies, seeded, across auto-resets): observations and rewards bit-identical.
 
 ## Key decisions
 

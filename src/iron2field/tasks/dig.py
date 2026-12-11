@@ -104,8 +104,12 @@ class DigTask:
         p = self.params
 
         def uniform(bounds: tuple[float, float]) -> torch.Tensor:
-            """Uniform samples from the task's generator."""
-            u = torch.rand(n, generator=generator, device=device)
+            """Uniform samples from the task's generator (a CPU generator).
+
+            Drawing on the CPU and moving the result makes a seed produce the
+            same scenarios on every device, so evaluations pair across boards.
+            """
+            u = torch.rand(n, generator=generator).to(device)
             return bounds[0] + (bounds[1] - bounds[0]) * u
 
         state = MachineState.zeros(n, self.spec.max_latency_steps, device)

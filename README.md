@@ -23,11 +23,11 @@ An EmbodiedEdge project.
 ## Quick start
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path; GPU is untested so far
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU is the tested path; GPU checked once (see CHANGELOG)
 pip install -e ".[dev]"
 
 iron2field list                                   # registered tasks
-iron2field rollout --policy scripted --num-envs 16 --out reports/scratch/scripted.json
+iron2field rollout --policy scripted --num-envs 16   # writes runs/ExcavatorDig-v0_scripted_s0.json
 iron2field bench --num-envs 1024 --steps 200      # environment throughput
 ```
 
@@ -86,16 +86,16 @@ Dig in the trench, carry, dump into a truck bed at 90 degrees of swing, 60 s epi
 
 ## Method
 
-- Pass and fail bars, seeds and the statistical test are committed before a study's first training run.
+- Pass and fail bars, seeds and the statistical test are committed before a study's first training run. First study, proposed: [PPO vs SAC](docs/experiments/ppo_vs_sac_v0.md).
 - Three training seeds before a recipe is called better; comparisons are paired on the same seeded scenarios.
-- Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, seeds and a board label. Host names are never recorded.
+- Every reported number comes from a JSON run record (`iron2field.run/1`) holding per-episode results, the git commit and dirty flag, the config hash, the machine model and a hash of its parameters, seeds and a board label. Host names are never recorded.
 - Task ids are versioned. A change to dynamics, observations or reward is a new id; a refactor that keeps the id must reproduce its rollouts exactly.
 
 ## The four questions
 
 Every result here will answer them from committed records.
 
-1. **What ran, and on what.** Pending: no training run yet.
+1. **What ran, and on what.** Reference policies only (zero, random, scripted; `reports/baselines/2026-12-10/`). No training run yet.
 2. **How the pipeline works.** [docs/architecture.md](docs/architecture.md) and the task specification.
 3. **Issues found and their causes.** Every one is kept in [docs/ISSUES.md](docs/ISSUES.md).
 4. **Each optimization with its measured before and after.** Pending.
