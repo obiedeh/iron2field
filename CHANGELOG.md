@@ -7,6 +7,9 @@
   scripted reference on evaluation seed 1000 (8.73, 8.76 and 8.74 m^3 per
   episode against 2.907, no violation episode in 3,000) and ranks above PPO
   plus guard on every seed (p = 0.10); PPO plus guard 3.98, 3.84 and 0.00.
+  Without the guard the v4 SAC checkpoints have 0.4 to 3.0 % violation
+  episodes on a development seed; 42 of 1,000 seed-1000 scenarios have a
+  redrawn person in v2.
 - Protocol v4 pilot recorded (`reports/pilot/2026-12-11/v4/`): SAC learns on
   both pilot seeds (8.74 and 8.76 m^3 per episode on validation, no
   violation episode), PPO on neither, so seeds 3 to 5 run for both.

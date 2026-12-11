@@ -17,7 +17,9 @@ Updated 2026-12-10.
   episodes on evaluation seed 1000 enter the exclusion zone).
 - That a learned policy alone is safe. The protocol v4 result is for learner
   plus machine-side guard; the same SAC recipe without the guard failed the
-  gate once in three runs under protocol v3.
+  gate once in three runs under protocol v3, and the v4 SAC checkpoints run
+  without the guard have violation episodes of 0.4 to 3.0 % on a
+  development seed.
 - That the guard's no-violation guarantee holds beyond the nominal plant. It
   looks ahead with the model that moves the machine; with randomized or
   identified parameters, a learned model or a real machine, the guarantee

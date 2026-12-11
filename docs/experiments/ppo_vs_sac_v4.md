@@ -23,7 +23,7 @@ Everything under "Fixed before any run" in [protocol v3](ppo_vs_sac_v3.md) holds
 
 - **Task:** `ExcavatorDig-v2` (v1's dynamics, scenarios, reward, observation and shaping, plus the guard and the start-clearance redraw). The guard acts identically in training, validation and evaluation, and on every control step inside an action hold.
 - **Curriculum bank:** built by the scripted cycle on `ExcavatorDig-v2` (so under the guard), scenario seed 3000, 64 environments; its SHA-256 is stored in each record.
-- **Seeds:** pilot 102 and 103; confirmatory 3, 4 and 5. Validation seed 2000 and evaluation seed 1000, 1,000 scenarios each, as before, so evaluation pairs with every reference record.
+- **Seeds:** pilot 102 and 103; confirmatory 3, 4 and 5. Validation seed 2000 and evaluation seed 1000, 1,000 scenarios each, as before. Start poses on seed 1000 are identical to v1's; the start-clearance redraw moves the person in 42 of the 1,000 scenarios, so 958 scenarios pair exactly with the v1 records.
 - **PPO and SAC settings, budget, selection rule and margin:** exactly v3's. PPO is not tuned further (issue 14 stands).
 
 ## Pilot
@@ -58,11 +58,11 @@ Seeds 3 to 5, evaluation seed 1000, 1,000 scenarios each. Records and the `compa
 
 Verdicts under `compare --rules v3`:
 
-- **SAC plus guard against the reference: beats the reference.** Each run passes the gate and delivers 8.73 to 8.76 m^3 per episode against 2.907, about three times the scripted cycle, with no violation episode in 3,000. The guard braked on average 0.3 to 1.9 of 1,200 steps per episode: the policy learned to keep its distance, and the guard covers the rest.
+- **SAC plus guard against the reference: beats the reference.** Each run passes the gate and delivers 8.73 to 8.76 m^3 per episode against 2.907, about three times the scripted cycle, with no violation episode in 3,000. The guard braked on average 0.3 to 1.9 of 1,200 steps per episode. Those few steps matter: run without the guard on `ExcavatorDig-v1` (development seed 2600, 20,000 episodes each), the same three checkpoints deliver 8.72 to 8.74 m^3 with violation episodes of 3.04 %, 0.43 % and 0.87 %, so seed 3 alone would fail the gate. The policies are not safe by themselves; the system of policy and guard is.
 - **PPO plus guard against the reference: does not beat the reference.** Two seeds delivered 3.98 and 3.84, above the bar; seed 5 never delivered from the task's starts (issue 14).
 - **PPO against SAC: SAC better** (every SAC run ranks above every PPO run; two-sided exact p = 0.10, the smallest this design can give at n = 3).
 - **Second reference:** the guarded scripted cycle delivers 2.211 m^3 on the same seed with the gate passing.
-- **Success as fixed before the exploratory phase: met.**
+- **Success under this protocol's own criterion, written before its runs: met.** The exploratory phase's one-shot criterion belonged to protocol v3 and was not met there; that result stands.
 
 What this does and does not establish is in NOT_CLAIMED: it is a simulation result for the nominal plant, the guard's guarantee assumes the model that moves the machine is the model it looks ahead with, and the cycle time says nothing about a real machine.
 
