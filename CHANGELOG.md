@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- Protocol v4 pilot recorded (`reports/pilot/2026-12-11/v4/`): SAC learns on
+  both pilot seeds (8.74 and 8.76 m^3 per episode on validation, no
+  violation episode), PPO on neither, so seeds 3 to 5 run for both.
 - Protocol v4 written before any run under it
   (`docs/experiments/ppo_vs_sac_v4.md`): PPO vs SAC on `ExcavatorDig-v2`,
   learner plus machine-side guard, v3's recipe and rules, fresh seeds

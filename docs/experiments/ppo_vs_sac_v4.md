@@ -30,6 +30,19 @@ Everything under "Fixed before any run" in [protocol v3](ppo_vs_sac_v3.md) holds
 
 As v3: each algorithm "learns" when its selected point delivers at least 0.29 m^3 per episode on validation on both pilot seeds; seeds 3 to 5 run for both algorithms if at least one learns; if neither learns, the protocol stops.
 
+## Pilot outcome (2026-12-11)
+
+Commit ac0c665, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-11/v4/`; checkpoints under `/mnt/backup/iron2field/checkpoints_v4/`. Each run took about 167,000 training starts from the guarded bank (SHA-256 beginning d034f7eb1377) and refused 1,744 to 1,803 inside the exclusion zone.
+
+| Run | Training wall time | Selected checkpoint | Validation delivery there, m^3/episode | Validation violation episodes there | Learns |
+|---|---|---|---|---|---|
+| PPO, seed 102 | 11,850 s | 25.1M | 0.000 | 0.0 % | no |
+| PPO, seed 103 | 11,856 s | 25.1M | 0.000 | 0.0 % | no |
+| SAC, seed 102 | 13,166 s | 375.8M | 8.735 | 0.0 % | yes |
+| SAC, seed 103 | 13,056 s | 350.2M | 8.758 | 0.0 % | yes |
+
+SAC learns on both pilot seeds, so seeds 3 to 5 run for both algorithms. The SAC confirmatory runs were started once both SAC pilots had passed 0.29 m^3 at an eligible validation point (from that point the selected point cannot fall below the bar), before the pilots finished; the PPO confirmatory runs after the PPO pilots ended. Wall times are long because up to eight runs shared the GPU.
+
 ## Decision rules
 
 `iron2field compare --rules v3` on the six evaluation records, with v3's gate and rules. **The bar stays the unguarded scripted reference, 2.907 m^3 per episode** (`reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json`), the number every earlier protocol used. The guarded scripted cycle on evaluation seed 1000 (2.211 m^3, gate passes, `reports/baselines/2026-12-11/ExcavatorDig-v2_scripted_s1000.json`) is reported beside it as a second reference and decides nothing.
