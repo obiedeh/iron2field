@@ -87,7 +87,10 @@ def bank_hash(states: MachineState) -> str:
     for f in dataclasses.fields(states):
         value: torch.Tensor = getattr(states, f.name)
         h.update(f.name.encode())
-        h.update(value.detach().cpu().contiguous().numpy().tobytes())
+        # Raw bytes without numpy (not a runtime dependency); identical to
+        # ``numpy().tobytes()``, so recorded hashes stay valid.
+        flat = value.detach().cpu().contiguous().reshape(-1)
+        h.update(bytes(flat.view(torch.uint8).tolist()))
     return h.hexdigest()
 
 

@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- The curriculum bank hash no longer needs numpy, which is not a runtime
+  dependency (CI failed without it); the bytes hashed, and so every recorded
+  bank hash, are unchanged.
 - `ExcavatorDig-v2`: v1 plus a machine-side exclusion guard
   (`iron2field.safety`, `ExclusionGuard`, `GuardParams`): a command is sent
   only if one step of it followed by braking through the delay line and the
