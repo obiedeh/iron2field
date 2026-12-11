@@ -80,3 +80,16 @@ delivery verdict asks each run, not the mean, to reach 90 % of the reference.
 SAC's update rate was chosen on development curves and PPO's settings were
 not tuned, so the result compares these recipes, not the algorithms in
 general.
+
+## 2026-12-11: protocol v4, learner plus a machine-side guard
+
+Protocol v3's one gate failure came from a reward that pays more for a last
+bucket than it charges for a few steps inside the exclusion zone, and from
+start poses already inside it. Reweighting the reward is the owner's call and
+would leave safety a statistical property of a learned policy. A guard
+between every controller and the valves, which looks ahead through the delay
+line and spool lag with the machine model and brakes when the tip would come
+within a margin of the zone, makes the exclusion hold by construction for the
+nominal plant. Protocol v4 states the claim as learner plus guard, keeps the
+2.907 m^3 bar, uses seeds never used before and adds the guarded scripted
+cycle as a second reference.

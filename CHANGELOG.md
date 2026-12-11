@@ -2,6 +2,12 @@
 
 ## 2026-12-11
 
+- Protocol v4 written before any run under it
+  (`docs/experiments/ppo_vs_sac_v4.md`): PPO vs SAC on `ExcavatorDig-v2`,
+  learner plus machine-side guard, v3's recipe and rules, fresh seeds
+  (pilot 102 and 103, confirmatory 3 to 5), the bar unchanged at 2.907;
+  guarded scripted reference on evaluation seed 1000 recorded (2.211 m^3,
+  gate passes) as a second reference.
 - The curriculum bank hash no longer needs numpy, which is not a runtime
   dependency (CI failed without it); the bytes hashed, and so every recorded
   bank hash, are unchanged.

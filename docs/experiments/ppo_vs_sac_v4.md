@@ -1,0 +1,52 @@
+# Protocol: PPO vs SAC on ExcavatorDig-v2, learner plus machine-side guard
+
+Status: written 2026-12-11, before any run under it, after protocol v3's outcome. A later change is a new version of this file with its reason.
+
+## Why a v4, and what the claim becomes
+
+Under [protocol v3](ppo_vs_sac_v3.md) SAC delivered 8.28 to 8.41 m^3 per episode on all three confirmatory seeds against the scripted reference's 2.907, but seed 0 failed the safety gate with 11 violation episodes in 1,000 (limit 10), so neither algorithm beat the reference (issue 16). On development seed 2600 only (20,000 episodes per policy; evaluation seed 1000's episodes were not opened), the violations had two causes:
+
+1. **The reward makes a short violation worth it.** The task pays 10 per m^3 delivered and charges 1 per step inside the zone. SAC seed 0's violations started a median 58 s into the 60 s episode, with a loaded bucket swinging toward the truck: a last bucket for about three steps inside. Its rate on the development seed was 0.78 %; the 0.4 % that selected it was read off the same validation episodes that chose it. Reward weights are the owner's to change, and a learned policy that is safe only by its reward stays a statistical claim.
+2. **Some episodes start inside the zone.** In 0.15 to 0.17 % of episodes the start pose already puts the bucket tip inside the zone, so the first step is a violation no controller can avoid.
+
+Protocol v4 therefore changes the system, not the learner: `ExcavatorDig-v2` puts a machine-side guard between every controller and the valves (`iron2field.safety.guard`; architecture in `docs/architecture.md`), and redraws people placed within 1 m of the start pose. Before any training under v4 the guard was shown on development seed 2600, 20,000 episodes each: random commands and the scripted cycle had no violation (the scripted cycle, which enters the zone in about 30 % of episodes without the guard, delivers 2.19 m^3 with it); the v3 SAC checkpoints, trained without the guard, delivered 8.01 to 8.09 with no violation.
+
+**The claim under v4 is about learner plus guard**, the way a production machine would ship a learned controller: an unverified policy over a simple, checkable safety function. It is not a claim that the learned policy alone is safe.
+
+A dry run of the exact commands below on development seeds (training 203, validation 2500, evaluation 2600) trained both learners with the guard in the loop: SAC delivered 8.681 m^3 per episode and PPO 3.981, both with no violation episode and the gate passing; the guard braked on average 1.2 steps per SAC episode. The guarded bank's SHA-256 begins d034f7eb1377.
+
+This is the fifth protocol of the study and it was designed after seeing v3's confirmatory results. Its confirmatory training seeds (3, 4 and 5) and pilot seeds (102 and 103) have never been used.
+
+## Fixed before any run
+
+Everything under "Fixed before any run" in [protocol v3](ppo_vs_sac_v3.md) holds, with these changes:
+
+- **Task:** `ExcavatorDig-v2` (v1's dynamics, scenarios, reward, observation and shaping, plus the guard and the start-clearance redraw). The guard acts identically in training, validation and evaluation, and on every control step inside an action hold.
+- **Curriculum bank:** built by the scripted cycle on `ExcavatorDig-v2` (so under the guard), scenario seed 3000, 64 environments; its SHA-256 is stored in each record.
+- **Seeds:** pilot 102 and 103; confirmatory 3, 4 and 5. Validation seed 2000 and evaluation seed 1000, 1,000 scenarios each, as before, so evaluation pairs with every reference record.
+- **PPO and SAC settings, budget, selection rule and margin:** exactly v3's. PPO is not tuned further (issue 14 stands).
+
+## Pilot
+
+As v3: each algorithm "learns" when its selected point delivers at least 0.29 m^3 per episode on validation on both pilot seeds; seeds 3 to 5 run for both algorithms if at least one learns; if neither learns, the protocol stops.
+
+## Decision rules
+
+`iron2field compare --rules v3` on the six evaluation records, with v3's gate and rules. **The bar stays the unguarded scripted reference, 2.907 m^3 per episode** (`reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json`), the number every earlier protocol used. The guarded scripted cycle on evaluation seed 1000 (2.211 m^3, gate passes, `reports/baselines/2026-12-11/ExcavatorDig-v2_scripted_s1000.json`) is reported beside it as a second reference and decides nothing.
+
+Success, as in v3: at least one algorithm "beats the reference" or is "safer than the reference at comparable delivery".
+
+## How a run is made
+
+```bash
+export IRON2FIELD_BOARD=rtx-5090-workstation
+COMMON="--task ExcavatorDig-v2 --protocol ppo_vs_sac_v4 --env-steps 400000000 \
+  --set action_hold=5 --start-bank-prob 0.5 --start-bank-seed 3000 --start-bank-stratify \
+  --select gated_best --select-max-violation 0.005 \
+  --validate-every 25000000 --val-envs 1000 --val-seed 2000 \
+  --eval-seed 1000 --eval-envs 1000 --checkpoint-dir /mnt/backup/iron2field/checkpoints_v4"
+iron2field train $COMMON --algo ppo --seed 3 --set squash=true
+iron2field train $COMMON --algo sac --seed 3 --set updates_per_step=16 --set random_steps=20000000
+# pilot: seeds 102 and 103 with --eval-envs 0
+iron2field compare --rules v3 runs/ExcavatorDig-v2_*_t[345]_s1000.json
+```
