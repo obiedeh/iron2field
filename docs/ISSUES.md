@@ -110,3 +110,21 @@ removed or rewritten; a later entry corrects an earlier one.
     have now been judged on the same pilot seeds and validation scenarios.
     Open: the owner's decision.
 
+    Closed 2026-12-11 by protocol v3: action hold plus a phase-stratified
+    curriculum reach delivery from the task's starts on development seeds.
+
+## 2026-12-11: exploratory phase before protocol v3
+
+14. **PPO is seed-sensitive under the v3 recipe.** On development seeds 200
+    and 202 PPO took off at about 140 and 250 million steps; on seed 201 it
+    delivered only from curriculum starts and never from the task's starts,
+    with entropy falling steadily, through 750 million steps of a billion-step
+    continuation. An entropy bonus of 0.002 did not change that by 400
+    million steps; 0.01 drove entropy up without delivery. SAC took off on
+    all three seeds. Open: protocol v3 reports PPO per seed; a fix is future
+    work.
+15. **Violations rise while a policy speeds up its cycle.** Several runs
+    crossed the 1 % violation-episode limit on validation for a stretch
+    between take-off and convergence. Protocol v3 selects the checkpoint on
+    the validation seed with a 0.5 % margin. Open: a learner that never
+    crosses, for example a cost-constrained one.

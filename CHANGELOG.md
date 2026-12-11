@@ -2,6 +2,12 @@
 
 ## 2026-12-11
 
+- Protocol v3 written before any run under it
+  (`docs/experiments/ppo_vs_sac_v3.md`): action hold 5, phase-stratified
+  curriculum, SAC at 16 updates per step, 400M steps, gate-filtered
+  selection with a 0.5 % violation margin, `compare --rules v3`; findings of
+  the exploratory phase on development seeds, issues 14 and 15, NOT_CLAIMED
+  lines on cycle time and the reference's gate failure, decision log entry.
 - `compare --rules v3`: "safer than the reference at comparable delivery"
   needs each run, not the mean over runs, to reach 90 % of the reference,
   so a seed that never learned cannot hide behind one that did. `v0` stays

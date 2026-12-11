@@ -13,7 +13,13 @@ Updated 2026-12-10.
   model yet; only the bucket tip is checked against the person, not the boom
   or stick; the ground surface never changes as material is removed.
 - The scripted cycle as a performance reference. It is a solvability check,
-  not tuned for productivity, and it ignores the person.
+  not tuned for productivity, and it ignores the person (29.9 % of its
+  episodes on evaluation seed 1000 enter the exclusion zone).
+- Any cycle time or delivery rate of a real excavator. Learned policies
+  complete about 7.6 dump cycles a minute in this model against the scripted
+  cycle's 3 because the model allows it (no swing inertia, no operator or
+  comfort limits beyond hydraulic flow); a delivery multiple over the
+  scripted reference is a statement about this model only.
 - Any behaviour of a real machine. All planned work is simulation until a
   field trial is recorded.
 - That the planned hydraulic actuator model matches a real hydraulic system.
