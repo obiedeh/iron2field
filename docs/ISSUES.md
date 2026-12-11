@@ -90,6 +90,15 @@ removed or rewritten; a later entry corrects an earlier one.
     four runs and no training episode delivers
     (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`). PPO's task return
     ends near zero as in v0; SAC's ends lower (-0.547 and -2.883), so it
-    moves more but completes no cycle. Open: the next step is the owner's
-    decision under a new protocol version; nothing is tuned inside v1.
+    moves more but completes no cycle. Nothing is tuned inside v1. Next
+    step: protocol v2 (decision log).
+12. **PPO's exploration was removed by the action clamp.** PPO samples an
+    unbounded Gaussian and the environment clamps commands to [-1, 1]. In
+    the v0 and v1 pilot checkpoints the means sat at about 2 to 2.8 in three
+    of four dimensions with standard deviations of 0.03 to 0.3, so nearly
+    every clamped action was at its bound and the noise had no effect (a
+    one-off check, not a run record). SAC squashes with tanh and was not
+    affected, so the comparison was biased against PPO. Fix: `PPOSettings.
+    squash`, on under protocol v2; v0 and v1 records keep `squash = false`
+    in their settings.
 

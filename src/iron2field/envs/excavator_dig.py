@@ -33,6 +33,7 @@ environment's device and differs between devices.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -124,6 +125,9 @@ class ExcavatorDigEnv:
         self.potential = (None if shaping is None
                           else DigPotential(shaping, self.cfg.machine, self.cfg.site))
         self.shaping_gamma = 1.0 if shaping is None else shaping.gamma
+        # Training-only hook to replace start states after sampling (a start
+        # curriculum); evaluation environments never set it.
+        self.reset_hook: Callable[[ExcavatorDigEnv, torch.Tensor], None] | None = None
         self.phi = torch.zeros(num_envs, device=self.device)
 
     def _reset_idx(self, idx: torch.Tensor) -> None:
@@ -136,6 +140,8 @@ class ExcavatorDigEnv:
         self.scenario.assign(idx, scenario)
         self.prev_command[idx] = 0.0
         self.step_count[idx] = 0
+        if self.reset_hook is not None:
+            self.reset_hook(self, idx)
         if self.potential is not None:
             self.phi[idx] = self.potential(self.state)[idx]
         for value in self.episode.values():

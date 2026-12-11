@@ -152,6 +152,17 @@ class DigTask:
         }
         return terms, violation
 
+    def in_exclusion_zone(self, state: MachineState, scenario: Scenario) -> torch.Tensor:
+        """Whether each bucket tip is inside the person's exclusion zone now.
+
+        The same test ``reward`` applies to the tip after a step.
+        """
+        p = self.params
+        _, height, xy = tip_world(state.q, state.swing, self.spec)
+        gap = (xy - scenario.person_xy).norm(dim=-1)
+        vertical = (height - p.person_height).clamp(min=0.0)
+        return scenario.person_present & (torch.sqrt(gap**2 + vertical**2) < p.exclusion_radius)
+
     def observe(self, state: MachineState, scenario: Scenario,
                 time_fraction: torch.Tensor) -> torch.Tensor:
         """Observation vector, laid out as ``OBS_LAYOUT``, scaled to about unit range."""

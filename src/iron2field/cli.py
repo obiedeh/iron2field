@@ -84,7 +84,8 @@ def _cmd_train(args: argparse.Namespace) -> int:
         task=args.task, algo=args.algo, seed=args.seed, env_steps=args.env_steps,
         num_envs=args.num_envs, device=args.device, settings=settings,
         checkpoint=ckpt_dir / f"{stem}.pt", validate_every=args.validate_every,
-        val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol)
+        val_envs=args.val_envs, eval_envs=args.eval_envs, protocol=args.protocol,
+        start_bank_probability=args.start_bank_prob, start_bank_seed=args.start_bank_seed)
     out_path = Path(args.out) if args.out else Path("runs") / f"{stem}_s1000.json"
     path = write_record(out_path, record)
     if record["summary"] is None:
@@ -175,6 +176,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="evaluation scenarios on seed 1000; 0 skips evaluation (pilot)")
     train.add_argument("--protocol", default=None,
                        help="protocol label stored in the record, e.g. ppo_vs_sac_v0")
+    train.add_argument("--start-bank-prob", type=float, default=0.0,
+                       help="share of training episodes started from scripted-cycle states")
+    train.add_argument("--start-bank-seed", type=int, default=3000,
+                       help="scenario seed of the start-state bank")
     train.add_argument("--checkpoint-dir", default="runs/checkpoints")
     train.add_argument("--out", default=None,
                        help="run record path (default: runs/<task>_<algo>_t<seed>_s1000.json)")

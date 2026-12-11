@@ -11,6 +11,12 @@ protocol fixes for both learners:
   use the same input.
 
 Advantages are normalized over the whole batch before each update.
+
+With ``squash`` the environment receives ``tanh`` of the Gaussian sample, as
+in SAC, so the mean cannot drift past the action bounds where the
+environment's clamp would remove all exploration noise. The ratio uses the
+Gaussian log-probability of the stored pre-squash sample; the tanh Jacobian
+is the same for the old and new policy and cancels.
 """
 
 from __future__ import annotations
@@ -42,6 +48,7 @@ class PPOSettings:
     max_grad_norm: float = 1.0
     init_log_std: float = 0.0
     hidden: tuple[int, ...] = (256, 256)
+    squash: bool = False
 
 
 class PPOAgent(nn.Module):
@@ -54,6 +61,7 @@ class PPOAgent(nn.Module):
         self.actor = mlp(obs_dim, act_dim, settings.hidden)
         self.critic = mlp(obs_dim, 1, settings.hidden)
         self.log_std = nn.Parameter(torch.full((act_dim,), settings.init_log_std))
+        self.squash = settings.squash
 
     def policy(self, obs_n: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Return mean and log standard deviation for normalized observations."""
@@ -68,7 +76,7 @@ class PPOAgent(nn.Module):
     def mean_action(self, obs: torch.Tensor) -> torch.Tensor:
         """Deterministic action for raw observations."""
         a: torch.Tensor = self.actor(self.norm(obs))
-        return a
+        return torch.tanh(a) if self.squash else a
 
 
 def gaussian_log_prob(action: torch.Tensor, mean: torch.Tensor,
@@ -144,7 +152,8 @@ def train(env: ExcavatorDigEnv, settings: PPOSettings, env_steps: int, seed: int
                 buf_act[t] = action
                 buf_logp[t] = gaussian_log_prob(action, mean, log_std)
                 buf_val[t] = agent.value(obs_n)
-                obs, reward, terminated, truncated, info = env.step(action)
+                env_action = torch.tanh(action) if settings.squash else action
+                obs, reward, terminated, truncated, info = env.step(env_action)
                 buf_rew[t] = reward
                 buf_done[t] = (terminated | truncated).float()
                 if "final_episode" in info:

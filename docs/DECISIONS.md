@@ -53,3 +53,14 @@ hash are untouched, so v0 records keep pairing with new ones. The jerk and
 pressure penalties, which also tax exploration, are left as they are:
 changing them would change the objective, not only the signal.
 
+## 2026-12-10: protocol v2, a training-only start curriculum and squashed PPO
+
+After the v1 pilot the owner approved two changes. Training episodes start
+from scripted-cycle states half of the time, so delivery is reachable early
+and the learners can work back toward digging; only states are copied, never
+commands, and evaluation never uses it, so results stay paired with every
+earlier record. PPO now squashes its actions with tanh like SAC, because the
+clamp had removed its exploration (issue 12). The reset hook that carries the
+curriculum is an attribute of the environment, not part of its config, so
+the v0 and v1 config hashes are unchanged.
+

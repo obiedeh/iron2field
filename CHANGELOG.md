@@ -2,6 +2,14 @@
 
 ## 2026-12-10
 
+- Protocol v2 written before any run under it: `ExcavatorDig-v1` with a
+  training-only start-state curriculum (`iron2field.algos.curriculum`, half
+  of training episodes start from scripted-cycle states with commands
+  zeroed, starts inside the exclusion zone refused, shaping potential reset)
+  and PPO squashed with tanh (`PPOSettings.squash`, issue 12). `train`
+  gains `--start-bank-prob` and `--start-bank-seed`; records store the
+  curriculum, the bank's SHA-256 and how many starts it replaced. Boolean
+  settings parse from `--set`.
 - PPO vs SAC pilot on `ExcavatorDig-v1` recorded
   (`reports/pilot/2026-12-10/ExcavatorDig-v1_*.json`): four 100M-step GPU
   runs, none delivered material, so protocol v1 stops before seeds 0 to 2

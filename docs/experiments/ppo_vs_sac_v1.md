@@ -1,6 +1,6 @@
 # Protocol: PPO vs SAC on ExcavatorDig-v1
 
-Status: written 2026-12-10, before any run on `ExcavatorDig-v1`, after the owner chose this path following the v0 pilot. The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run (see Pilot outcome). A later change is a new version of this file with its reason.
+Status: written 2026-12-10, before any run on `ExcavatorDig-v1`, after the owner chose this path following the v0 pilot. The pilot ran the same day and neither algorithm met its bar, so seeds 0 to 2 have not run (see Pilot outcome); the study continues under [protocol v2](ppo_vs_sac_v2.md). A later change is a new version of this file with its reason.
 
 ## Why a v1
 

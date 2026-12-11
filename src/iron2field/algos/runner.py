@@ -29,6 +29,7 @@ from torch import nn
 from iron2field import registry
 from iron2field.algos import ppo, sac
 from iron2field.algos.common import DeterministicPolicy
+from iron2field.algos.curriculum import StartCurriculum, StartStateBank
 from iron2field.evaluation import safety_gate
 from iron2field.records import provenance, summarize
 from iron2field.rollout import run_episodes
@@ -48,7 +49,11 @@ def make_settings(algo: str, overrides: dict[str, str] | None = None) -> Any:
         if key not in hints:
             raise KeyError(f"{algo} has no setting {key!r}; settings: {sorted(hints)}")
         kind = hints[key]
-        if get_origin(kind) is tuple:
+        if kind is bool:
+            if raw.lower() not in ("true", "false", "1", "0"):
+                raise ValueError(f"{key} expects true or false, got {raw!r}")
+            values[key] = raw.lower() in ("true", "1")
+        elif get_origin(kind) is tuple:
             values[key] = tuple(int(x) for x in raw.split(",") if x)
         else:
             values[key] = kind(raw)
@@ -106,9 +111,20 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
                        device: str, settings: Any, checkpoint: Path,
                        validate_every: int, val_envs: int = 200, val_seed: int = 2000,
                        eval_envs: int = 1000, eval_seed: int = 1000,
-                       protocol: str | None = None, log: bool = True) -> dict[str, Any]:
-    """Run one protocol run end to end and return its run record."""
+                       protocol: str | None = None, log: bool = True,
+                       start_bank_probability: float = 0.0, start_bank_seed: int = 3000,
+                       start_bank_envs: int = 64) -> dict[str, Any]:
+    """Run one protocol run end to end and return its run record.
+
+    ``start_bank_probability > 0`` installs the start-state curriculum on the
+    training environments only (``iron2field.algos.curriculum``).
+    """
     env = registry.make(task, num_envs=num_envs, device=device)
+    curriculum = None
+    if start_bank_probability > 0:
+        bank = StartStateBank.from_scripted(task, start_bank_envs, start_bank_seed, device)
+        curriculum = StartCurriculum(bank, start_bank_probability, seed)
+        curriculum.install(env)
     prov = provenance(env.cfg, env.device, env.dynamics, env.params)
     curve: list[dict[str, Any]] = []
     next_check = [validate_every]
@@ -182,6 +198,7 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
             "wall_seconds": round(train_wall, 1),
             "settings": dataclasses.asdict(settings),
             "settings_sha256": settings_hash(settings),
+            "curriculum": None if curriculum is None else curriculum.describe(),
             "checkpoint": checkpoint.name,
             "checkpoint_sha256": sha,
             "validation": {"seed": val_seed, "num_envs": val_envs, "curve": curve},
