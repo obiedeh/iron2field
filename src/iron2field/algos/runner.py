@@ -113,7 +113,8 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
                        eval_envs: int = 1000, eval_seed: int = 1000,
                        protocol: str | None = None, log: bool = True,
                        start_bank_probability: float = 0.0, start_bank_seed: int = 3000,
-                       start_bank_envs: int = 64) -> dict[str, Any]:
+                       start_bank_envs: int = 64,
+                       start_bank_stratify: bool = False) -> dict[str, Any]:
     """Run one protocol run end to end and return its run record.
 
     ``start_bank_probability > 0`` installs the start-state curriculum on the
@@ -123,7 +124,8 @@ def train_and_evaluate(*, task: str, algo: str, seed: int, env_steps: int, num_e
     curriculum = None
     if start_bank_probability > 0:
         bank = StartStateBank.from_scripted(task, start_bank_envs, start_bank_seed, device)
-        curriculum = StartCurriculum(bank, start_bank_probability, seed)
+        curriculum = StartCurriculum(bank, start_bank_probability, seed,
+                                     stratify=start_bank_stratify)
         curriculum.install(env)
     prov = provenance(env.cfg, env.device, env.dynamics, env.params)
     curve: list[dict[str, Any]] = []

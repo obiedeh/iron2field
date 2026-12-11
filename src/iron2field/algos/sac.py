@@ -28,6 +28,7 @@ import torch
 from torch import nn
 
 from iron2field.algos.common import RunningNorm, mlp
+from iron2field.algos.hold import ActionHold
 from iron2field.envs.excavator_dig import ExcavatorDigEnv
 
 LOG_STD_MIN, LOG_STD_MAX = -5.0, 2.0
@@ -47,6 +48,7 @@ class SACSettings:
     updates_per_step: int = 2
     random_steps: int = 1_000_000
     hidden: tuple[int, ...] = (256, 256)
+    action_hold: int = 1
 
 
 class ReplayBuffer:
@@ -91,6 +93,7 @@ class SACAgent(nn.Module):
         """Build networks of the configured width."""
         super().__init__()
         self.act_dim = act_dim
+        self.action_hold = settings.action_hold
         self.norm = RunningNorm(obs_dim)
         self.actor = mlp(obs_dim, 2 * act_dim, settings.hidden)
         self.q1 = mlp(obs_dim + act_dim, 1, settings.hidden)
@@ -147,7 +150,8 @@ def update(agent: SACAgent, buffer: ReplayBuffer, settings: SACSettings,
     alpha = agent.log_alpha.exp().detach()
     with torch.no_grad():
         next_a, next_logp = agent.sample(next_n)
-        target = rew + settings.gamma * (1.0 - done) * (
+        gamma = settings.gamma ** settings.action_hold
+        target = rew + gamma * (1.0 - done) * (
             agent.q(next_n, next_a, target=True) - alpha * next_logp)
     x = torch.cat([obs_n, act], dim=-1)
     q_loss = ((agent.q1(x).squeeze(-1) - target).square().mean()
@@ -183,6 +187,9 @@ def train(env: ExcavatorDigEnv, settings: SACSettings, env_steps: int, seed: int
     vector steps and after the last one.
     """
     torch.manual_seed(seed)
+    k = settings.action_hold
+    if k > 1:
+        env = ActionHold(env, k, settings.gamma)  # type: ignore[assignment]
     device = env.device
     n = env.num_envs
     obs_dim, act_dim = env.observation_shape[0], env.action_shape[0]
@@ -195,7 +202,7 @@ def train(env: ExcavatorDigEnv, settings: SACSettings, env_steps: int, seed: int
 
     obs, _ = env.reset(seed=seed)
     obs = env.stagger_episodes(torch.Generator().manual_seed(seed))
-    vector_steps = math.ceil(env_steps / n)
+    vector_steps = math.ceil(env_steps / (n * k))
     steps = 0
     stats: dict[str, float] = {}
     finished: list[torch.Tensor] = []
@@ -212,7 +219,7 @@ def train(env: ExcavatorDigEnv, settings: SACSettings, env_steps: int, seed: int
             if "final_episode" in info:
                 finished.append(info["final_episode"]["delivered"])
         obs = next_obs
-        steps += n
+        steps += n * k
         if steps > settings.random_steps and buffer.size >= settings.batch_size:
             for _ in range(settings.updates_per_step):
                 stats = update(agent, buffer, settings, q_opt, pi_opt, alpha_opt)

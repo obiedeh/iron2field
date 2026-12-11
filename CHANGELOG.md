@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11
+
+- Action hold (`iron2field.algos.hold.ActionHold`, `action_hold` in PPO and
+  SAC settings): the learner decides every `k` control steps, sees the
+  discounted sum of the held steps' rewards and discounts by `gamma**k`, so
+  the task and its shaping are unchanged. `DeterministicPolicy` repeats each
+  decision `k` steps at evaluation. PPO's update count now divides by `k`
+  (it trained `k` times the requested steps before).
+- Start curriculum `stratify` option: a bank start draws a phase of the
+  scripted cycle uniformly, then a state of that phase, so short phases are
+  as common as long ones. Tests in `tests/test_hold.py`.
+
 ## 2026-12-10
 
 - Protocol v2 pilot recorded (`reports/pilot/2026-12-10/v2/`): four 100M-step

@@ -77,13 +77,33 @@ class DeterministicPolicy:
     """A trained agent as a ``Policy``: mean action, clipped to [-1, 1]."""
 
     def __init__(self, agent: Agent) -> None:
-        """Wrap ``agent``; its normalizer is not updated while acting."""
+        """Wrap ``agent``; its normalizer is not updated while acting.
+
+        An agent trained with ``action_hold = k`` decides every ``k`` steps
+        of each episode and repeats its action in between, as in training.
+        """
         self.agent = agent
+        self.hold = int(getattr(agent, "action_hold", 1))
+        self.count: torch.Tensor | None = None
+        self.last: torch.Tensor | None = None
 
     @torch.no_grad()
     def act(self, obs: torch.Tensor) -> torch.Tensor:
-        """Mean action for each environment."""
-        return self.agent.mean_action(obs).clamp(-1.0, 1.0)
+        """Mean action for each environment, held for ``hold`` steps."""
+        if self.hold == 1:
+            return self.agent.mean_action(obs).clamp(-1.0, 1.0)
+        n = obs.shape[0]
+        if self.count is None or self.count.shape[0] != n:
+            self.count = torch.zeros(n, dtype=torch.long, device=obs.device)
+            self.last = torch.zeros(n, 4, device=obs.device)
+        new = self.agent.mean_action(obs).clamp(-1.0, 1.0)
+        assert self.last is not None
+        decide = (self.count % self.hold) == 0
+        self.last = torch.where(decide.unsqueeze(-1), new, self.last)
+        self.count += 1
+        return self.last
 
     def reset_idx(self, idx: torch.Tensor) -> None:
-        """Stateless."""
+        """Start a new hold cycle for environments that were reset."""
+        if self.count is not None:
+            self.count[idx] = 0

@@ -36,10 +36,17 @@ def _flatten(states: list[MachineState]) -> MachineState:
 class StartStateBank:
     """Machine states from the scripted cycle, without its commands."""
 
-    def __init__(self, states: MachineState, meta: dict[str, Any]) -> None:
-        """Wrap ``states`` (one batch) and how they were made."""
+    def __init__(self, states: MachineState, meta: dict[str, Any],
+                 phase: torch.Tensor | None = None) -> None:
+        """Wrap ``states`` (one batch), how they were made, and each state's phase.
+
+        ``phase`` is the scripted cycle's phase when the state was recorded
+        (reach, drag, curl, lift, swing out, dump, swing back); it is used only
+        to sample phases evenly and never reaches a learner.
+        """
         self.states = states
         self.meta = meta
+        self.phase = phase
 
     @classmethod
     def from_scripted(cls, task: str, num_envs: int, seed: int,
@@ -49,8 +56,11 @@ class StartStateBank:
         policy = build("scripted", env)
         obs, _ = env.reset(seed=seed)
         recorded = []
+        phases = []
         for _ in range(env.max_steps - 1):  # the last step resets in place
-            obs, *_ = env.step(policy.act(obs))
+            action = policy.act(obs)
+            phases.append(policy.phase.clone())  # type: ignore[attr-defined]
+            obs, *_ = env.step(action)
             recorded.append(env.state.clone())
         states = _flatten(recorded)
         states.spool.zero_()
@@ -59,7 +69,7 @@ class StartStateBank:
         states.pressure_fraction.zero_()
         meta = {"source": "scripted", "task_id": task, "seed": seed, "num_envs": num_envs,
                 "states": int(states.fill.shape[0]), "sha256": bank_hash(states)}
-        return cls(states, meta)
+        return cls(states, meta, torch.cat(phases))
 
     def __len__(self) -> int:
         """Return the number of states."""
@@ -84,15 +94,41 @@ def bank_hash(states: MachineState) -> str:
 class StartCurriculum:
     """Reset hook that starts a share of training episodes from bank states."""
 
-    def __init__(self, bank: StartStateBank, probability: float, seed: int) -> None:
-        """Draw choices from a CPU generator of the training seed's own stream."""
+    def __init__(self, bank: StartStateBank, probability: float, seed: int,
+                 stratify: bool = False) -> None:
+        """Draw choices from a CPU generator of the training seed's own stream.
+
+        With ``stratify`` a bank start first draws a phase of the scripted
+        cycle uniformly, then a state of that phase, so short phases such as
+        reaching into the trench are as common as long ones such as carrying.
+        """
         self.bank = bank
         self.probability = probability
+        self.stratify = stratify
+        if stratify:
+            if bank.phase is None:
+                raise ValueError("a stratified curriculum needs a bank with phases")
+            phase = bank.phase.cpu()
+            present = sorted(set(phase.tolist()))
+            self.by_phase = [(phase == p).nonzero().squeeze(-1) for p in present]
         self.generator = torch.Generator().manual_seed(
             int.from_bytes(hashlib.sha256(f"iron2field.curriculum:{seed}".encode())
                            .digest()[:8], "little") >> 1)
         self.used = 0
         self.rejected = 0
+
+    def pick(self, n: int) -> torch.Tensor:
+        """Draw ``n`` bank indices, phase-stratified when asked."""
+        if not self.stratify:
+            return torch.randint(0, len(self.bank), (n,), generator=self.generator)
+        which = torch.randint(0, len(self.by_phase), (n,), generator=self.generator)
+        picks = torch.empty(n, dtype=torch.long)
+        for j, members in enumerate(self.by_phase):
+            rows_j = (which == j).nonzero().squeeze(-1)
+            pos = torch.randint(0, members.numel(), (rows_j.numel(),),
+                                generator=self.generator)
+            picks[rows_j] = members[pos]
+        return picks
 
     def install(self, env: ExcavatorDigEnv) -> None:
         """Attach to a training environment."""
@@ -102,7 +138,7 @@ class StartCurriculum:
         """Replace the start state of a random share of ``idx``."""
         n = int(idx.numel())
         chosen = torch.rand(n, generator=self.generator) < self.probability
-        picks = torch.randint(0, len(self.bank), (n,), generator=self.generator)
+        picks = self.pick(n)
         rows = chosen.nonzero().squeeze(-1)
         if rows.numel() == 0:
             return
@@ -121,5 +157,6 @@ class StartCurriculum:
 
     def describe(self) -> dict[str, Any]:
         """Summarize the curriculum for the run record."""
-        return {"probability": self.probability, "bank": self.bank.meta,
+        return {"probability": self.probability, "stratify": self.stratify,
+                "bank": self.bank.meta,
                 "starts_from_bank": self.used, "starts_rejected_for_person": self.rejected}
