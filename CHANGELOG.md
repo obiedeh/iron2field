@@ -2,6 +2,10 @@
 
 ## 2026-12-11
 
+- Issue 17 and whole-arm evidence (`reports/arm/2026-12-11/`): the protocol
+  v4 SAC policies keep the bucket tip clear but put the arm inside the zone
+  in 40 to 50 % of development episodes; README, NOT_CLAIMED and the v4
+  document say so.
 - `ExcavatorDig-v3`: the exclusion zone covers the whole arm (boom, stick and
   bucket, sampled along each link with the sampling error added to the
   guard margin), in the guard, the start redraw, the start-bank filter, the
