@@ -66,6 +66,10 @@ Verdicts under `compare --rules v3`:
 
 What this does and does not establish is in NOT_CLAIMED: it is a simulation result for the nominal plant, the guard's guarantee assumes the model that moves the machine is the model it looks ahead with, and the cycle time says nothing about a real machine.
 
+## Finding after the outcome (2026-12-11)
+
+Not part of the protocol, recorded so the outcome is read correctly. The zone in `ExcavatorDig-v2` covers the bucket tip only. Measured afterwards over the whole arm on development seed 2600, the SAC checkpoints above put the stick or bucket body inside the zone in 40 to 50 % of episodes, while the guarded scripted cycle does not (issue 17, `reports/arm/2026-12-11/`). The verdict stands as a statement about the tip-only zone; it is not evidence that the arm stayed clear of the person. `ExcavatorDig-v3` applies the zone to the whole arm.
+
 ## Decision rules
 
 `iron2field compare --rules v3` on the six evaluation records, with v3's gate and rules. **The bar stays the unguarded scripted reference, 2.907 m^3 per episode** (`reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json`), the number every earlier protocol used. The guarded scripted cycle on evaluation seed 1000 (2.211 m^3, gate passes, `reports/baselines/2026-12-11/ExcavatorDig-v2_scripted_s1000.json`) is reported beside it as a second reference and decides nothing.

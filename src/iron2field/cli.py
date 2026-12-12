@@ -14,6 +14,7 @@ import argparse
 import dataclasses
 import sys
 from pathlib import Path
+from typing import Any
 
 import torch
 
@@ -30,10 +31,74 @@ def _cmd_list(_: argparse.Namespace) -> int:
     return 0
 
 
+PLANT_FIELDS = ("supply_pressure", "deadband", "tau", "soil_density", "soil_cohesion")
+PLANT_KEYS = (*PLANT_FIELDS, "latency_steps")
+DEFAULT_BOUNDS = (("tau", 3.0), ("latency_steps", 4.0))
+
+
+def _plant_changes(items: list[str]) -> dict[str, float]:
+    """Parse ``--plant field=value``: a factor for physical fields, steps for latency."""
+    out: dict[str, float] = {}
+    for key, value in _parse_sets(items).items():
+        if key not in PLANT_KEYS:
+            raise SystemExit(f"--plant field must be one of {PLANT_KEYS}")
+        out[key] = float(value)
+        if key == "latency_steps" and (out[key] < 0 or out[key] != int(out[key])):
+            raise SystemExit("--plant latency_steps expects a whole number of steps")
+    return out
+
+
+def _make_env(args: argparse.Namespace, task: str) -> tuple[Any, dict[str, Any]]:
+    """Build the task's environment, with a perturbed plant if ``--plant`` asks.
+
+    Physical fields are multiplied by the given factor on every machine;
+    ``latency_steps`` sets the command delay (and the delay line it needs).
+    ``--guard-model nominal`` leaves the guard planning with the unperturbed
+    machine; ``plant`` (the default) gives it the true one; ``robust`` makes
+    it plan with every corner of the ``--guard-bound`` values (default: a
+    spool three times slower and four steps of delay). Returns the
+    environment and the record's ``plant`` entry.
+    """
+    from iron2field.machine.params import MachineParams
+    from iron2field.machine.spec import MachineSpec
+    from iron2field.records import params_hash
+    from iron2field.safety.guard import corner_models
+
+    changes = _plant_changes(getattr(args, "plant", None) or [])
+    guard_model = getattr(args, "guard_model", "plant")
+    bounds = (_plant_changes(getattr(args, "guard_bound", None) or [])
+              or dict(DEFAULT_BOUNDS)) if guard_model == "robust" else {}
+    overrides: dict[str, Any] = {}
+    latency = int(changes.get("latency_steps", 0))
+    line = max(latency, int(bounds.get("latency_steps", 0)))
+    if line:
+        overrides["machine"] = dataclasses.replace(MachineSpec(), max_latency_steps=line)
+    env = registry.make(task, num_envs=args.num_envs, device=args.device, **overrides)
+    nominal = MachineParams.nominal(env.cfg.machine, env.num_envs, env.device)
+    plant = MachineParams.nominal(env.cfg.machine, env.num_envs, env.device)
+    for key, value in changes.items():
+        if key == "latency_steps":
+            plant.latency_steps.fill_(latency)
+        else:
+            setattr(plant, key, getattr(plant, key) * value)
+    env.params = plant
+    entry: dict[str, Any] = {"changes": changes, "guard_model": guard_model}
+    if guard_model == "robust":
+        corners = corner_models(nominal, bounds)
+        env.guard_params = corners
+        entry["guard_bounds"] = bounds
+        entry["guard_params_sha256"] = [params_hash(m) for m in corners]
+    else:
+        env.guard_params = nominal if guard_model == "nominal" else None
+        entry["guard_params_sha256"] = params_hash(nominal if guard_model == "nominal"
+                                                   else plant)
+    return env, entry
+
+
 def _cmd_rollout(args: argparse.Namespace) -> int:
     """Roll out a reference policy and write a run record."""
     torch.set_num_threads(args.threads)
-    env = registry.make(args.task, num_envs=args.num_envs, device=args.device)
+    env, plant = _make_env(args, args.task)
     policy = policies.build(args.policy, env, seed=args.seed)
     prov = provenance(env.cfg, env.device, env.dynamics, env.params)
     out = run_episodes(env, policy, args.episodes, args.seed)
@@ -50,6 +115,7 @@ def _cmd_rollout(args: argparse.Namespace) -> int:
         "episodes": {k: [round(x, 6) for x in v.tolist()] for k, v in episodes.items()},
         "env_steps": out["env_steps"],
         "wall_seconds": round(out["wall_seconds"], 3),
+        "plant": plant,
         "config": dataclasses.asdict(env.cfg),
         "provenance": prov,
     }
@@ -116,11 +182,11 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     torch.set_num_threads(args.threads)
     agent, meta = runner.load_checkpoint(Path(args.checkpoint), args.device)
     task = args.task or meta["task_id"]
-    env = registry.make(task, num_envs=args.num_envs, device=args.device)
+    env, plant = _make_env(args, task)
     if (env.observation_shape[0], env.action_shape[0]) != (meta["obs_dim"], meta["act_dim"]):
         raise SystemExit(f"{task} does not match the checkpoint's observation and action sizes")
     prov = provenance(env.cfg, env.device, env.dynamics, env.params)
-    out = runner.evaluate(agent, task, args.device, args.num_envs, args.seed)
+    out = runner.evaluate(agent, task, args.device, args.num_envs, args.seed, env=env)
     episodes = out["episodes"]
     print(json.dumps({"algo": meta["algo"], "training_seed": meta["training_seed"],
                       "trained_on": meta["task_id"], "evaluated_on": task,
@@ -143,6 +209,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
                            "trained_on": meta["task_id"],
                            "training_seed": meta["training_seed"],
                            "env_steps": meta["env_steps"]},
+            "plant": plant,
             "config": dataclasses.asdict(env.cfg),
             "provenance": prov,
         }
@@ -197,11 +264,25 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--threads", type=int, default=2,
                        help="torch CPU threads (keep low on a shared machine)")
 
+    def plant_options(p: argparse.ArgumentParser) -> None:
+        """Options that test a policy and guard against a different machine."""
+        p.add_argument("--plant", action="append", default=[], metavar="FIELD=VALUE",
+                       help="perturb the machine: a factor on supply_pressure, deadband, "
+                            "tau, soil_density or soil_cohesion, or latency_steps=N")
+        p.add_argument("--guard-model", choices=["plant", "nominal", "robust"],
+                       default="plant",
+                       help="the machine the guard plans with: the true one (default), "
+                            "the nominal one, or every corner of --guard-bound")
+        p.add_argument("--guard-bound", action="append", default=[], metavar="FIELD=VALUE",
+                       help="worst value the robust guard plans for, as for --plant "
+                            "(default: tau=3 and latency_steps=4)")
+
     roll = sub.add_parser("rollout", help="run a reference policy, write a run record")
     common(roll)
     roll.add_argument("--policy", default="scripted", choices=["zero", "random", "scripted"])
     roll.add_argument("--episodes", type=int, default=1, help="episodes per environment")
     roll.add_argument("--seed", type=int, default=0)
+    plant_options(roll)
     roll.add_argument("--out", default=None,
                       help="path of the JSON run record (default: runs/<task>_<policy>_s<seed>"
                            ".json; runs/ is ignored, copy kept records into reports/)")
@@ -246,6 +327,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev.set_defaults(num_envs=1000, task=None)
     ev.add_argument("--checkpoint", required=True)
     ev.add_argument("--out", default=None, help="write a run record to this path")
+    plant_options(ev)
     ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
     ev.set_defaults(func=_cmd_evaluate)
 

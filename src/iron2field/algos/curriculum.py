@@ -149,7 +149,7 @@ class StartCurriculum:
         candidate = self.bank.take(picks[rows].to(self.bank.states.fill.device))
         scenario = type(env.scenario)(person_present=env.scenario.person_present[target],
                                       person_xy=env.scenario.person_xy[target])
-        bad = env.task.in_exclusion_zone(candidate, scenario)
+        bad = env.in_exclusion_zone(candidate, scenario)
         keep = (~bad).nonzero().squeeze(-1)
         self.rejected += int(bad.sum())
         self.used += int(keep.numel())

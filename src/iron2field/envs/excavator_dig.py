@@ -43,6 +43,7 @@ from iron2field.machine.dynamics import Dynamics, NominalExcavator
 from iron2field.machine.params import MachineParams
 from iron2field.machine.spec import MachineSpec, SiteGeometry
 from iron2field.machine.state import MachineState
+from iron2field.safety.clearance import arm_clearance
 from iron2field.safety.guard import ExclusionGuard, GuardParams
 from iron2field.tasks.dig import (
     ACT_DIM,
@@ -66,7 +67,12 @@ def plant_seed(seed: int) -> int:
 
 
 EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
-                "peak_pressure", "return", "guard_steps")
+                "peak_pressure", "return", "guard_steps", "arm_violation_steps",
+                "min_arm_clearance")
+# ``min_arm_clearance`` is the smallest whole-arm distance to the zone's edge
+# over the episode (m, negative inside), capped at this value, which is also
+# what an episode without a person records.
+CLEARANCE_CAP = 10.0
 
 
 @dataclass(frozen=True)
@@ -108,17 +114,37 @@ class DigEnvConfigV2(DigEnvConfigV1):
     start_redraws: int = 16
 
 
+@dataclass(frozen=True)
+class DigEnvConfigV3(DigEnvConfigV2):
+    """``ExcavatorDig-v3``: v2 with the exclusion zone applied to the whole arm.
+
+    The guard keeps every point of the boom, stick and bucket out of the
+    zone, the start-clearance redraw tests the whole arm, and a step counts
+    as a violation (in the reward's safety term and in ``violation_steps``)
+    when any part of the arm is inside, not only the bucket tip.
+    """
+
+    exclusion_body: str = "arm"
+
+
 class ExcavatorDigEnv:
     """Batched dig-and-load environments on one torch device."""
 
     def __init__(self, num_envs: int, cfg: DigEnvConfig | None = None,
                  device: str | torch.device = "cpu",
                  dynamics: Dynamics | None = None,
-                 params: MachineParams | None = None) -> None:
+                 params: MachineParams | None = None,
+                 guard_params: MachineParams | list[MachineParams] | None = None,
+                 ) -> None:
         """Build ``num_envs`` environments; call ``reset`` next.
 
         ``dynamics`` defaults to the nominal model and ``params`` to data-sheet
         values; pass others to train or test against a different machine.
+        ``guard_params`` is the machine the guard believes it is driving; by
+        default the true ``params``, which is the case its guarantee covers.
+        Set it to test the guard against a plant it does not know, or pass
+        several models (``safety.guard.corner_models``) for a guard that
+        plans with bounds.
         """
         self.cfg = cfg or DigEnvConfig()
         self.num_envs = num_envs
@@ -129,6 +155,7 @@ class ExcavatorDigEnv:
         self.dynamics: Dynamics = dynamics or NominalExcavator(
             self.cfg.machine, self.cfg.site, self.device)
         self.params = params or MachineParams.nominal(self.cfg.machine, num_envs, self.device)
+        self.guard_params = guard_params
         self.task = DigTask(self.cfg.task, self.cfg.machine, self.cfg.site)
         self.generator = torch.Generator()  # CPU: same scenarios on every device
         self.plant_generator = torch.Generator(device=self.device)
@@ -149,8 +176,10 @@ class ExcavatorDigEnv:
         self.reset_hook: Callable[[ExcavatorDigEnv, torch.Tensor], None] | None = None
         self.phi = torch.zeros(num_envs, device=self.device)
         guard = getattr(self.cfg, "guard", None)
+        self.exclusion_body = getattr(self.cfg, "exclusion_body", "tip")
         self.guard = (None if guard is None
-                      else ExclusionGuard(guard, self.cfg.task, self.dynamics, self.cfg.dt))
+                      else ExclusionGuard(guard, self.cfg.task, self.dynamics, self.cfg.dt,
+                                          body=self.exclusion_body))
 
     def _reset_idx(self, idx: torch.Tensor) -> None:
         """Start new episodes in the listed environments."""
@@ -170,6 +199,7 @@ class ExcavatorDigEnv:
             self.phi[idx] = self.potential(self.state)[idx]
         for value in self.episode.values():
             value[idx] = 0.0
+        self.episode["min_arm_clearance"][idx] = CLEARANCE_CAP
 
     def _clear_start(self, state: MachineState, scenario: Scenario) -> None:
         """Redraw people placed too close to a start pose (guarded versions only)."""
@@ -189,6 +219,13 @@ class ExcavatorDigEnv:
                 (radius * torch.cos(angle), radius * torch.sin(angle)), -1)
         close = self.guard.clearance(state, scenario) < clearance
         scenario.person_present[close] = False
+
+    def in_exclusion_zone(self, state: MachineState, scenario: Scenario) -> torch.Tensor:
+        """Whether the body this version tests (tip or whole arm) is inside the zone."""
+        if self.exclusion_body == "arm":
+            return arm_clearance(state.q, state.swing, scenario, self.cfg.machine,
+                                 self.cfg.task) < 0
+        return self.task.in_exclusion_zone(state, scenario)
 
     def _observe(self) -> torch.Tensor:
         """Observation for the current state."""
@@ -226,12 +263,16 @@ class ExcavatorDigEnv:
         command = action.to(self.device).clamp(-1.0, 1.0)
         braked = None
         if self.guard is not None:
-            command, braked = self.guard.filter(self.state, command, self.params,
-                                                self.scenario)
+            model = self.params if self.guard_params is None else self.guard_params
+            command, braked = self.guard.filter(self.state, command, model, self.scenario)
         self.state, events = self.dynamics.step(self.state, command, self.params,
                                                 self.cfg.dt, self.plant_generator)
-        terms, violation = self.task.reward(self.state, events, command,
-                                            self.prev_command, self.scenario)
+        arm_gap = arm_clearance(self.state.q, self.state.swing, self.scenario,
+                                self.cfg.machine, self.cfg.task)
+        arm_inside = (arm_gap < 0).float()
+        terms, violation = self.task.reward(
+            self.state, events, command, self.prev_command, self.scenario,
+            violation=arm_inside if self.exclusion_body == "arm" else None)
         reward = sum(terms.values(), torch.zeros_like(events.delivered))
         self.prev_command = command
 
@@ -243,6 +284,9 @@ class ExcavatorDigEnv:
         ep["peak_pressure"] = torch.maximum(
             ep["peak_pressure"], self.state.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
         ep["return"] += reward
+        ep["arm_violation_steps"] += arm_inside
+        ep["min_arm_clearance"] = torch.minimum(ep["min_arm_clearance"],
+                                                arm_gap.clamp(max=CLEARANCE_CAP))
         if braked is not None:
             ep["guard_steps"] += braked.float()
 

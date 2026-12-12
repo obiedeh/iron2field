@@ -1,0 +1,3157 @@
+{
+ "schema": "iron2field.plant_sweep/1",
+ "task_id": "ExcavatorDig-v3",
+ "seed": 2600,
+ "rows": [
+  {
+   "record": "random_none_plant.json",
+   "sha256": "88829dd2468a9af3d5b06c71f01ac459bda760e01fbf20b22cb2580e062187de",
+   "perturbation": "nominal",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.81,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d25aa2c09aa227bb2c41f3a459a0be6556cae52fb9ffb95599d505633dbf45b0",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:15:12Z"
+   }
+  },
+  {
+   "record": "scripted_none_plant.json",
+   "sha256": "e05be8abce11697d6202392ef557174b12dcad10a9ebdf3c1f4cfef89b23b42b",
+   "perturbation": "nominal",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1094,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1708,
+   "guard_steps_mean": 371.78,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d25aa2c09aa227bb2c41f3a459a0be6556cae52fb9ffb95599d505633dbf45b0",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:16:08Z"
+   }
+  },
+  {
+   "record": "sac3_none_plant.json",
+   "sha256": "413e90a56cf409ab04ba4876d07bdbe97591d3f01bea0c15913e1b3a1662e7e8",
+   "perturbation": "nominal",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0274,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1705,
+   "guard_steps_mean": 497.46,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d25aa2c09aa227bb2c41f3a459a0be6556cae52fb9ffb95599d505633dbf45b0",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:17:08Z"
+   }
+  },
+  {
+   "record": "random_supply_pressure_0_8_plant.json",
+   "sha256": "8549efc0c668ecafe192019032b731b4bbc0fb8916eed75a1f2b81eb1806b898",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1713,
+   "guard_steps_mean": 0.75,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:18:03Z"
+   }
+  },
+  {
+   "record": "scripted_supply_pressure_0_8_plant.json",
+   "sha256": "405cf082648d1311dbfa62b5d63a1cd5eddaafbef85106f36c1b2c325133a7da",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1713,
+   "guard_steps_mean": 0.46,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:18:56Z"
+   }
+  },
+  {
+   "record": "sac3_supply_pressure_0_8_plant.json",
+   "sha256": "d9374f968bc6bc2f1b9afeb130e445b4cc4972e774c6abbb61d4b456843d9bdf",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.3408,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1704,
+   "guard_steps_mean": 509.45,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:19:56Z"
+   }
+  },
+  {
+   "record": "random_supply_pressure_0_8_nominal.json",
+   "sha256": "14d3b94299f545637ca0fbd3e90c8d7753c9ea3b48a2c5c640c26d6b90714d51",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1572,
+   "guard_steps_mean": 0.95,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:20:51Z"
+   }
+  },
+  {
+   "record": "scripted_supply_pressure_0_8_nominal.json",
+   "sha256": "15ab80c50b57faf19af0543acce51575a37251a854f0b6c70102fc7858d892dc",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.46,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:21:47Z"
+   }
+  },
+  {
+   "record": "sac3_supply_pressure_0_8_nominal.json",
+   "sha256": "78234d3c8c9522a87f37101e4744bd91a4b6067c499e04d0d83ebae8874ccf5f",
+   "perturbation": "supply_pressure=0.8",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.3384,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1598,
+   "guard_steps_mean": 509.7,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "8facd523394153c3e51a397fd0784fd314a26e1f33d1a112091c720aed659321",
+     "params": {
+      "supply_pressure": [
+       24000000.0,
+       24000000.0,
+       24000000.0,
+       24000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:22:47Z"
+   }
+  },
+  {
+   "record": "random_supply_pressure_1_25_plant.json",
+   "sha256": "e5dc7cef944686436d3ef9e8a07eee62b04dd5ee6d70add5acd782c522d9ea52",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1716,
+   "guard_steps_mean": 0.84,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:23:42Z"
+   }
+  },
+  {
+   "record": "scripted_supply_pressure_1_25_plant.json",
+   "sha256": "8c12d9adb8855d6bfe1f56cca2c1657a8813787c638ee6c1347289d1a7fa031d",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.7128,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1705,
+   "guard_steps_mean": 370.36,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:24:37Z"
+   }
+  },
+  {
+   "record": "sac3_supply_pressure_1_25_plant.json",
+   "sha256": "fcaee9c1414e34b6c9fa7c687e79d468fbb7dcb8736376f33808edb478452b17",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.6743,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1701,
+   "guard_steps_mean": 486.71,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:25:34Z"
+   }
+  },
+  {
+   "record": "random_supply_pressure_1_25_nominal.json",
+   "sha256": "27ecf0303ff0e0eb114533bc21b719b6d5665df2b2b69dc1e4f1f2820dc50cd2",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0919,
+   "guard_steps_mean": 5.44,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:26:29Z"
+   }
+  },
+  {
+   "record": "scripted_supply_pressure_1_25_nominal.json",
+   "sha256": "722997aad975c820b0356fbfb4ce781fd335659d19bb3420c0f7af744df1375c",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.7128,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1446,
+   "guard_steps_mean": 370.27,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:27:25Z"
+   }
+  },
+  {
+   "record": "sac3_supply_pressure_1_25_nominal.json",
+   "sha256": "feca27e7ca0ecd1618fffffdaf019e9c8bdbdc45947123e628ac87eff4044eb4",
+   "perturbation": "supply_pressure=1.25",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.6662,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1375,
+   "guard_steps_mean": 487.88,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "dd252ebfdebe544df3432a678dba1bcd65846a2989bef3bfc1f5d53b8fc09cd9",
+     "params": {
+      "supply_pressure": [
+       37500000.0,
+       37500000.0,
+       37500000.0,
+       37500000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:28:25Z"
+   }
+  },
+  {
+   "record": "random_deadband_0_5_plant.json",
+   "sha256": "6a4bd5c2510b98ffe4ab3f61729b78731814321ca522c34d63d38821771824f8",
+   "perturbation": "deadband=0.5",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1713,
+   "guard_steps_mean": 0.83,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:46:27Z"
+   }
+  },
+  {
+   "record": "scripted_deadband_0_5_plant.json",
+   "sha256": "be791af19ad5b493165b64200af38606c26ee6054156c6810a4b3da9ad177318",
+   "perturbation": "deadband=0.5",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1491,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1707,
+   "guard_steps_mean": 358.67,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:47:23Z"
+   }
+  },
+  {
+   "record": "sac3_deadband_0_5_plant.json",
+   "sha256": "5d3d405aac417b9200bb53de9e283251538c5c32548bcb6187a3259f99f5fa3c",
+   "perturbation": "deadband=0.5",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0225,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1703,
+   "guard_steps_mean": 497.71,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:48:25Z"
+   }
+  },
+  {
+   "record": "random_deadband_0_5_nominal.json",
+   "sha256": "595b4a8900d3fa43062bd7b72f830644bf4407bee1acfe4c33da1c6d5858d05c",
+   "perturbation": "deadband=0.5",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1676,
+   "guard_steps_mean": 0.88,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:49:21Z"
+   }
+  },
+  {
+   "record": "scripted_deadband_0_5_nominal.json",
+   "sha256": "c4ba55bd8966fb3d85f2d0c5555a7a7866482da25e2e77c95cab3fac438514d4",
+   "perturbation": "deadband=0.5",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1491,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1707,
+   "guard_steps_mean": 358.67,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:50:18Z"
+   }
+  },
+  {
+   "record": "sac3_deadband_0_5_nominal.json",
+   "sha256": "e5e0adc33c86c1098e753641cd1090e51f020395c20304812f53b8c624bf1f4c",
+   "perturbation": "deadband=0.5",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0222,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1679,
+   "guard_steps_mean": 497.7,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "f9931f6bdfc7b33acf27f59f9a3e6f337bb7ee0e4bfd9ddb18d1f2e878aa4a05",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903,
+       0.02500000037252903
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:51:19Z"
+   }
+  },
+  {
+   "record": "random_deadband_2_0_plant.json",
+   "sha256": "4cca1931d390df17899aea8f04bb501a813f41253cd5749b5f76b2f45d2ad4d3",
+   "perturbation": "deadband=2",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.73,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:52:11Z"
+   }
+  },
+  {
+   "record": "scripted_deadband_2_0_plant.json",
+   "sha256": "9baec175c736c9ab3b0f1ee37913ef967a315fa9e053649e8eb27c2a0997dfe0",
+   "perturbation": "deadband=2",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.0184,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1704,
+   "guard_steps_mean": 380.59,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:53:07Z"
+   }
+  },
+  {
+   "record": "sac3_deadband_2_0_plant.json",
+   "sha256": "5623522f2ee3e177888c309992516519b00a2eb978a4da8d18e7958ea87c92b4",
+   "perturbation": "deadband=2",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0318,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1704,
+   "guard_steps_mean": 497.65,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:54:08Z"
+   }
+  },
+  {
+   "record": "random_deadband_2_0_nominal.json",
+   "sha256": "a1c96c1dd0fed752987d96387b333fffe83630103e6c0399d585cad22104d5be",
+   "perturbation": "deadband=2",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1643,
+   "guard_steps_mean": 1.01,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:55:04Z"
+   }
+  },
+  {
+   "record": "scripted_deadband_2_0_nominal.json",
+   "sha256": "35db1502f1411213cb4f90658d88bad58cfe2694c164480c1ec510ada855d534",
+   "perturbation": "deadband=2",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.0225,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1567,
+   "guard_steps_mean": 378.59,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:56:00Z"
+   }
+  },
+  {
+   "record": "sac3_deadband_2_0_nominal.json",
+   "sha256": "a4c04778c378cb4c171e7b3592cc66973ddb6514240478d807d84bcc685d987e",
+   "perturbation": "deadband=2",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0268,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.169,
+   "guard_steps_mean": 498.34,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "42e5d7b90783168c29add0b0951e3923d77d28240838359c34d51289296535fd",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612,
+       0.10000000149011612
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:57:01Z"
+   }
+  },
+  {
+   "record": "random_tau_1_5_plant.json",
+   "sha256": "9910fb1a9504d58ba2a6351d1ec332e136365c8a8f1816445d0b907f37a0cad1",
+   "perturbation": "tau=1.5",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1713,
+   "guard_steps_mean": 1.0,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:29:20Z"
+   }
+  },
+  {
+   "record": "scripted_tau_1_5_plant.json",
+   "sha256": "cb873126c20c0fad3b241630696b90be4022f9c5ea745e56be97976dbf749371",
+   "perturbation": "tau=1.5",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1346,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.164,
+   "guard_steps_mean": 360.27,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:30:16Z"
+   }
+  },
+  {
+   "record": "sac3_tau_1_5_plant.json",
+   "sha256": "35627a994be6751347a10873d3f3fac13e44b7041023e4a15aec759d100d40be",
+   "perturbation": "tau=1.5",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.1029,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1629,
+   "guard_steps_mean": 490.6,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:31:16Z"
+   }
+  },
+  {
+   "record": "random_tau_1_5_nominal.json",
+   "sha256": "b94b43d55eb06a603c80f3646850178f720893484cdcfcfe060d638d646137a5",
+   "perturbation": "tau=1.5",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.085,
+   "guard_steps_mean": 5.29,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:32:07Z"
+   }
+  },
+  {
+   "record": "scripted_tau_1_5_nominal.json",
+   "sha256": "9a25438836f1bbd751aaa6d84aa824191f9f2b15ab34f2f8f04db7aaf6fcfb40",
+   "perturbation": "tau=1.5",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1362,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0918,
+   "guard_steps_mean": 359.27,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:33:03Z"
+   }
+  },
+  {
+   "record": "sac3_tau_1_5_nominal.json",
+   "sha256": "b05d6c53242cb7bce2fedbde7e1604324b00a3dcdb933852859992a25f751a24",
+   "perturbation": "tau=1.5",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0909,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0674,
+   "guard_steps_mean": 492.82,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "3022c2150f257063eb4d7b2bfd922240b2e184bb362137d6b8da01bdeabb09b3",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099,
+       0.11999999731779099
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:34:04Z"
+   }
+  },
+  {
+   "record": "random_tau_2_0_plant.json",
+   "sha256": "d4d6fce5699e4c08beeb66bbb6cac7b37deaf0f762eabfd6abf2bb5ec0757a22",
+   "perturbation": "tau=2",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1703,
+   "guard_steps_mean": 1.09,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:35:00Z"
+   }
+  },
+  {
+   "record": "scripted_tau_2_0_plant.json",
+   "sha256": "3e566d81222a54c88373d270a179316fb027f60d1893e2e6264d70f68862e289",
+   "perturbation": "tau=2",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.118,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1482,
+   "guard_steps_mean": 359.9,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:35:56Z"
+   }
+  },
+  {
+   "record": "sac3_tau_2_0_plant.json",
+   "sha256": "2dea009fcd2c9f454e0a41c1e0729f6aa869e663f49175c0bfe982c08d9f265c",
+   "perturbation": "tau=2",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.1562,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1436,
+   "guard_steps_mean": 482.3,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:36:58Z"
+   }
+  },
+  {
+   "record": "random_tau_2_0_nominal.json",
+   "sha256": "7829f813c9ea882ed8d623fbbfb1d8403518a86bf03fde89c1da572b3caeefad",
+   "perturbation": "tau=2",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 1,
+   "min_arm_clearance": -0.0173,
+   "guard_steps_mean": 7.86,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:37:54Z"
+   }
+  },
+  {
+   "record": "scripted_tau_2_0_nominal.json",
+   "sha256": "1012eb5186ee85eb12003759a91399a6892febe9c8e041c6fe87f8cba1a79cbf",
+   "perturbation": "tau=2",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1213,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0202,
+   "guard_steps_mean": 357.89,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:38:47Z"
+   }
+  },
+  {
+   "record": "sac3_tau_2_0_nominal.json",
+   "sha256": "35a18190e8aeb78970cfdf643ed0908a554e02a2b688dbfec0bd498251af87d4",
+   "perturbation": "tau=2",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.1473,
+   "arm_violation_episodes": 71,
+   "min_arm_clearance": -0.0265,
+   "guard_steps_mean": 484.29,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "da28c091a29f272533ffa531282d0e082da9afeed7948d8288ec5e43fadd0837",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213,
+       0.1599999964237213
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:39:47Z"
+   }
+  },
+  {
+   "record": "random_tau_3_0_plant.json",
+   "sha256": "e9098f3b422c2f8f813953b0077437405380e7d2c2dfca2aa34f4db4df205f53",
+   "perturbation": "tau=3",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1263,
+   "guard_steps_mean": 1.7,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:40:43Z"
+   }
+  },
+  {
+   "record": "scripted_tau_3_0_plant.json",
+   "sha256": "622440f854fceae170061f8fc526080fd3df4b76128b2555a7e60c4abd342ce8",
+   "perturbation": "tau=3",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.2065,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0973,
+   "guard_steps_mean": 71.48,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:41:40Z"
+   }
+  },
+  {
+   "record": "sac3_tau_3_0_plant.json",
+   "sha256": "b3e1dfd65c8ea07fb483c639686f90af1c1f7a05b892167e5d55831b033aa01a",
+   "perturbation": "tau=3",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.6819,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0724,
+   "guard_steps_mean": 471.83,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:42:41Z"
+   }
+  },
+  {
+   "record": "random_tau_3_0_nominal.json",
+   "sha256": "adb648b235c9c72fba4d7f4e6cd769c6e9eb90e62a610bc264bfe3792b70be38",
+   "perturbation": "tau=3",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 10,
+   "min_arm_clearance": -0.0798,
+   "guard_steps_mean": 11.15,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:43:37Z"
+   }
+  },
+  {
+   "record": "scripted_tau_3_0_nominal.json",
+   "sha256": "cdf8ef43a97615f74915790e74325c77e073831d51666ae53965afec3077460a",
+   "perturbation": "tau=3",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.2065,
+   "arm_violation_episodes": 168,
+   "min_arm_clearance": -0.0881,
+   "guard_steps_mean": 67.82,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:44:34Z"
+   }
+  },
+  {
+   "record": "sac3_tau_3_0_nominal.json",
+   "sha256": "97715ad68b251eb4eb4061ac5050819d0de4acee5d9efc0ad5365c1b907144bc",
+   "perturbation": "tau=3",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.687,
+   "arm_violation_episodes": 1493,
+   "min_arm_clearance": -0.2073,
+   "guard_steps_mean": 471.18,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "8b9d23ded739639125c718b5720454495d7387eb454a3719b1876dd45e98a9c4",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "075d193bd376a12995c74cc76aed1dce6366c49257fe9bb2f66eb32946fc0e90",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197,
+       0.23999999463558197
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 0
+     }
+    },
+    "started_utc": "2026-12-12T04:45:31Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_1_plant.json",
+   "sha256": "552cf036ca4fdd281012ebbcd52434fedde2b817014fc8a83139b0f9886b42d9",
+   "perturbation": "latency_steps=1",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.81,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T04:57:58Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_1_plant.json",
+   "sha256": "c2f826ece03a87548d4b9d6bd29e0a79d34f903830c5433eac5bb3beb658d7df",
+   "perturbation": "latency_steps=1",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1383,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1705,
+   "guard_steps_mean": 359.04,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T04:58:55Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_1_plant.json",
+   "sha256": "90f9210e0451e6e05f910e38794d77d85fe0df301cd88764c0e9b4ec3d23b0c9",
+   "perturbation": "latency_steps=1",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.1336,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1704,
+   "guard_steps_mean": 486.7,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T05:00:01Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_1_nominal.json",
+   "sha256": "ff354f569d747d314d0ea877132f8a635fb2fe05e7e48aa912f8a042bfca05c8",
+   "perturbation": "latency_steps=1",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 2,
+   "min_arm_clearance": -0.0319,
+   "guard_steps_mean": 15.61,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T05:01:02Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_1_nominal.json",
+   "sha256": "8adffb156d8e1649c065a675f876a128e17e8019131f751ad042326aaffbd06e",
+   "perturbation": "latency_steps=1",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.1385,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0689,
+   "guard_steps_mean": 358.58,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T05:02:03Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_1_nominal.json",
+   "sha256": "b8d2f59bb338aa6bcda60ebf87060a782e4b7ee72cc189aa92eedc2fc4f6fc37",
+   "perturbation": "latency_steps=1",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.1174,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.0407,
+   "guard_steps_mean": 489.94,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "db9ad39fc80308833c98584e6a15468ede60ed286e7c248fa69592264adc624b",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "d190e5004bd66d4ffca3aca88affd5363f81095ba9a4b765f1552c84ef78b7eb",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 1
+     }
+    },
+    "started_utc": "2026-12-12T05:03:09Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_2_plant.json",
+   "sha256": "a79ebbc0eab030a52aab0e952e5c6d9477d49dd5df6f5d0d1172f8273f41486f",
+   "perturbation": "latency_steps=2",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.81,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:04:11Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_2_plant.json",
+   "sha256": "fe53c2fc87cd4cbc7f09190fd2087f09394eb816170d95532a526a2b105211d6",
+   "perturbation": "latency_steps=2",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.2018,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1705,
+   "guard_steps_mean": 323.48,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:05:15Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_2_plant.json",
+   "sha256": "63fd939cc70ccf5872c09a3374fc4161f215f813ec812cecc319004c1f932248",
+   "perturbation": "latency_steps=2",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0966,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1703,
+   "guard_steps_mean": 475.8,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:06:24Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_2_nominal.json",
+   "sha256": "6a8ab64fb829917916af1649faa6de124c98d0e6f6ca712841838eb2b7676b6f",
+   "perturbation": "latency_steps=2",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 11,
+   "min_arm_clearance": -0.1261,
+   "guard_steps_mean": 18.46,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:07:30Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_2_nominal.json",
+   "sha256": "e27e092e5a01daffc53366e431aadb7318f340c84e69ccf82f6182b8948d985a",
+   "perturbation": "latency_steps=2",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 2.207,
+   "arm_violation_episodes": 38,
+   "min_arm_clearance": -0.017,
+   "guard_steps_mean": 320.32,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:08:37Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_2_nominal.json",
+   "sha256": "fabc93cf1d6e84416a8806251fae25a8c3bdd02c3262fa4a72e7229d5bfa142e",
+   "perturbation": "latency_steps=2",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 5.0922,
+   "arm_violation_episodes": 640,
+   "min_arm_clearance": -0.086,
+   "guard_steps_mean": 477.48,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "3bff7e51547f378446c0ca5a92c043eca6ed8811a1cc5a9b4c2f5d34f7618900",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "158b04f5df12f53fb4be7aacde4166e9a2eaedff27a3b7ae2c29363940e1d96b",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 2
+     }
+    },
+    "started_utc": "2026-12-12T05:09:49Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_4_plant.json",
+   "sha256": "4805700154a2174ab88436b078a9b1ad79f7c087db4ca66e2890e80e8b52992e",
+   "perturbation": "latency_steps=4",
+   "guard_model": "plant",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1714,
+   "guard_steps_mean": 0.81,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:10:55Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_4_plant.json",
+   "sha256": "0618d2346c1b177fdbe2d5d9378383f169d80fd2227734c058283f03aafd68cb",
+   "perturbation": "latency_steps=4",
+   "guard_model": "plant",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.3389,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1706,
+   "guard_steps_mean": 91.38,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:12:09Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_4_plant.json",
+   "sha256": "59a85993d1e6e1455eb0cc42f3fad2240ca4aa6470604d5b0b812ea358cb7773",
+   "perturbation": "latency_steps=4",
+   "guard_model": "plant",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.8404,
+   "arm_violation_episodes": 0,
+   "min_arm_clearance": 0.1704,
+   "guard_steps_mean": 446.31,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:13:28Z"
+   }
+  },
+  {
+   "record": "random_latency_steps_4_nominal.json",
+   "sha256": "df1d061999ba9f0442fdec2ddb0a73e80204e5a4cac5f13fc37c3c72a967423f",
+   "perturbation": "latency_steps=4",
+   "guard_model": "nominal",
+   "policy": "random",
+   "episodes": 5000,
+   "delivered_mean": 0.0,
+   "arm_violation_episodes": 54,
+   "min_arm_clearance": -0.2481,
+   "guard_steps_mean": 25.67,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:14:43Z"
+   }
+  },
+  {
+   "record": "scripted_latency_steps_4_nominal.json",
+   "sha256": "a62036cef9ab0c3e5a17e3477271029e982743a295751fd0db56b186ea234ade",
+   "perturbation": "latency_steps=4",
+   "guard_model": "nominal",
+   "policy": "scripted",
+   "episodes": 5000,
+   "delivered_mean": 0.3387,
+   "arm_violation_episodes": 247,
+   "min_arm_clearance": -0.1482,
+   "guard_steps_mean": 86.89,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:16:00Z"
+   }
+  },
+  {
+   "record": "sac3_latency_steps_4_nominal.json",
+   "sha256": "59cc04c362299bf9aed467ca0d9625f0d292246773d03848e588665c8ffbca55",
+   "perturbation": "latency_steps=4",
+   "guard_model": "nominal",
+   "policy": "SAC v4 seed 3",
+   "episodes": 5000,
+   "delivered_mean": 4.8198,
+   "arm_violation_episodes": 1784,
+   "min_arm_clearance": -0.3223,
+   "guard_steps_mean": 448.2,
+   "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ea1f0070ed4d74ebb2747ac9ad48948a0bdab24e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "64a21716db993d9fdc47373b620ad62f94f8de7b95e76885c7f4664ea5afd27a",
+    "machine": {
+     "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+     "params_sha256": "c45e4f7de41253f18429c93d479becfdb778830899906b96c124f496c9e30cad",
+     "params": {
+      "supply_pressure": [
+       30000000.0,
+       30000000.0,
+       30000000.0,
+       30000000.0
+      ],
+      "deadband": [
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806,
+       0.05000000074505806
+      ],
+      "tau": [
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066,
+       0.07999999821186066
+      ],
+      "soil_density": 1800.0,
+      "soil_cohesion": 10000.0,
+      "latency_steps": 4
+     }
+    },
+    "started_utc": "2026-12-12T05:17:20Z"
+   }
+  }
+ ]
+}

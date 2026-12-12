@@ -1,7 +1,46 @@
 # Changelog
 
+## 2026-12-12
+
+- A guard with several machine models looks ahead with all of them in one
+  batched rollout instead of one after another; its decisions are unchanged
+  (tested against the one-at-a-time result).
+- Protocol v5 (`docs/experiments/ppo_vs_sac_v5.md`), written before its
+  runs: PPO against SAC on `ExcavatorDig-v3`, the whole-arm zone, fresh
+  seeds, with an unguarded secondary measurement.
+
 ## 2026-12-11
 
+- Corner models take every whole delay step from 0 to the bound, not only the
+  ends (a guard planning for 0 and 4 steps kept 6 mm at 1 step).
+- The guard can plan with several machine models and accept a command only
+  if it is safe under all of them (`safety.guard.corner_models`);
+  `--guard-model robust` with `--guard-bound FIELD=VALUE` (default: a spool
+  three times slower and four steps of delay) uses every corner of the
+  bounds.
+- Plant-perturbation sweep of the v3 guard (`reports/plant/2026-12-11/`,
+  issue 18): it holds in every row when it plans with the true plant; with
+  the nominal plant it holds for pressure, deadband, a 1.5 times slower
+  spool and one step of delay, and fails for two or more steps of delay or a
+  spool twice as slow.
+- Every version records `min_arm_clearance`, the smallest whole-arm distance
+  to the zone's edge over the episode (capped at 10 m, the value an episode
+  without a person records).
+- `rollout` and `evaluate` take `--plant FIELD=VALUE` (a factor on supply
+  pressure, deadband, spool time constant or soil, or a command latency in
+  steps) and `--guard-model plant|nominal`, to test the guard against a
+  machine it does or does not know; the record carries a `plant` entry. The
+  environment takes `guard_params` for the same purpose.
+- Issue 17 and whole-arm evidence (`reports/arm/2026-12-11/`): the protocol
+  v4 SAC policies keep the bucket tip clear but put the arm inside the zone
+  in 40 to 50 % of development episodes; README, NOT_CLAIMED and the v4
+  document say so.
+- `ExcavatorDig-v3`: the exclusion zone covers the whole arm (boom, stick and
+  bucket, sampled along each link with the sampling error added to the
+  guard margin), in the guard, the start redraw, the start-bank filter, the
+  reward and `violation_steps`. Every version now also records
+  `arm_violation_steps`. `iron2field.safety.clearance` holds the test.
+  Earlier versions' configurations and results are unchanged.
 - Guard evidence on development seed 2600 recorded
   (`reports/guard/2026-12-11/`): random and scripted policies and the three
   protocol v4 SAC checkpoints have no violation episode in 20,000 each with

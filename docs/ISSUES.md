@@ -138,3 +138,31 @@ removed or rewritten; a later entry corrects an earlier one.
     Addressed 2026-12-11 by `ExcavatorDig-v2` and protocol v4: with the
     machine-side guard, six confirmatory runs had no violation episode in
     6,000. A learned policy that is safe without the guard remains open.
+
+## 2026-12-11: after protocol v4
+
+17. **The exclusion zone covered the bucket tip only, and SAC used the
+    gap.** Through `ExcavatorDig-v2` a violation, the guard and the start
+    filter all tested the bucket tip. Measured afterwards over the whole
+    arm on development seed 2600 (`reports/arm/2026-12-11/`), the three
+    protocol v4 SAC checkpoints put the stick or bucket body inside the zone
+    in 8,042, 9,851 and 9,935 of 20,000 episodes, nearly every episode with
+    a person present: the tip stays clear while the arm passes over the
+    person. The scripted cycle under the same guard has none. The reward
+    gave the learner no reason to keep the arm clear, and the v4 protocol
+    did not measure it. Addressed by `ExcavatorDig-v3`, which applies the
+    zone to every point of the boom, stick and bucket in the guard, the
+    start filters, the reward and the gate; every version now records
+    `arm_violation_steps`. Run unretrained on v3, the v4 policies deliver
+    4.46 to 5.02 m^3 with no arm violation and the guard braking 500 to
+    575 steps per episode. A learner trained on v3 is the next step.
+
+18. **The guard must know the command delay and the spool lag.** Swept on
+    `ExcavatorDig-v3`, development seed 2600 (`reports/plant/2026-12-11/`):
+    planning with the true plant it held in every row; planning with the
+    nominal plant it held for supply pressure and deadband errors, a spool
+    1.5 times slower and one step of delay, and failed for a spool two or
+    three times slower and for two or four steps of delay (worst: 1,784 of
+    5,000 SAC episodes with the arm inside, up to 0.32 m deep). Open: a
+    guard that plans with the worst plant it might face, or a margin sized
+    from identified bounds.

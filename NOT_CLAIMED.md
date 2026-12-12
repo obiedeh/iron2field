@@ -15,6 +15,11 @@ Updated 2026-12-10.
 - The scripted cycle as a performance reference. It is a solvability check,
   not tuned for productivity, and it ignores the person (29.9 % of its
   episodes on evaluation seed 1000 enter the exclusion zone).
+- That protocol v4's "no violation episode" means the machine stayed out of
+  the zone. On `ExcavatorDig-v0` to `v2` a violation is the bucket tip
+  inside the zone; the v4 SAC policies put the stick or bucket body inside
+  it in 40 to 50 % of episodes (issue 17, `reports/arm/2026-12-11/`). The
+  whole-arm test is `ExcavatorDig-v3`.
 - That a learned policy alone is safe. The protocol v4 result is for learner
   plus machine-side guard; the same SAC recipe without the guard failed the
   gate once in three runs under protocol v3, and the v4 SAC checkpoints run
@@ -25,6 +30,9 @@ Updated 2026-12-10.
   identified parameters, a learned model or a real machine, the guarantee
   becomes a margin whose size has to be shown for that plant. Only the
   bucket tip is guarded, not the boom or stick.
+- That the guard is robust to an unidentified machine. With the command
+  delay or the spool lag wrong by a factor of two or more, it lets the arm
+  into the zone (issue 18, `reports/plant/2026-12-11/`).
 - Any cycle time or delivery rate of a real excavator. Learned policies
   complete about 7.6 dump cycles a minute in this model against the scripted
   cycle's 3 because the model allows it (no swing inertia, no operator or
