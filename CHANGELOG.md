@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- A guard with several machine models looks ahead with all of them in one
+  batched rollout instead of one after another; its decisions are unchanged
+  (tested against the one-at-a-time result).
 - Protocol v5 (`docs/experiments/ppo_vs_sac_v5.md`), written before its
   runs: PPO against SAC on `ExcavatorDig-v3`, the whole-arm zone, fresh
   seeds, with an unguarded secondary measurement.

@@ -88,3 +88,5 @@ The same perturbations with `--guard-model robust`: the guard knows only the nom
 ### First run of the worst-case guard (commit ee38ac9), superseded
 
 No arm violation in any of the 33 rows, and no delivery lost against the guard that knows the true plant (SAC 5.054 against 5.027 m^3, scripted 2.109 in both). But the random policy with one step of delay kept only 0.006 m of the 0.17 m margin: the four models covered delays of 0 and 4 steps, not 1 to 3, and the effect of a delay on the look-ahead is not monotonic in its length. That is luck, not a guarantee, so the corner models now take every whole delay step from 0 to the bound (ten models) and the sweep is run again under the same rule. Records of the first run: `/mnt/backup/iron2field/plant_sweep_robust/`.
+
+The rerun was stopped after two rows at commit 19a3ed2 (about 20 minutes per row with ten models checked one after another) and restarted after the look-ahead was batched over the models; its decisions are tested identical to the one-at-a-time result.

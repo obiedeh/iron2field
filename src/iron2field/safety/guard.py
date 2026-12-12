@@ -70,6 +70,13 @@ def take(batch: Any, rows: torch.Tensor) -> Any:
                           for f in dataclasses.fields(batch)})
 
 
+def concat(batches: Sequence[Any]) -> Any:
+    """Stack dataclasses of the same type along their batch dimension."""
+    first = batches[0]
+    return type(first)(**{f.name: torch.cat([getattr(b, f.name) for b in batches])
+                          for f in dataclasses.fields(first)})
+
+
 class ExclusionGuard:
     """Filter commands so the bucket tip stays outside the exclusion zone."""
 
@@ -121,9 +128,14 @@ class ExclusionGuard:
             return command, braked
         rows_state, rows_command = take(state, near), command[near]
         rows_scenario = take(scenario, near)
-        safe = torch.ones(near.numel(), dtype=torch.bool, device=command.device)
-        for model in models:
-            safe &= self.check(rows_state, rows_command, take(model, near), rows_scenario)
+        if len(models) == 1:
+            safe = self.check(rows_state, rows_command, take(models[0], near), rows_scenario)
+        else:
+            # One look-ahead over every model at once: the rows repeated per model.
+            m = len(models)
+            safe = self.check(concat([rows_state] * m), rows_command.repeat(m, 1),
+                              concat([take(model, near) for model in models]),
+                              concat([rows_scenario] * m)).view(m, -1).all(dim=0)
         unsafe = near[~safe]
         if unsafe.numel() == 0:
             return command, braked

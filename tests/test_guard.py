@@ -165,3 +165,27 @@ def test_robust_guard_holds_where_the_nominal_guard_fails() -> None:
         out = run_episodes(env, build("random", env, seed=7), 1, seed=17)["episodes"]
         found[model] = float(out["arm_violation_steps"].sum())
     assert found["robust"] == 0.0
+
+
+def test_batched_models_decide_as_one_model_at_a_time() -> None:
+    from iron2field.machine.params import MachineParams
+    from iron2field.safety.guard import corner_models
+
+    torch.set_num_threads(2)
+    env = registry.make("ExcavatorDig-v3", num_envs=256, task=ALWAYS,
+                        machine=dataclasses.replace(registry.make(
+                            "ExcavatorDig-v3", num_envs=1).cfg.machine, max_latency_steps=3))
+    env.reset(seed=5)
+    assert env.guard is not None
+    policy = build("random", env, seed=9)
+    obs = env._observe()
+    nominal = MachineParams.nominal(env.cfg.machine, env.num_envs, env.device)
+    models = corner_models(nominal, {"tau": 3.0, "latency_steps": 3})
+    for _ in range(40):
+        command = policy.act(obs).clamp(-1, 1)
+        batched, braked = env.guard.filter(env.state, command, models, env.scenario)
+        expected = torch.ones(env.num_envs, dtype=torch.bool)
+        for model in models:
+            expected &= ~env.guard.filter(env.state, command, model, env.scenario)[1]
+        assert torch.equal(~braked, expected)
+        obs, *_ = env.step(batched)
