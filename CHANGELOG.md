@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- Protocol v5 pilot recorded (`reports/pilot/2026-12-12/v5/`): SAC learns on
+  both pilot seeds on the whole-arm task (8.49 and 8.20 m^3 per episode on
+  validation, no arm violation episode), PPO on neither.
 - Worst-case guard sweep recorded (`reports/plant/2026-12-11/`, issue 18,
   NOT_CLAIMED): planning with ten bounding models it held in all 33 rows,
   kept at least 0.150 m of its 0.17 m margin and lost no delivery.
