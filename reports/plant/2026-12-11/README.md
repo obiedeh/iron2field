@@ -80,3 +80,7 @@ What this means: the guard tolerates errors in pressure and deadband and small e
 | latency_steps=4 | nominal plant | random | 0.000 | 54 | -0.248 | 25.7 | **no** |
 | latency_steps=4 | nominal plant | scripted | 0.339 | 247 | -0.148 | 86.9 | **no** |
 | latency_steps=4 | nominal plant | SAC v4 seed 3 | 4.820 | 1784 | -0.322 | 448.2 | **no** |
+
+## Worst-case guard (written before its runs)
+
+The same perturbations with `--guard-model robust`: the guard knows only the nominal plant and the bounds "spool up to three times slower, delay up to four steps", and accepts a command only if it is safe under all four corner models. Rule fixed before the runs: it holds if no row has an arm violation episode, since every perturbation swept lies within the bounds. Its cost is the delivery lost against the guard that knows the true plant.
