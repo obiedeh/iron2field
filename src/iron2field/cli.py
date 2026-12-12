@@ -33,6 +33,7 @@ def _cmd_list(_: argparse.Namespace) -> int:
 
 PLANT_FIELDS = ("supply_pressure", "deadband", "tau", "soil_density", "soil_cohesion")
 PLANT_KEYS = (*PLANT_FIELDS, "latency_steps")
+DEFAULT_BOUNDS = (("tau", 3.0), ("latency_steps", 4.0))
 
 
 def _plant_changes(items: list[str]) -> dict[str, float]:
@@ -53,18 +54,25 @@ def _make_env(args: argparse.Namespace, task: str) -> tuple[Any, dict[str, Any]]
     Physical fields are multiplied by the given factor on every machine;
     ``latency_steps`` sets the command delay (and the delay line it needs).
     ``--guard-model nominal`` leaves the guard planning with the unperturbed
-    machine; ``plant`` (the default) gives it the true one. Returns the
+    machine; ``plant`` (the default) gives it the true one; ``robust`` makes
+    it plan with every corner of the ``--guard-bound`` values (default: a
+    spool three times slower and four steps of delay). Returns the
     environment and the record's ``plant`` entry.
     """
     from iron2field.machine.params import MachineParams
     from iron2field.machine.spec import MachineSpec
     from iron2field.records import params_hash
+    from iron2field.safety.guard import corner_models
 
     changes = _plant_changes(getattr(args, "plant", None) or [])
+    guard_model = getattr(args, "guard_model", "plant")
+    bounds = (_plant_changes(getattr(args, "guard_bound", None) or [])
+              or dict(DEFAULT_BOUNDS)) if guard_model == "robust" else {}
     overrides: dict[str, Any] = {}
     latency = int(changes.get("latency_steps", 0))
-    if latency:
-        overrides["machine"] = dataclasses.replace(MachineSpec(), max_latency_steps=latency)
+    line = max(latency, int(bounds.get("latency_steps", 0)))
+    if line:
+        overrides["machine"] = dataclasses.replace(MachineSpec(), max_latency_steps=line)
     env = registry.make(task, num_envs=args.num_envs, device=args.device, **overrides)
     nominal = MachineParams.nominal(env.cfg.machine, env.num_envs, env.device)
     plant = MachineParams.nominal(env.cfg.machine, env.num_envs, env.device)
@@ -74,11 +82,16 @@ def _make_env(args: argparse.Namespace, task: str) -> tuple[Any, dict[str, Any]]
         else:
             setattr(plant, key, getattr(plant, key) * value)
     env.params = plant
-    guard_model = getattr(args, "guard_model", "plant")
-    env.guard_params = nominal if guard_model == "nominal" else None
-    entry = {"changes": changes, "guard_model": guard_model,
-             "guard_params_sha256": params_hash(nominal if guard_model == "nominal"
-                                                else plant)}
+    entry: dict[str, Any] = {"changes": changes, "guard_model": guard_model}
+    if guard_model == "robust":
+        corners = corner_models(nominal, bounds)
+        env.guard_params = corners
+        entry["guard_bounds"] = bounds
+        entry["guard_params_sha256"] = [params_hash(m) for m in corners]
+    else:
+        env.guard_params = nominal if guard_model == "nominal" else None
+        entry["guard_params_sha256"] = params_hash(nominal if guard_model == "nominal"
+                                                   else plant)
     return env, entry
 
 
@@ -256,8 +269,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--plant", action="append", default=[], metavar="FIELD=VALUE",
                        help="perturb the machine: a factor on supply_pressure, deadband, "
                             "tau, soil_density or soil_cohesion, or latency_steps=N")
-        p.add_argument("--guard-model", choices=["plant", "nominal"], default="plant",
-                       help="the machine the guard plans with (default: the true one)")
+        p.add_argument("--guard-model", choices=["plant", "nominal", "robust"],
+                       default="plant",
+                       help="the machine the guard plans with: the true one (default), "
+                            "the nominal one, or every corner of --guard-bound")
+        p.add_argument("--guard-bound", action="append", default=[], metavar="FIELD=VALUE",
+                       help="worst value the robust guard plans for, as for --plant "
+                            "(default: tau=3 and latency_steps=4)")
 
     roll = sub.add_parser("rollout", help="run a reference policy, write a run record")
     common(roll)

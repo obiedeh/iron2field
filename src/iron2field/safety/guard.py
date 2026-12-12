@@ -29,12 +29,19 @@ checked, so the look-ahead costs little when the person is far away.
 as in ``ExcavatorDig-v3``). For the arm, clearance is sampled along each
 link and the margin is raised by the sampling error, so the guarantee holds
 for the whole link, not only its samples.
+
+``filter`` takes one machine model or several. With several, a command is
+accepted only if the look-ahead keeps the margin under every one of them:
+a guard for a machine whose delay or valve response is known only within
+bounds plans with the bounding models (``corner_models``).
 """
 
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import product
 from typing import Any
 
 import torch
@@ -99,15 +106,24 @@ class ExclusionGuard:
             worst = torch.minimum(worst, self.clearance(state, scenario))
         return worst >= self.margin
 
-    def filter(self, state: MachineState, command: torch.Tensor, params: MachineParams,
+    def filter(self, state: MachineState, command: torch.Tensor,
+               params: MachineParams | Sequence[MachineParams],
                scenario: Scenario) -> tuple[torch.Tensor, torch.Tensor]:
-        """Return the command to send and, per row, whether the guard braked."""
+        """Return the command to send and, per row, whether the guard braked.
+
+        ``params`` is the machine the guard plans with, or several; with
+        several, the command must be safe under every one.
+        """
+        models = [params] if isinstance(params, MachineParams) else list(params)
         braked = torch.zeros(command.shape[0], dtype=torch.bool, device=command.device)
         near = (self.clearance(state, scenario) < self.params.screen).nonzero().squeeze(-1)
         if near.numel() == 0:
             return command, braked
-        safe = self.check(take(state, near), command[near], take(params, near),
-                          take(scenario, near))
+        rows_state, rows_command = take(state, near), command[near]
+        rows_scenario = take(scenario, near)
+        safe = torch.ones(near.numel(), dtype=torch.bool, device=command.device)
+        for model in models:
+            safe &= self.check(rows_state, rows_command, take(model, near), rows_scenario)
         unsafe = near[~safe]
         if unsafe.numel() == 0:
             return command, braked
@@ -115,3 +131,26 @@ class ExclusionGuard:
         out[unsafe] = 0.0
         braked[unsafe] = True
         return out, braked
+
+
+def corner_models(nominal: MachineParams, bounds: dict[str, float]) -> list[MachineParams]:
+    """Every combination of nominal and bound values for the bounded fields.
+
+    ``bounds`` maps a field to its worst value: a factor for physical fields
+    (for example ``tau`` 3.0 for a spool up to three times slower) and a
+    number of steps for ``latency_steps``. Returns ``2 ** len(bounds)``
+    models, the nominal one first.
+    """
+    out = []
+    for picks in product((False, True), repeat=len(bounds)):
+        model = MachineParams(**{f.name: getattr(nominal, f.name).clone()
+                                 for f in dataclasses.fields(MachineParams)})
+        for (key, value), use in zip(bounds.items(), picks, strict=True):
+            if not use:
+                continue
+            if key == "latency_steps":
+                model.latency_steps.fill_(int(value))
+            else:
+                setattr(model, key, getattr(model, key) * value)
+        out.append(model)
+    return out

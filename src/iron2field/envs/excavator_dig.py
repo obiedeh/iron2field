@@ -134,14 +134,17 @@ class ExcavatorDigEnv:
                  device: str | torch.device = "cpu",
                  dynamics: Dynamics | None = None,
                  params: MachineParams | None = None,
-                 guard_params: MachineParams | None = None) -> None:
+                 guard_params: MachineParams | list[MachineParams] | None = None,
+                 ) -> None:
         """Build ``num_envs`` environments; call ``reset`` next.
 
         ``dynamics`` defaults to the nominal model and ``params`` to data-sheet
         values; pass others to train or test against a different machine.
         ``guard_params`` is the machine the guard believes it is driving; by
         default the true ``params``, which is the case its guarantee covers.
-        Set it to test the guard against a plant it does not know.
+        Set it to test the guard against a plant it does not know, or pass
+        several models (``safety.guard.corner_models``) for a guard that
+        plans with bounds.
         """
         self.cfg = cfg or DigEnvConfig()
         self.num_envs = num_envs

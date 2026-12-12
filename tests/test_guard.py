@@ -134,3 +134,32 @@ def test_guard_with_the_true_plant_keeps_the_arm_out_of_a_slower_machine() -> No
     env, _ = _make_env(args, "ExcavatorDig-v3")
     out = run_episodes(env, build("random", env, seed=5), 1, seed=13)["episodes"]
     assert float(out["arm_violation_steps"].sum()) == 0.0
+
+
+def test_corner_models_cover_every_combination() -> None:
+    from iron2field.machine.params import MachineParams
+    from iron2field.machine.spec import MachineSpec
+    from iron2field.safety.guard import corner_models
+
+    nominal = MachineParams.nominal(MachineSpec(), 2)
+    corners = corner_models(nominal, {"tau": 3.0, "latency_steps": 4})
+    assert len(corners) == 4
+    assert torch.equal(corners[0].tau, nominal.tau)
+    assert torch.allclose(corners[3].tau, nominal.tau * 3.0)
+    assert int(corners[3].latency_steps[0]) == 4 and int(nominal.latency_steps[0]) == 0
+
+
+def test_robust_guard_holds_where_the_nominal_guard_fails() -> None:
+    from iron2field.cli import _make_env, build_parser
+
+    torch.set_num_threads(2)
+    task = ["--task", "ExcavatorDig-v3", "--num-envs", "128", "--plant", "latency_steps=4"]
+    found = {}
+    for model in ("nominal", "robust"):
+        args = build_parser().parse_args(["rollout", *task, "--guard-model", model])
+        env, _ = _make_env(args, "ExcavatorDig-v3")
+        env.cfg = dataclasses.replace(env.cfg, task=ALWAYS)
+        env.task.params = ALWAYS
+        out = run_episodes(env, build("random", env, seed=7), 1, seed=17)["episodes"]
+        found[model] = float(out["arm_violation_steps"].sum())
+    assert found["robust"] == 0.0

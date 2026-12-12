@@ -2,6 +2,11 @@
 
 ## 2026-12-11
 
+- The guard can plan with several machine models and accept a command only
+  if it is safe under all of them (`safety.guard.corner_models`);
+  `--guard-model robust` with `--guard-bound FIELD=VALUE` (default: a spool
+  three times slower and four steps of delay) uses every corner of the
+  bounds.
 - Plant-perturbation sweep of the v3 guard (`reports/plant/2026-12-11/`,
   issue 18): it holds in every row when it plans with the true plant; with
   the nominal plant it holds for pressure, deadband, a 1.5 times slower
