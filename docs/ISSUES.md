@@ -156,3 +156,13 @@ removed or rewritten; a later entry corrects an earlier one.
     `arm_violation_steps`. Run unretrained on v3, the v4 policies deliver
     4.46 to 5.02 m^3 with no arm violation and the guard braking 500 to
     575 steps per episode. A learner trained on v3 is the next step.
+
+18. **The guard must know the command delay and the spool lag.** Swept on
+    `ExcavatorDig-v3`, development seed 2600 (`reports/plant/2026-12-11/`):
+    planning with the true plant it held in every row; planning with the
+    nominal plant it held for supply pressure and deadband errors, a spool
+    1.5 times slower and one step of delay, and failed for a spool two or
+    three times slower and for two or four steps of delay (worst: 1,784 of
+    5,000 SAC episodes with the arm inside, up to 0.32 m deep). Open: a
+    guard that plans with the worst plant it might face, or a margin sized
+    from identified bounds.

@@ -2,6 +2,11 @@
 
 ## 2026-12-11
 
+- Plant-perturbation sweep of the v3 guard (`reports/plant/2026-12-11/`,
+  issue 18): it holds in every row when it plans with the true plant; with
+  the nominal plant it holds for pressure, deadband, a 1.5 times slower
+  spool and one step of delay, and fails for two or more steps of delay or a
+  spool twice as slow.
 - Every version records `min_arm_clearance`, the smallest whole-arm distance
   to the zone's edge over the episode (capped at 10 m, the value an episode
   without a person records).

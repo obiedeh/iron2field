@@ -30,6 +30,9 @@ Updated 2026-12-10.
   identified parameters, a learned model or a real machine, the guarantee
   becomes a margin whose size has to be shown for that plant. Only the
   bucket tip is guarded, not the boom or stick.
+- That the guard is robust to an unidentified machine. With the command
+  delay or the spool lag wrong by a factor of two or more, it lets the arm
+  into the zone (issue 18, `reports/plant/2026-12-11/`).
 - Any cycle time or delivery rate of a real excavator. Learned policies
   complete about 7.6 dump cycles a minute in this model against the scripted
   cycle's 3 because the model allows it (no swing inertia, no operator or
