@@ -122,7 +122,8 @@ removed or rewritten; a later entry corrects an earlier one.
     continuation. An entropy bonus of 0.002 did not change that by 400
     million steps; 0.01 drove entropy up without delivery. SAC took off on
     all three seeds. Open: protocol v3 reports PPO per seed; a fix is future
-    work.
+    work. Under protocols v4 and v5 PPO delivered on two seeds of three
+    each time (v5: 8.06, 3.94 and 0 m^3 per episode); still open.
 15. **Violations rise while a policy speeds up its cycle.** Several runs
     crossed the 1 % violation-episode limit on validation for a stretch
     between take-off and convergence. Protocol v3 selects the checkpoint on
@@ -156,6 +157,12 @@ removed or rewritten; a later entry corrects an earlier one.
     `arm_violation_steps`. Run unretrained on v3, the v4 policies deliver
     4.46 to 5.02 m^3 with no arm violation and the guard braking 500 to
     575 steps per episode. A learner trained on v3 is the next step.
+    Protocol v5 (2026-12-12) trained on v3: SAC plus guard delivers 8.27 to
+    8.55 m^3 with no arm violation in 3,000 evaluation episodes; without
+    the guard on evaluation seed 1000 the v5 SAC policies put the arm in the
+    zone in 0.3 to 1.1 % of episodes, the v4 policies in 41.5 to 49.5 %
+    (`reports/results/2026-12-12/v5/`). Addressed for learner plus guard;
+    the learner alone still falls short of the 1 % gate on one seed.
 
 18. **The guard must know the command delay and the spool lag.** Swept on
     `ExcavatorDig-v3`, development seed 2600 (`reports/plant/2026-12-11/`):

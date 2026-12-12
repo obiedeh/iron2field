@@ -2,6 +2,11 @@
 
 ## 2026-12-12
 
+- Protocol v5 outcome recorded (`reports/results/2026-12-12/v5/`, README,
+  v5 document): SAC plus whole-arm guard beats the scripted reference on all
+  three seeds (8.45, 8.55, 8.27 m^3 per episode, no arm violation episode in
+  3,000); PPO does not (8.06, 3.94, 0). Unguarded, the SAC policies keep the
+  arm clear in 98.9 to 99.7 % of episodes.
 - Protocol v5 pilot recorded (`reports/pilot/2026-12-12/v5/`): SAC learns on
   both pilot seeds on the whole-arm task (8.49 and 8.20 m^3 per episode on
   validation, no arm violation episode), PPO on neither.

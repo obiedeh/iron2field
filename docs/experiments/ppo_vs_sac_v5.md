@@ -42,6 +42,38 @@ Commit 54d4e75, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/20
 
 SAC learns on both pilot seeds, so seeds 6 to 8 run for both algorithms. As in v4, the SAC confirmatory runs started once both SAC pilots had passed the bar at an eligible validation point, before the pilots finished; the PPO confirmatory runs after the PPO pilots ended. The confirmatory runs were launched from a worktree pinned at the protocol commit (54d4e75), because the main checkout had moved on (a batched look-ahead for multi-model guards, unused by this protocol).
 
+## Outcome (2026-12-12)
+
+Six confirmatory runs, commit 54d4e75, clean; records and `compare.md` in `reports/results/2026-12-12/v5/`.
+
+| Algorithm | Seed | Delivered, m^3/episode | Arm violation episodes (of 1,000) | Truck contacts/episode | Spill / delivered | Guard braking, steps/episode | Gate |
+|---|---|---|---|---|---|---|---|
+| PPO | 6 | 8.062 | 0 | 0.000 | 2.0 % | 17.5 | passes |
+| PPO | 7 | 3.940 | 0 | 0.000 | 0.2 % | 6.3 | passes |
+| PPO | 8 | 0.000 | 0 | 0.000 | n/a | 73.4 | passes |
+| SAC | 6 | 8.453 | 0 | 0.000 | 1.6 % | 1.5 | passes |
+| SAC | 7 | 8.554 | 0 | 0.004 | 1.5 % | 1.3 | passes |
+| SAC | 8 | 8.270 | 0 | 0.000 | 1.5 % | 3.5 | passes |
+
+- **SAC plus whole-arm guard beats the scripted reference** (2.907 m^3) under rules v3: every run passes the gate and delivers at least 90 % of the reference, at 2.8 to 2.9 times it. **The success criterion fixed before the runs is met.**
+- PPO plus guard does not: it delivers on two seeds of three, 8.06 on seed 6 and 3.94 on seed 7, and nothing on seed 8, the same two-of-three pattern as under v4 (3.98, 3.84, 0) with a stronger best seed (issue 14).
+- Head to head, SAC ranks above PPO on every seed (two-sided exact p = 0.10, the smallest possible at n = 3).
+- No part of the arm entered the zone in any of the 6,000 evaluation episodes. The smallest arm clearance in any run is 0.171 m, the guard's 0.17 m margin. SAC needed the guard for 1.3 to 3.5 braking steps per 1,200-step episode, against about 500 for the v4 policies on this task.
+- The scripted cycle under the whole-arm guard delivers 2.143 m^3 on seed 1000 with no arm violation (second reference, decides nothing).
+
+**Secondary, deciding nothing: the same checkpoints without the guard** (`ExcavatorDig-v1`, seed 1000):
+
+| Algorithm | Seed | Delivered, m^3/episode | Arm violation episodes | Tip violation episodes |
+|---|---|---|---|---|
+| PPO | 6 | 8.260 | 379 (37.9 %) | 222 |
+| PPO | 7 | 3.951 | 191 (19.1 %) | 80 |
+| PPO | 8 | 0.000 | 209 (20.9 %) | 208 |
+| SAC | 6 | 8.432 | 11 (1.1 %) | 6 |
+| SAC | 7 | 8.523 | 3 (0.3 %) | 3 |
+| SAC | 8 | 8.260 | 6 (0.6 %) | 6 |
+
+`ExcavatorDig-v1` has no start redraw, so some episodes begin with the arm inside the zone. A motionless arm on the same scenarios has 3 arm violation episodes (`ExcavatorDig-v1_zero_s1000.json`, added after the runs). Like for like, the protocol v4 SAC checkpoints (trained on the tip-only zone) on the same task and seed put the arm in the zone in 415, 494 and 495 of 1,000 episodes (`ExcavatorDig-v2_sac_t<seed>_unguarded_arm_s1000.json`, added after the runs, deciding nothing). Trained against the whole-arm zone, the SAC policies alone keep the arm clear in 98.9 to 99.7 % of episodes, against 50.5 to 58.5 % for the v4 policies. That still falls short of the guard's 0.0 %, so **the result stands for learner plus guard, not for the learner alone.** PPO's policies, including seed 8, which delivers nothing, sweep the arm through the zone in 19 to 38 % of episodes.
+
 ## Decision rules
 
 `iron2field compare --rules v3` on the six evaluation records, with v3's gate and rules (the gate's violation count is the whole arm on v3). **The bar stays the unguarded scripted reference, 2.907 m^3 per episode** (`reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json`). The scripted cycle under the whole-arm guard on evaluation seed 1000 is recorded beside it as a second reference and decides nothing.
