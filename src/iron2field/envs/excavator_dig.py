@@ -128,11 +128,15 @@ class ExcavatorDigEnv:
     def __init__(self, num_envs: int, cfg: DigEnvConfig | None = None,
                  device: str | torch.device = "cpu",
                  dynamics: Dynamics | None = None,
-                 params: MachineParams | None = None) -> None:
+                 params: MachineParams | None = None,
+                 guard_params: MachineParams | None = None) -> None:
         """Build ``num_envs`` environments; call ``reset`` next.
 
         ``dynamics`` defaults to the nominal model and ``params`` to data-sheet
         values; pass others to train or test against a different machine.
+        ``guard_params`` is the machine the guard believes it is driving; by
+        default the true ``params``, which is the case its guarantee covers.
+        Set it to test the guard against a plant it does not know.
         """
         self.cfg = cfg or DigEnvConfig()
         self.num_envs = num_envs
@@ -143,6 +147,7 @@ class ExcavatorDigEnv:
         self.dynamics: Dynamics = dynamics or NominalExcavator(
             self.cfg.machine, self.cfg.site, self.device)
         self.params = params or MachineParams.nominal(self.cfg.machine, num_envs, self.device)
+        self.guard_params = guard_params
         self.task = DigTask(self.cfg.task, self.cfg.machine, self.cfg.site)
         self.generator = torch.Generator()  # CPU: same scenarios on every device
         self.plant_generator = torch.Generator(device=self.device)
@@ -249,8 +254,8 @@ class ExcavatorDigEnv:
         command = action.to(self.device).clamp(-1.0, 1.0)
         braked = None
         if self.guard is not None:
-            command, braked = self.guard.filter(self.state, command, self.params,
-                                                self.scenario)
+            model = self.params if self.guard_params is None else self.guard_params
+            command, braked = self.guard.filter(self.state, command, model, self.scenario)
         self.state, events = self.dynamics.step(self.state, command, self.params,
                                                 self.cfg.dt, self.plant_generator)
         arm_inside = (arm_clearance(self.state.q, self.state.swing, self.scenario,

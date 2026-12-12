@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from pathlib import Path
 
 import torch
 
@@ -102,3 +103,32 @@ def test_every_version_records_arm_violations() -> None:
     env = registry.make("ExcavatorDig-v1", num_envs=8)
     out = run_episodes(env, build("zero", env), 1, seed=1)["episodes"]
     assert "arm_violation_steps" in out
+
+
+def test_rollout_records_a_perturbed_plant_and_the_guard_model(tmp_path: Path) -> None:
+    import json
+
+    from iron2field.cli import main
+
+    out = tmp_path / "r.json"
+    assert main(["rollout", "--task", "ExcavatorDig-v3", "--policy", "scripted",
+                 "--num-envs", "4", "--seed", "2", "--plant", "tau=2.0",
+                 "--plant", "latency_steps=2", "--guard-model", "nominal",
+                 "--out", str(out)]) == 0
+    record = json.loads(out.read_text())
+    assert record["plant"]["changes"] == {"tau": 2.0, "latency_steps": 2.0}
+    assert record["plant"]["guard_model"] == "nominal"
+    assert record["config"]["machine"]["max_latency_steps"] == 2
+    machine = record["provenance"]["machine"]
+    assert record["plant"]["guard_params_sha256"] != machine["params_sha256"]
+
+
+def test_guard_with_the_true_plant_keeps_the_arm_out_of_a_slower_machine() -> None:
+    from iron2field.cli import _make_env, build_parser
+
+    torch.set_num_threads(2)
+    args = build_parser().parse_args(["rollout", "--task", "ExcavatorDig-v3",
+                                      "--num-envs", "64", "--plant", "tau=2.0"])
+    env, _ = _make_env(args, "ExcavatorDig-v3")
+    out = run_episodes(env, build("random", env, seed=5), 1, seed=13)["episodes"]
+    assert float(out["arm_violation_steps"].sum()) == 0.0

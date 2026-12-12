@@ -2,6 +2,11 @@
 
 ## 2026-12-11
 
+- `rollout` and `evaluate` take `--plant FIELD=VALUE` (a factor on supply
+  pressure, deadband, spool time constant or soil, or a command latency in
+  steps) and `--guard-model plant|nominal`, to test the guard against a
+  machine it does or does not know; the record carries a `plant` entry. The
+  environment takes `guard_params` for the same purpose.
 - Issue 17 and whole-arm evidence (`reports/arm/2026-12-11/`): the protocol
   v4 SAC policies keep the bucket tip clear but put the arm inside the zone
   in 40 to 50 % of development episodes; README, NOT_CLAIMED and the v4

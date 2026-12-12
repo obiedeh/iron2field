@@ -103,9 +103,13 @@ SELECTIONS = ("final", "gated_best")
 
 
 def evaluate(agent: nn.Module, task: str, device: str | torch.device, num_envs: int,
-             seed: int) -> dict[str, Any]:
-    """One episode per environment with the mean action; ``run_episodes`` output."""
-    env = registry.make(task, num_envs=num_envs, device=device)
+             seed: int, env: Any = None) -> dict[str, Any]:
+    """One episode per environment with the mean action; ``run_episodes`` output.
+
+    ``env`` replaces the registered environment (for example a perturbed plant).
+    """
+    if env is None:
+        env = registry.make(task, num_envs=num_envs, device=device)
     policy = DeterministicPolicy(agent)  # type: ignore[arg-type]
     return run_episodes(env, policy, 1, seed)
 
