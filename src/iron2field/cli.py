@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -220,6 +221,20 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
 EVALUATION_SEEDS = (1000,)
 
 
+def _cmd_scene(args: argparse.Namespace) -> int:
+    """Write one recorded episode as world-frame poses (JSON) for a renderer."""
+    from iron2field.replay import scene_frames
+
+    replay = torch.load(args.replay, map_location="cpu", weights_only=False)
+    scene = scene_frames(replay, args.env)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(scene))
+    print(f"{scene['policy']} seed {scene['seed']} env {args.env}: "
+          f"{len(scene['swing'])} steps, scene {out}")
+    return 0
+
+
 def _cmd_replay(args: argparse.Namespace) -> int:
     """Record every step of one episode per environment, for rendering."""
     from iron2field.replay import record_episode, save_replay
@@ -376,6 +391,12 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--out", required=True, help="output file (.pt)")
     plant_options(rep)
     rep.set_defaults(func=_cmd_replay)
+
+    scn = sub.add_parser("scene", help="one replayed episode as world-frame poses for rendering")
+    scn.add_argument("--replay", required=True, help="replay file from `iron2field replay`")
+    scn.add_argument("--env", type=int, default=0, help="which environment's episode")
+    scn.add_argument("--out", required=True, help="path of the JSON scene")
+    scn.set_defaults(func=_cmd_scene)
 
     cmp_ = sub.add_parser("compare", help="apply the protocol's decision rules to records")
     cmp_.add_argument("records", nargs="+", help="evaluation run records (JSON)")
