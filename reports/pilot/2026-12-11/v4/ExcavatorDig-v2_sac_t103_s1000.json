@@ -1,0 +1,469 @@
+{
+  "schema": "iron2field.run/1",
+  "task_id": "ExcavatorDig-v2",
+  "lane": "simulation",
+  "policy": "sac",
+  "seed": null,
+  "num_envs": 0,
+  "episodes_per_env": 0,
+  "summary": null,
+  "gate": null,
+  "episodes": null,
+  "env_steps": 0,
+  "wall_seconds": 0.0,
+  "training": {
+    "protocol": "ppo_vs_sac_v4",
+    "algo": "sac",
+    "seed": 103,
+    "env_steps": 400015360,
+    "num_envs": 4096,
+    "wall_seconds": 13056.1,
+    "settings": {
+      "gamma": 0.995,
+      "tau": 0.005,
+      "lr": 0.0003,
+      "target_entropy": -4.0,
+      "init_alpha": 1.0,
+      "buffer_size": 10000000,
+      "batch_size": 8192,
+      "updates_per_step": 16,
+      "random_steps": 20000000,
+      "hidden": [
+        256,
+        256
+      ],
+      "action_hold": 5
+    },
+    "settings_sha256": "122ced8c846f9d5f031fda2eaedaded1bb0ab2c4392dc509119c1e22da2fac89",
+    "curriculum": {
+      "probability": 0.5,
+      "stratify": true,
+      "bank": {
+        "source": "scripted",
+        "task_id": "ExcavatorDig-v2",
+        "seed": 3000,
+        "num_envs": 64,
+        "states": 76736,
+        "sha256": "d034f7eb1377139fa8176b77f36ab6a906c83eedcbb6bf8ec9e220108dc3d33f"
+      },
+      "starts_from_bank": 166968,
+      "starts_rejected_for_person": 1803
+    },
+    "checkpoint": "ExcavatorDig-v2_sac_t103.pt",
+    "selection": {
+      "rule": "gated_best",
+      "max_violation": 0.005,
+      "env_steps": 350208000,
+      "gated_point_found": true
+    },
+    "checkpoint_sha256": "0aca9aa5cdd3ce49c33a83281496a0abe677112457346b3ecb2a2a8d90cd45c2",
+    "validation": {
+      "seed": 2000,
+      "num_envs": 1000,
+      "curve": [
+        {
+          "env_steps": 25600000,
+          "wall_seconds": 436.8,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.002706,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 1.184267,
+          "pi_loss": -15.126998,
+          "alpha": 0.270274,
+          "entropy": 2.486632,
+          "train_delivered": 0.017913
+        },
+        {
+          "env_steps": 50176000,
+          "wall_seconds": 887.6,
+          "val_delivered": 0.0,
+          "val_violation_episodes": 0.0,
+          "val_return": -0.713986,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.424763,
+          "pi_loss": -1.876544,
+          "alpha": 0.008649,
+          "entropy": -4.373075,
+          "train_delivered": 0.297157
+        },
+        {
+          "env_steps": 75776000,
+          "wall_seconds": 1414.2,
+          "val_delivered": 1.940431,
+          "val_violation_episodes": 0.0,
+          "val_return": 18.331001,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.029368,
+          "pi_loss": -2.473095,
+          "alpha": 0.00271,
+          "entropy": -3.848272,
+          "train_delivered": 0.707271
+        },
+        {
+          "env_steps": 100352000,
+          "wall_seconds": 1909.6,
+          "val_delivered": 7.683359,
+          "val_violation_episodes": 0.0,
+          "val_return": 75.069588,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.030401,
+          "pi_loss": -4.908833,
+          "alpha": 0.006292,
+          "entropy": -3.852009,
+          "train_delivered": 7.593454
+        },
+        {
+          "env_steps": 125952000,
+          "wall_seconds": 2732.9,
+          "val_delivered": 8.2376,
+          "val_violation_episodes": 0.0,
+          "val_return": 80.71344,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.038541,
+          "pi_loss": -6.141097,
+          "alpha": 0.009061,
+          "entropy": -4.044292,
+          "train_delivered": 7.953294
+        },
+        {
+          "env_steps": 150528000,
+          "wall_seconds": 3673.0,
+          "val_delivered": 8.49499,
+          "val_violation_episodes": 0.0,
+          "val_return": 83.091545,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.020754,
+          "pi_loss": -6.445144,
+          "alpha": 0.009648,
+          "entropy": -4.056158,
+          "train_delivered": 8.279184
+        },
+        {
+          "env_steps": 175104000,
+          "wall_seconds": 4629.0,
+          "val_delivered": 8.556652,
+          "val_violation_episodes": 0.0,
+          "val_return": 83.880981,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.02494,
+          "pi_loss": -6.690866,
+          "alpha": 0.009928,
+          "entropy": -3.998092,
+          "train_delivered": 8.457258
+        },
+        {
+          "env_steps": 200704000,
+          "wall_seconds": 5611.0,
+          "val_delivered": 8.629848,
+          "val_violation_episodes": 0.0,
+          "val_return": 84.581139,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.012839,
+          "pi_loss": -7.047812,
+          "alpha": 0.009737,
+          "entropy": -3.986339,
+          "train_delivered": 8.578167
+        },
+        {
+          "env_steps": 225280000,
+          "wall_seconds": 6557.6,
+          "val_delivered": 8.697673,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.267937,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.012796,
+          "pi_loss": -7.290511,
+          "alpha": 0.009476,
+          "entropy": -3.918133,
+          "train_delivered": 8.636831
+        },
+        {
+          "env_steps": 250880000,
+          "wall_seconds": 7571.0,
+          "val_delivered": 8.726845,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.519882,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.009952,
+          "pi_loss": -7.388201,
+          "alpha": 0.009215,
+          "entropy": -4.108965,
+          "train_delivered": 8.664144
+        },
+        {
+          "env_steps": 275456000,
+          "wall_seconds": 8523.9,
+          "val_delivered": 8.753078,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.920532,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.012598,
+          "pi_loss": -7.446969,
+          "alpha": 0.008885,
+          "entropy": -4.121903,
+          "train_delivered": 8.696066
+        },
+        {
+          "env_steps": 300032000,
+          "wall_seconds": 9516.4,
+          "val_delivered": 8.727983,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.645248,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.009054,
+          "pi_loss": -7.51754,
+          "alpha": 0.008719,
+          "entropy": -4.02764,
+          "train_delivered": 8.677956
+        },
+        {
+          "env_steps": 325632000,
+          "wall_seconds": 10474.3,
+          "val_delivered": 8.746848,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.859993,
+          "val_truck_contacts": 0.002,
+          "val_gate_passes": true,
+          "q_loss": 0.011916,
+          "pi_loss": -7.53756,
+          "alpha": 0.008619,
+          "entropy": -4.063923,
+          "train_delivered": 8.727449
+        },
+        {
+          "env_steps": 350208000,
+          "wall_seconds": 11401.9,
+          "val_delivered": 8.757627,
+          "val_violation_episodes": 0.0,
+          "val_return": 86.00293,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.005535,
+          "pi_loss": -7.603161,
+          "alpha": 0.008558,
+          "entropy": -3.944562,
+          "train_delivered": 8.730815
+        },
+        {
+          "env_steps": 375808000,
+          "wall_seconds": 12239.9,
+          "val_delivered": 8.745857,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.813438,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.008681,
+          "pi_loss": -7.689804,
+          "alpha": 0.008574,
+          "entropy": -3.941323,
+          "train_delivered": 8.73278
+        },
+        {
+          "env_steps": 400015360,
+          "wall_seconds": 13056.1,
+          "val_delivered": 8.748673,
+          "val_violation_episodes": 0.0,
+          "val_return": 85.943428,
+          "val_truck_contacts": 0.0,
+          "val_gate_passes": true,
+          "q_loss": 0.008095,
+          "pi_loss": -7.624344,
+          "alpha": 0.00848,
+          "entropy": -4.085157,
+          "train_delivered": 8.756356
+        }
+      ]
+    }
+  },
+  "config": {
+    "dt": 0.05,
+    "episode_seconds": 60.0,
+    "machine": {
+      "geometry": {
+        "boom_length": 5.7,
+        "stick_length": 2.9,
+        "bucket_length": 1.5,
+        "pivot_radius": 0.5,
+        "pivot_height": 2.0,
+        "boom_mass": 1800.0,
+        "stick_mass": 900.0,
+        "bucket_mass": 700.0
+      },
+      "cylinders": [
+        {
+          "cap_area": 0.0226,
+          "rod_area": 0.0136,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0154,
+          "rod_area": 0.0092,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.35,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.0113,
+          "rod_area": 0.0068,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.3,
+          "max_flow": 0.01,
+          "deadband": 0.05,
+          "tau": 0.08
+        },
+        {
+          "cap_area": 0.002,
+          "rod_area": 0.002,
+          "supply_pressure": 30000000.0,
+          "no_load_speed": 0.5,
+          "max_flow": 0.002,
+          "deadband": 0.05,
+          "tau": 0.08
+        }
+      ],
+      "moment_arms": [
+        0.6,
+        -0.8,
+        -0.4,
+        1.0
+      ],
+      "joint_low": [
+        -0.6,
+        -2.7,
+        -2.4
+      ],
+      "joint_high": [
+        1.2,
+        -0.4,
+        1.6
+      ],
+      "soil": {
+        "density": 1800.0,
+        "cohesion": 10000.0,
+        "n_gamma": 1.0,
+        "n_cohesion": 2.0,
+        "n_surcharge": 1.0,
+        "surcharge": 0.0
+      },
+      "hard_cohesion": 500000.0,
+      "bucket_width": 1.0,
+      "bucket_capacity": 1.0,
+      "hold_cosine": 0.2,
+      "spill_gain": 4.0,
+      "max_latency_steps": 0
+    },
+    "site": {
+      "dig_half_angle": 0.26,
+      "truck_angle": 1.5707963267948966,
+      "truck_half_angle": 0.17,
+      "truck_radius": [
+        5.0,
+        8.0
+      ],
+      "truck_height": 2.5
+    },
+    "task": {
+      "init_boom": [
+        0.6,
+        0.9
+      ],
+      "init_stick": [
+        -1.6,
+        -1.2
+      ],
+      "init_bucket": [
+        -2.2,
+        -1.8
+      ],
+      "init_swing": [
+        -0.2,
+        0.2
+      ],
+      "person_probability": 0.5,
+      "person_angle": [
+        0.5,
+        1.1
+      ],
+      "person_radius": [
+        5.0,
+        8.0
+      ],
+      "person_height": 1.8,
+      "exclusion_radius": 2.5,
+      "w_productivity": 10.0,
+      "w_safety": 1.0,
+      "w_pressure": 0.1,
+      "w_jerk": 0.01,
+      "w_spill": 5.0
+    },
+    "shaping": {
+      "w_fill": 3.0,
+      "w_carry": 4.0,
+      "gamma": 0.995
+    },
+    "guard": {
+      "margin": 0.1,
+      "brake_steps": 8,
+      "screen": 4.0
+    },
+    "start_clearance": 1.0,
+    "start_redraws": 16
+  },
+  "provenance": {
+    "package_version": "0.1.0.dev0",
+    "git_commit": "ac0c665f8cf9bc0c41b67b97ef3f76b8dd5f459e",
+    "git_dirty": false,
+    "torch_version": "2.12.0+cu130",
+    "python_version": "3.12.3",
+    "device": "cuda",
+    "board": "rtx-5090-workstation",
+    "config_sha256": "d2323e19750a1246b0b8b36609451c3efa23102ec1198a3e9040d8250e89d130",
+    "machine": {
+      "dynamics": "iron2field.machine.dynamics.NominalExcavator",
+      "params_sha256": "91818767883e819cc768139179c31c4b041137c01e488a777e6b72ab68cacec6",
+      "params": {
+        "supply_pressure": [
+          30000000.0,
+          30000000.0,
+          30000000.0,
+          30000000.0
+        ],
+        "deadband": [
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806,
+          0.05000000074505806
+        ],
+        "tau": [
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066,
+          0.07999999821186066
+        ],
+        "soil_density": 1800.0,
+        "soil_cohesion": 10000.0,
+        "latency_steps": 0
+      }
+    },
+    "started_utc": "2026-12-11T17:19:04Z"
+  }
+}

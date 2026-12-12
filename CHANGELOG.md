@@ -2,6 +2,30 @@
 
 ## 2026-12-11
 
+- Guard evidence on development seed 2600 recorded
+  (`reports/guard/2026-12-11/`): random and scripted policies and the three
+  protocol v4 SAC checkpoints have no violation episode in 20,000 each with
+  the guard; the same checkpoints without it have 608, 85 and 174.
+- `iron2field evaluate` takes `--task` to evaluate a checkpoint on another
+  version of its task (for example without the guard) and `--out` to write a
+  run record naming both tasks.
+- Protocol v4 outcome recorded (`reports/results/2026-12-11/v4/`, v4
+  document, README status, NOT_CLAIMED, issue 16): SAC plus guard beats the
+  scripted reference on evaluation seed 1000 (8.73, 8.76 and 8.74 m^3 per
+  episode against 2.907, no violation episode in 3,000) and ranks above PPO
+  plus guard on every seed (p = 0.10); PPO plus guard 3.98, 3.84 and 0.00.
+  Without the guard the v4 SAC checkpoints have 0.4 to 3.0 % violation
+  episodes on a development seed; 42 of 1,000 seed-1000 scenarios have a
+  redrawn person in v2.
+- Protocol v4 pilot recorded (`reports/pilot/2026-12-11/v4/`): SAC learns on
+  both pilot seeds (8.74 and 8.76 m^3 per episode on validation, no
+  violation episode), PPO on neither, so seeds 3 to 5 run for both.
+- Protocol v4 written before any run under it
+  (`docs/experiments/ppo_vs_sac_v4.md`): PPO vs SAC on `ExcavatorDig-v2`,
+  learner plus machine-side guard, v3's recipe and rules, fresh seeds
+  (pilot 102 and 103, confirmatory 3 to 5), the bar unchanged at 2.907;
+  guarded scripted reference on evaluation seed 1000 recorded (2.211 m^3,
+  gate passes) as a second reference.
 - The curriculum bank hash no longer needs numpy, which is not a runtime
   dependency (CI failed without it); the bytes hashed, and so every recorded
   bank hash, are unchanged.

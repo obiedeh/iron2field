@@ -73,3 +73,24 @@ def test_violation_margin_is_recorded_and_a_zero_margin_still_selects(tmp_path: 
         top = max(p["val_delivered"] for p in eligible)
         assert selection["env_steps"] == next(
             p for p in eligible if p["val_delivered"] == top)["env_steps"]
+
+
+def test_evaluate_on_another_task_version_writes_a_record(tmp_path: Path) -> None:
+    import json
+
+    from iron2field.cli import main
+
+    torch.set_num_threads(1)
+    settings = runner.make_settings("ppo", TINY_PPO)
+    runner.train_and_evaluate(
+        task="ExcavatorDig-v2", algo="ppo", seed=1, env_steps=16 * 8, num_envs=16,
+        device="cpu", settings=settings, checkpoint=tmp_path / "g.pt",
+        validate_every=16 * 8, val_envs=2, eval_envs=0, protocol="test", log=False)
+    out = tmp_path / "unguarded.json"
+    assert main(["evaluate", "--checkpoint", str(tmp_path / "g.pt"), "--task",
+                 "ExcavatorDig-v1", "--num-envs", "4", "--seed", "5",
+                 "--out", str(out)]) == 0
+    record = json.loads(out.read_text())
+    assert record["task_id"] == "ExcavatorDig-v1"
+    assert record["checkpoint"]["trained_on"] == "ExcavatorDig-v2"
+    assert len(record["episodes"]["delivered"]) == 4
