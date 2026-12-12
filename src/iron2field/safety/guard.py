@@ -1,4 +1,4 @@
-"""A machine-side guard that keeps the bucket tip out of the person's exclusion zone.
+"""A machine-side guard that keeps the machine out of the person's exclusion zone.
 
 The guard sits where a production machine's boundary limiting sits: in the
 machine controller, between whatever commands the machine (an operator, a
@@ -23,6 +23,12 @@ the guarantee becomes a margin, and its size must be shown for that plant.
 
 Only machines whose tip is within ``screen`` metres of the zone's edge are
 checked, so the look-ahead costs little when the person is far away.
+
+``body`` chooses what is kept out: ``"tip"`` (the bucket tip, as in
+``ExcavatorDig-v2``) or ``"arm"`` (every point of the boom, stick and bucket,
+as in ``ExcavatorDig-v3``). For the arm, clearance is sampled along each
+link and the margin is raised by the sampling error, so the guarantee holds
+for the whole link, not only its samples.
 """
 
 from __future__ import annotations
@@ -36,7 +42,10 @@ import torch
 from iron2field.machine.dynamics import Dynamics, tip_world
 from iron2field.machine.params import MachineParams
 from iron2field.machine.state import MachineState
+from iron2field.safety.clearance import arm_clearance, sample_error
 from iron2field.tasks.dig import DigTaskParams, Scenario
+
+BODIES = ("tip", "arm")
 
 
 @dataclass(frozen=True)
@@ -58,13 +67,20 @@ class ExclusionGuard:
     """Filter commands so the bucket tip stays outside the exclusion zone."""
 
     def __init__(self, params: GuardParams, task: DigTaskParams, dynamics: Dynamics,
-                 dt: float) -> None:
+                 dt: float, body: str = "tip") -> None:
         """Use ``dynamics``, the model that moves the machine, for the look-ahead."""
+        if body not in BODIES:
+            raise ValueError(f"body must be one of {BODIES}, got {body!r}")
         self.params, self.task, self.dynamics, self.dt = params, task, dynamics, dt
+        self.body = body
         self.horizon = dynamics.spec.max_latency_steps + params.brake_steps
+        self.margin = params.margin + (sample_error(dynamics.spec) if body == "arm" else 0.0)
 
     def clearance(self, state: MachineState, scenario: Scenario) -> torch.Tensor:
-        """Distance from the bucket tip to the zone's edge (m); +inf with no person."""
+        """Distance from the guarded body to the zone's edge (m); +inf with no person."""
+        if self.body == "arm":
+            return arm_clearance(state.q, state.swing, scenario, self.dynamics.spec,
+                                 self.task)
         _, height, xy = tip_world(state.q, state.swing, self.dynamics.spec)
         gap = (xy - scenario.person_xy).norm(dim=-1)
         vertical = (height - self.task.person_height).clamp(min=0.0)
@@ -81,7 +97,7 @@ class ExclusionGuard:
         for _ in range(self.horizon):
             state, _ = self.dynamics.step(state, brake, params, self.dt)
             worst = torch.minimum(worst, self.clearance(state, scenario))
-        return worst >= self.params.margin
+        return worst >= self.margin
 
     def filter(self, state: MachineState, command: torch.Tensor, params: MachineParams,
                scenario: Scenario) -> tuple[torch.Tensor, torch.Tensor]:

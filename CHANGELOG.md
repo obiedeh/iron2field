@@ -2,6 +2,12 @@
 
 ## 2026-12-11
 
+- `ExcavatorDig-v3`: the exclusion zone covers the whole arm (boom, stick and
+  bucket, sampled along each link with the sampling error added to the
+  guard margin), in the guard, the start redraw, the start-bank filter, the
+  reward and `violation_steps`. Every version now also records
+  `arm_violation_steps`. `iron2field.safety.clearance` holds the test.
+  Earlier versions' configurations and results are unchanged.
 - Guard evidence on development seed 2600 recorded
   (`reports/guard/2026-12-11/`): random and scripted policies and the three
   protocol v4 SAC checkpoints have no violation episode in 20,000 each with

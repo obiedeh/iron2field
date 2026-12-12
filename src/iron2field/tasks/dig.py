@@ -133,15 +133,21 @@ class DigTask:
 
     def reward(self, state: MachineState, events: StepEvents, command: torch.Tensor,
                prev_command: torch.Tensor, scenario: Scenario,
+               violation: torch.Tensor | None = None,
                ) -> tuple[dict[str, torch.Tensor], torch.Tensor]:
-        """Return (named reward terms, exclusion-zone violation flag)."""
+        """Return (named reward terms, exclusion-zone violation flag).
+
+        By default a violation is the bucket tip inside the zone; a task
+        version that tests more of the machine passes its own ``violation``.
+        """
         p = self.params
-        # Horizontal distance to the tip, plus the height above a standing
-        # person: inside the exclusion radius counts as a violation.
-        gap = (events.tip_xy - scenario.person_xy).norm(dim=-1)
-        vertical = (events.tip_height - p.person_height).clamp(min=0.0)
-        violation = (scenario.person_present
-                     & (torch.sqrt(gap**2 + vertical**2) < p.exclusion_radius)).float()
+        if violation is None:
+            # Horizontal distance to the tip, plus the height above a standing
+            # person: inside the exclusion radius counts as a violation.
+            gap = (events.tip_xy - scenario.person_xy).norm(dim=-1)
+            vertical = (events.tip_height - p.person_height).clamp(min=0.0)
+            violation = (scenario.person_present
+                         & (torch.sqrt(gap**2 + vertical**2) < p.exclusion_radius)).float()
         over = (state.pressure_fraction.clamp(max=1.2) - 0.9).clamp(min=0.0).sum(dim=-1)
         jerk = ((command - prev_command) ** 2).sum(dim=-1)
         terms = {

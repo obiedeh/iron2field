@@ -16,6 +16,7 @@ from iron2field.envs.excavator_dig import (
     DigEnvConfig,
     DigEnvConfigV1,
     DigEnvConfigV2,
+    DigEnvConfigV3,
     ExcavatorDigEnv,
 )
 
@@ -77,3 +78,12 @@ def _excavator_dig_v2(num_envs: int, device: str | torch.device,
 
 
 register("ExcavatorDig-v2", _excavator_dig_v2)
+
+
+def _excavator_dig_v3(num_envs: int, device: str | torch.device,
+                      **overrides: Any) -> ExcavatorDigEnv:
+    """Excavator dig-and-load, version 3: v2 with the exclusion zone over the whole arm."""
+    return ExcavatorDigEnv(num_envs, DigEnvConfigV3(**overrides), device=device)
+
+
+register("ExcavatorDig-v3", _excavator_dig_v3)

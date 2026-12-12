@@ -5,7 +5,10 @@ from iron2field.envs.excavator_dig import (
     DigEnvConfig,
     DigEnvConfigV1,
     DigEnvConfigV2,
+    DigEnvConfigV3,
     ExcavatorDigEnv,
 )
 
-__all__ = ["EPISODE_KEYS", "DigEnvConfig", "DigEnvConfigV1", "DigEnvConfigV2", "ExcavatorDigEnv"]
+__all__ = ["EPISODE_KEYS", "DigEnvConfig", "DigEnvConfigV1", "DigEnvConfigV2",
+           "DigEnvConfigV3",
+           "ExcavatorDigEnv"]

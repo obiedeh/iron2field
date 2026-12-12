@@ -43,6 +43,7 @@ from iron2field.machine.dynamics import Dynamics, NominalExcavator
 from iron2field.machine.params import MachineParams
 from iron2field.machine.spec import MachineSpec, SiteGeometry
 from iron2field.machine.state import MachineState
+from iron2field.safety.clearance import arm_clearance
 from iron2field.safety.guard import ExclusionGuard, GuardParams
 from iron2field.tasks.dig import (
     ACT_DIM,
@@ -66,7 +67,7 @@ def plant_seed(seed: int) -> int:
 
 
 EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
-                "peak_pressure", "return", "guard_steps")
+                "peak_pressure", "return", "guard_steps", "arm_violation_steps")
 
 
 @dataclass(frozen=True)
@@ -106,6 +107,19 @@ class DigEnvConfigV2(DigEnvConfigV1):
     guard: GuardParams = field(default_factory=GuardParams)
     start_clearance: float = 1.0
     start_redraws: int = 16
+
+
+@dataclass(frozen=True)
+class DigEnvConfigV3(DigEnvConfigV2):
+    """``ExcavatorDig-v3``: v2 with the exclusion zone applied to the whole arm.
+
+    The guard keeps every point of the boom, stick and bucket out of the
+    zone, the start-clearance redraw tests the whole arm, and a step counts
+    as a violation (in the reward's safety term and in ``violation_steps``)
+    when any part of the arm is inside, not only the bucket tip.
+    """
+
+    exclusion_body: str = "arm"
 
 
 class ExcavatorDigEnv:
@@ -149,8 +163,10 @@ class ExcavatorDigEnv:
         self.reset_hook: Callable[[ExcavatorDigEnv, torch.Tensor], None] | None = None
         self.phi = torch.zeros(num_envs, device=self.device)
         guard = getattr(self.cfg, "guard", None)
+        self.exclusion_body = getattr(self.cfg, "exclusion_body", "tip")
         self.guard = (None if guard is None
-                      else ExclusionGuard(guard, self.cfg.task, self.dynamics, self.cfg.dt))
+                      else ExclusionGuard(guard, self.cfg.task, self.dynamics, self.cfg.dt,
+                                          body=self.exclusion_body))
 
     def _reset_idx(self, idx: torch.Tensor) -> None:
         """Start new episodes in the listed environments."""
@@ -189,6 +205,13 @@ class ExcavatorDigEnv:
                 (radius * torch.cos(angle), radius * torch.sin(angle)), -1)
         close = self.guard.clearance(state, scenario) < clearance
         scenario.person_present[close] = False
+
+    def in_exclusion_zone(self, state: MachineState, scenario: Scenario) -> torch.Tensor:
+        """Whether the body this version tests (tip or whole arm) is inside the zone."""
+        if self.exclusion_body == "arm":
+            return arm_clearance(state.q, state.swing, scenario, self.cfg.machine,
+                                 self.cfg.task) < 0
+        return self.task.in_exclusion_zone(state, scenario)
 
     def _observe(self) -> torch.Tensor:
         """Observation for the current state."""
@@ -230,8 +253,11 @@ class ExcavatorDigEnv:
                                                 self.scenario)
         self.state, events = self.dynamics.step(self.state, command, self.params,
                                                 self.cfg.dt, self.plant_generator)
-        terms, violation = self.task.reward(self.state, events, command,
-                                            self.prev_command, self.scenario)
+        arm_inside = (arm_clearance(self.state.q, self.state.swing, self.scenario,
+                                    self.cfg.machine, self.cfg.task) < 0).float()
+        terms, violation = self.task.reward(
+            self.state, events, command, self.prev_command, self.scenario,
+            violation=arm_inside if self.exclusion_body == "arm" else None)
         reward = sum(terms.values(), torch.zeros_like(events.delivered))
         self.prev_command = command
 
@@ -243,6 +269,7 @@ class ExcavatorDigEnv:
         ep["peak_pressure"] = torch.maximum(
             ep["peak_pressure"], self.state.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
         ep["return"] += reward
+        ep["arm_violation_steps"] += arm_inside
         if braked is not None:
             ep["guard_steps"] += braked.float()
 
