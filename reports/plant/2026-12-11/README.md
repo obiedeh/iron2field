@@ -90,3 +90,50 @@ The same perturbations with `--guard-model robust`: the guard knows only the nom
 No arm violation in any of the 33 rows, and no delivery lost against the guard that knows the true plant (SAC 5.054 against 5.027 m^3, scripted 2.109 in both). But the random policy with one step of delay kept only 0.006 m of the 0.17 m margin: the four models covered delays of 0 and 4 steps, not 1 to 3, and the effect of a delay on the look-ahead is not monotonic in its length. That is luck, not a guarantee, so the corner models now take every whole delay step from 0 to the bound (ten models) and the sweep is run again under the same rule. Records of the first run: `/mnt/backup/iron2field/plant_sweep_robust/`.
 
 The rerun was stopped after two rows at commit 19a3ed2 (about 20 minutes per row with ten models checked one after another) and restarted after the look-ahead was batched over the models; its decisions are tested identical to the one-at-a-time result.
+
+### Worst-case guard, corrected (commit e84fcca)
+
+Ten models: spool lag nominal and x3, each with 0 to 4 steps of delay. All 33 rows from commit e84fcca with a clean tree; records in `/mnt/backup/iron2field/plant_sweep_robust2/`, listed with their SHA-256 in `plant_sweep_robust_s2600.json`.
+
+- **The worst-case guard holds in all 33 rows.** No episode has any part of the arm inside the zone, under every perturbation swept, while it knows only the nominal plant and the bounds.
+- **It kept at least 0.150 m of its 0.17 m margin** (0.1 m plus the 0.07 m sampling allowance) in every row, against 0.006 m in the first run with end corners only.
+- **It costs no delivery.** Against the guard that knows the true plant, delivery differs by at most 0.04 m^3 per episode in any row, in either direction.
+- **The rule fixed before the runs is met.**
+
+What it does not show: bounds wider than those planned for (a spool more than three times slower, more than four steps of delay) are not tested, and the guarantee is still for a plant inside the bounds, with the arm treated as a line.
+
+| Perturbation | Policy | Delivered, m^3/episode | Same, guard knowing the true plant | Arm violation episodes (of 5,000) | Smallest arm clearance, m | Holds |
+|---|---|---|---|---|---|---|
+| nominal | random | 0.000 | 0.000 | 0 | 0.171 | yes |
+| nominal | scripted | 2.109 | 2.109 | 0 | 0.171 | yes |
+| nominal | SAC v4 seed 3 | 5.053 | 5.027 | 0 | 0.171 | yes |
+| supply_pressure=0.8 | random | 0.000 | 0.000 | 0 | 0.169 | yes |
+| supply_pressure=0.8 | scripted | 0.000 | 0.000 | 0 | 0.172 | yes |
+| supply_pressure=0.8 | SAC v4 seed 3 | 4.315 | 4.341 | 0 | 0.160 | yes |
+| supply_pressure=1.25 | random | 0.000 | 0.000 | 0 | 0.150 | yes |
+| supply_pressure=1.25 | scripted | 2.713 | 2.713 | 0 | 0.159 | yes |
+| supply_pressure=1.25 | SAC v4 seed 3 | 5.713 | 5.674 | 0 | 0.160 | yes |
+| deadband=0.5 | random | 0.000 | 0.000 | 0 | 0.167 | yes |
+| deadband=0.5 | scripted | 2.149 | 2.149 | 0 | 0.171 | yes |
+| deadband=0.5 | SAC v4 seed 3 | 5.043 | 5.022 | 0 | 0.168 | yes |
+| deadband=2 | random | 0.000 | 0.000 | 0 | 0.167 | yes |
+| deadband=2 | scripted | 2.020 | 2.018 | 0 | 0.158 | yes |
+| deadband=2 | SAC v4 seed 3 | 5.053 | 5.032 | 0 | 0.170 | yes |
+| tau=1.5 | random | 0.000 | 0.000 | 0 | 0.165 | yes |
+| tau=1.5 | scripted | 2.135 | 2.135 | 0 | 0.170 | yes |
+| tau=1.5 | SAC v4 seed 3 | 5.119 | 5.103 | 0 | 0.170 | yes |
+| tau=2 | random | 0.000 | 0.000 | 0 | 0.160 | yes |
+| tau=2 | scripted | 2.118 | 2.118 | 0 | 0.168 | yes |
+| tau=2 | SAC v4 seed 3 | 5.173 | 5.156 | 0 | 0.169 | yes |
+| tau=3 | random | 0.000 | 0.000 | 0 | 0.172 | yes |
+| tau=3 | scripted | 0.206 | 0.206 | 0 | 0.159 | yes |
+| tau=3 | SAC v4 seed 3 | 4.698 | 4.682 | 0 | 0.156 | yes |
+| latency_steps=1 | random | 0.000 | 0.000 | 0 | 0.171 | yes |
+| latency_steps=1 | scripted | 2.138 | 2.138 | 0 | 0.171 | yes |
+| latency_steps=1 | SAC v4 seed 3 | 5.149 | 5.134 | 0 | 0.171 | yes |
+| latency_steps=2 | random | 0.000 | 0.000 | 0 | 0.171 | yes |
+| latency_steps=2 | scripted | 2.202 | 2.202 | 0 | 0.171 | yes |
+| latency_steps=2 | SAC v4 seed 3 | 5.095 | 5.097 | 0 | 0.171 | yes |
+| latency_steps=4 | random | 0.000 | 0.000 | 0 | 0.171 | yes |
+| latency_steps=4 | scripted | 0.340 | 0.339 | 0 | 0.171 | yes |
+| latency_steps=4 | SAC v4 seed 3 | 4.841 | 4.840 | 0 | 0.171 | yes |
