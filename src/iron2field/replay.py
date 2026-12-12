@@ -11,6 +11,7 @@ a renderer only needs torch. Arrays are (steps, envs, ...).
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -72,3 +73,51 @@ def save_replay(path: Path, replay: dict[str, Any], meta: dict[str, Any]) -> Pat
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({**replay, "meta": meta}, path)
     return path
+
+
+def scene_frames(replay: dict[str, Any], env_index: int = 0) -> dict[str, Any]:
+    """World-frame poses of one recorded episode, for a renderer.
+
+    Uses the replay's own machine and site configuration and the same
+    kinematics as the environment. Returns plain lists, so the result can be
+    written as JSON and read by a renderer without torch: ``joints`` is
+    (steps, 4, 3), the boom pivot, stick pivot, bucket pivot and tip as
+    (x, y, z) in metres with the swing axis at the origin; per-step
+    ``swing``, ``fill``, ``clearance`` (nearest link to the zone's edge, m),
+    ``guard_braked``, ``delivered``, ``spilled`` and ``violation``; and the
+    person, site and timing needed to lay out the scene.
+    """
+    from iron2field.physics.kinematics import ArmGeometry, joint_points
+
+    meta = replay["meta"]
+    cfg = meta["config"]
+    geom = ArmGeometry(**cfg["machine"]["geometry"])
+    q = replay["q"][:, env_index].double()
+    swing = replay["swing"][:, env_index].double()
+    planar = joint_points(q, geom)                                   # (T, 4, 2)
+    radial, height = planar[..., 0], planar[..., 1]
+    joints = torch.stack((radial * torch.cos(swing).unsqueeze(-1),
+                          radial * torch.sin(swing).unsqueeze(-1), height), dim=-1)
+    clearance = replay["link_clearance"][:, env_index].double().amin(dim=-1)
+    present = bool(replay["person_present"][env_index])
+    return {
+        "dt": float(meta["dt"]),
+        "task_id": meta["task_id"],
+        "policy": meta["policy"],
+        "seed": int(meta["seed"]),
+        "env_index": env_index,
+        "geometry": dataclasses.asdict(geom),
+        "site": cfg["site"],
+        "task": {k: cfg["task"][k] for k in ("exclusion_radius", "person_height")},
+        "person": {"present": present,
+                   "xy": [float(v) for v in replay["person_xy"][env_index]]},
+        "joints": joints.tolist(),
+        "swing": swing.tolist(),
+        "fill": replay["fill"][:, env_index].double().tolist(),
+        "clearance": [c if present else None for c in clearance.tolist()],
+        "guard_braked": replay["guard_braked"][:, env_index].tolist(),
+        "delivered": replay["delivered"][:, env_index].double().tolist(),
+        "spilled": replay["spilled"][:, env_index].double().tolist(),
+        "violation": replay["violation"][:, env_index].tolist(),
+    }
+

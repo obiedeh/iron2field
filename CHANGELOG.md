@@ -2,6 +2,12 @@
 
 ## 2026-12-12
 
+- `iron2field scene` writes one replayed episode as world-frame joint
+  positions (JSON) computed with the environment's kinematics, and
+  `tools/render/` renders it in Isaac Sim with a stand-in machine at the
+  simulator's dimensions, the person and the exclusion zone (green, amber
+  near the arm, red when the guard brakes). A test checks link lengths,
+  pivot, swing plane and clearance against the task.
 - `iron2field replay` records every control step of one episode per
   environment (joint angles, swing, fill, per-link clearance, the guarded
   command, guard braking, delivery, spill, violations) for rendering, from a
