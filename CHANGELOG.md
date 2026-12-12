@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12
+
+- Protocol v5 (`docs/experiments/ppo_vs_sac_v5.md`), written before its
+  runs: PPO against SAC on `ExcavatorDig-v3`, the whole-arm zone, fresh
+  seeds, with an unguarded secondary measurement.
+
 ## 2026-12-11
 
 - Corner models take every whole delay step from 0 to the bound, not only the
