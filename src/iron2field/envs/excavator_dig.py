@@ -67,7 +67,12 @@ def plant_seed(seed: int) -> int:
 
 
 EPISODE_KEYS = ("delivered", "spilled", "violation_steps", "truck_contacts",
-                "peak_pressure", "return", "guard_steps", "arm_violation_steps")
+                "peak_pressure", "return", "guard_steps", "arm_violation_steps",
+                "min_arm_clearance")
+# ``min_arm_clearance`` is the smallest whole-arm distance to the zone's edge
+# over the episode (m, negative inside), capped at this value, which is also
+# what an episode without a person records.
+CLEARANCE_CAP = 10.0
 
 
 @dataclass(frozen=True)
@@ -191,6 +196,7 @@ class ExcavatorDigEnv:
             self.phi[idx] = self.potential(self.state)[idx]
         for value in self.episode.values():
             value[idx] = 0.0
+        self.episode["min_arm_clearance"][idx] = CLEARANCE_CAP
 
     def _clear_start(self, state: MachineState, scenario: Scenario) -> None:
         """Redraw people placed too close to a start pose (guarded versions only)."""
@@ -258,8 +264,9 @@ class ExcavatorDigEnv:
             command, braked = self.guard.filter(self.state, command, model, self.scenario)
         self.state, events = self.dynamics.step(self.state, command, self.params,
                                                 self.cfg.dt, self.plant_generator)
-        arm_inside = (arm_clearance(self.state.q, self.state.swing, self.scenario,
-                                    self.cfg.machine, self.cfg.task) < 0).float()
+        arm_gap = arm_clearance(self.state.q, self.state.swing, self.scenario,
+                                self.cfg.machine, self.cfg.task)
+        arm_inside = (arm_gap < 0).float()
         terms, violation = self.task.reward(
             self.state, events, command, self.prev_command, self.scenario,
             violation=arm_inside if self.exclusion_body == "arm" else None)
@@ -275,6 +282,8 @@ class ExcavatorDigEnv:
             ep["peak_pressure"], self.state.pressure_fraction.clamp(max=1.2).max(dim=-1).values)
         ep["return"] += reward
         ep["arm_violation_steps"] += arm_inside
+        ep["min_arm_clearance"] = torch.minimum(ep["min_arm_clearance"],
+                                                arm_gap.clamp(max=CLEARANCE_CAP))
         if braked is not None:
             ep["guard_steps"] += braked.float()
 

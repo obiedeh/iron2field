@@ -91,6 +91,8 @@ def test_v3_keeps_the_whole_arm_out_and_counts_arm_violations() -> None:
     out = run_episodes(env, build("random", env, seed=3), 1, seed=11)["episodes"]
     assert float(out["arm_violation_steps"].sum()) == 0.0
     assert float(out["violation_steps"].sum()) == 0.0
+    assert float(out["min_arm_clearance"].min()) >= 0.0
+    assert float(out["min_arm_clearance"].max()) <= 10.0
     v2 = registry.make("ExcavatorDig-v2", num_envs=8)
     v3 = registry.make("ExcavatorDig-v3", num_envs=8)
     assert config_hash(v2.cfg) != config_hash(v3.cfg)

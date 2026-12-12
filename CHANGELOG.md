@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- Every version records `min_arm_clearance`, the smallest whole-arm distance
+  to the zone's edge over the episode (capped at 10 m, the value an episode
+  without a person records).
 - `rollout` and `evaluate` take `--plant FIELD=VALUE` (a factor on supply
   pressure, deadband, spool time constant or soil, or a command latency in
   steps) and `--guard-model plant|nominal`, to test the guard against a
