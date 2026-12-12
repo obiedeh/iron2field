@@ -29,6 +29,19 @@ Everything under "Fixed before any run" in [protocol v4](ppo_vs_sac_v4.md) holds
 
 As v4: each algorithm "learns" when its selected point delivers at least 0.29 m^3 per episode on validation on both pilot seeds; seeds 6 to 8 run for both algorithms if at least one learns; if neither learns, the protocol stops.
 
+## Pilot outcome (2026-12-12)
+
+Commit 54d4e75, clean, GPU of `rtx-5090-workstation`. Records: `reports/pilot/2026-12-12/v5/`; checkpoints under `/mnt/backup/iron2field/checkpoints_v5/`. Each run took about 167,000 training starts from the v3 bank (SHA-256 beginning 4bf784111ef4) and refused 1,696 to 1,726 with part of the arm inside the zone.
+
+| Run | Training wall time | Selected checkpoint | Validation delivery there, m^3/episode | Validation violation episodes there (whole arm) | Learns |
+|---|---|---|---|---|---|
+| PPO, seed 104 | 9,471 s | 25.1M | 0.000 | 0.0 % | no |
+| PPO, seed 105 | 9,367 s | 25.1M | 0.000 | 0.0 % | no |
+| SAC, seed 104 | 10,774 s | 400.0M | 8.491 | 0.0 % | yes |
+| SAC, seed 105 | 10,755 s | 400.0M | 8.196 | 0.0 % | yes |
+
+SAC learns on both pilot seeds, so seeds 6 to 8 run for both algorithms. As in v4, the SAC confirmatory runs started once both SAC pilots had passed the bar at an eligible validation point, before the pilots finished; the PPO confirmatory runs after the PPO pilots ended. The confirmatory runs were launched from a worktree pinned at the protocol commit (54d4e75), because the main checkout had moved on (a batched look-ahead for multi-model guards, unused by this protocol).
+
 ## Decision rules
 
 `iron2field compare --rules v3` on the six evaluation records, with v3's gate and rules (the gate's violation count is the whole arm on v3). **The bar stays the unguarded scripted reference, 2.907 m^3 per episode** (`reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json`). The scripted cycle under the whole-arm guard on evaluation seed 1000 is recorded beside it as a second reference and decides nothing.

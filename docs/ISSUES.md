@@ -166,3 +166,8 @@ removed or rewritten; a later entry corrects an earlier one.
     5,000 SAC episodes with the arm inside, up to 0.32 m deep). Open: a
     guard that plans with the worst plant it might face, or a margin sized
     from identified bounds.
+    Addressed 2026-12-12 for the swept range: a guard that plans with
+    every corner of "spool up to three times slower, up to four steps of
+    delay" (ten models) held in all 33 rows with at least 0.150 m of its
+    0.17 m margin and no delivery lost (`reports/plant/2026-12-11/`). A
+    plant outside the bounds remains open.
