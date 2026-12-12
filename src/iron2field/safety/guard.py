@@ -134,19 +134,25 @@ class ExclusionGuard:
 
 
 def corner_models(nominal: MachineParams, bounds: dict[str, float]) -> list[MachineParams]:
-    """Every combination of nominal and bound values for the bounded fields.
+    """Machine models that bound the plant: every combination of the values below.
 
     ``bounds`` maps a field to its worst value: a factor for physical fields
-    (for example ``tau`` 3.0 for a spool up to three times slower) and a
-    number of steps for ``latency_steps``. Returns ``2 ** len(bounds)``
-    models, the nominal one first.
+    (for example ``tau`` 3.0 for a spool up to three times slower), taken at
+    the nominal value and the bound, and a number of steps for
+    ``latency_steps``, taken at every whole step from 0 to the bound, because
+    the effect of a delay on the look-ahead is not monotonic in its length
+    (a guard planning for 0 and 4 steps once kept only 6 mm at 1 step). The
+    nominal model comes first.
     """
+    choices = [[(key, None), (key, value)] if key != "latency_steps"
+               else [(key, float(k)) for k in range(int(value) + 1)]
+               for key, value in bounds.items()]
     out = []
-    for picks in product((False, True), repeat=len(bounds)):
+    for combo in product(*choices):
         model = MachineParams(**{f.name: getattr(nominal, f.name).clone()
                                  for f in dataclasses.fields(MachineParams)})
-        for (key, value), use in zip(bounds.items(), picks, strict=True):
-            if not use:
+        for key, value in combo:
+            if value is None:
                 continue
             if key == "latency_steps":
                 model.latency_steps.fill_(int(value))

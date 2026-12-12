@@ -84,3 +84,7 @@ What this means: the guard tolerates errors in pressure and deadband and small e
 ## Worst-case guard (written before its runs)
 
 The same perturbations with `--guard-model robust`: the guard knows only the nominal plant and the bounds "spool up to three times slower, delay up to four steps", and accepts a command only if it is safe under all four corner models. Rule fixed before the runs: it holds if no row has an arm violation episode, since every perturbation swept lies within the bounds. Its cost is the delivery lost against the guard that knows the true plant.
+
+### First run of the worst-case guard (commit ee38ac9), superseded
+
+No arm violation in any of the 33 rows, and no delivery lost against the guard that knows the true plant (SAC 5.054 against 5.027 m^3, scripted 2.109 in both). But the random policy with one step of delay kept only 0.006 m of the 0.17 m margin: the four models covered delays of 0 and 4 steps, not 1 to 3, and the effect of a delay on the look-ahead is not monotonic in its length. That is luck, not a guarantee, so the corner models now take every whole delay step from 0 to the bound (ten models) and the sweep is run again under the same rule. Records of the first run: `/mnt/backup/iron2field/plant_sweep_robust/`.

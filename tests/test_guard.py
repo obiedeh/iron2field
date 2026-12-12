@@ -143,10 +143,12 @@ def test_corner_models_cover_every_combination() -> None:
 
     nominal = MachineParams.nominal(MachineSpec(), 2)
     corners = corner_models(nominal, {"tau": 3.0, "latency_steps": 4})
-    assert len(corners) == 4
+    assert len(corners) == 10  # two spool values times five delays (0 to 4 steps)
     assert torch.equal(corners[0].tau, nominal.tau)
-    assert torch.allclose(corners[3].tau, nominal.tau * 3.0)
-    assert int(corners[3].latency_steps[0]) == 4 and int(nominal.latency_steps[0]) == 0
+    assert int(corners[0].latency_steps[0]) == 0
+    assert torch.allclose(corners[-1].tau, nominal.tau * 3.0)
+    assert int(corners[-1].latency_steps[0]) == 4 and int(nominal.latency_steps[0]) == 0
+    assert sorted({int(m.latency_steps[0]) for m in corners}) == [0, 1, 2, 3, 4]
 
 
 def test_robust_guard_holds_where_the_nominal_guard_fails() -> None:

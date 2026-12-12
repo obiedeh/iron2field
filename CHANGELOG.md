@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Corner models take every whole delay step from 0 to the bound, not only the
+  ends (a guard planning for 0 and 4 steps kept 6 mm at 1 step).
 - The guard can plan with several machine models and accept a command only
   if it is safe under all of them (`safety.guard.corner_models`);
   `--guard-model robust` with `--guard-bound FIELD=VALUE` (default: a spool
