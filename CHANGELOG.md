@@ -2,6 +2,12 @@
 
 ## 2026-12-12
 
+- `iron2field replay` records every control step of one episode per
+  environment (joint angles, swing, fill, per-link clearance, the guarded
+  command, guard braking, delivery, spill, violations) for rendering, from a
+  scripted policy or a checkpoint, with `--plant` options. It refuses the
+  protocol evaluation seed unless told otherwise. A test checks its totals
+  against the run's own episode totals.
 - Protocol v5 outcome recorded (`reports/results/2026-12-12/v5/`, README,
   v5 document): SAC plus whole-arm guard beats the scripted reference on all
   three seeds (8.45, 8.55, 8.27 m^3 per episode, no arm violation episode in

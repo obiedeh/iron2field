@@ -217,6 +217,40 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+EVALUATION_SEEDS = (1000,)
+
+
+def _cmd_replay(args: argparse.Namespace) -> int:
+    """Record every step of one episode per environment, for rendering."""
+    from iron2field.replay import record_episode, save_replay
+
+    if args.seed in EVALUATION_SEEDS and not args.allow_evaluation_seed:
+        raise SystemExit(f"seed {args.seed} is a protocol evaluation seed; replays use "
+                         "development seeds (pass --allow-evaluation-seed to override)")
+    torch.set_num_threads(args.threads)
+    if args.checkpoint:
+        from iron2field.algos import runner
+        from iron2field.algos.common import DeterministicPolicy
+
+        agent, meta = runner.load_checkpoint(Path(args.checkpoint), args.device)
+        policy_name = f"{meta['algo']}:{Path(args.checkpoint).name}"
+    env, plant = _make_env(args, args.task)
+    policy = (DeterministicPolicy(agent) if args.checkpoint  # type: ignore[arg-type]
+              else policies.build(args.policy, env, seed=args.seed))
+    if not args.checkpoint:
+        policy_name = args.policy
+    replay = record_episode(env, policy, args.seed)
+    meta_out = {"task_id": args.task, "policy": policy_name, "seed": args.seed,
+                "num_envs": args.num_envs, "dt": env.cfg.dt, "plant": plant,
+                "config": dataclasses.asdict(env.cfg),
+                "provenance": provenance(env.cfg, env.device, env.dynamics, env.params)}
+    path = save_replay(Path(args.out), replay, meta_out)
+    delivered = replay["episode"]["delivered"].mean().item()
+    print(f"{policy_name}: {env.max_steps} steps x {args.num_envs} episodes, "
+          f"delivered {delivered:.3f} m^3 per episode, replay {path}")
+    return 0
+
+
 def _cmd_compare(args: argparse.Namespace) -> int:
     """Apply the comparison protocol's decision rules to evaluation records."""
     from iron2field.compare import compare, load, to_markdown
@@ -330,6 +364,18 @@ def build_parser() -> argparse.ArgumentParser:
     plant_options(ev)
     ev.add_argument("--seed", type=int, default=1000, help="evaluation seed")
     ev.set_defaults(func=_cmd_evaluate)
+
+    rep = sub.add_parser("replay", help="record every step of episodes, for rendering")
+    common(rep)
+    rep.set_defaults(num_envs=8)
+    rep.add_argument("--policy", default="scripted", choices=["zero", "random", "scripted"])
+    rep.add_argument("--checkpoint", default=None, help="replay a trained policy instead")
+    rep.add_argument("--seed", type=int, default=2600, help="scenario seed (development)")
+    rep.add_argument("--allow-evaluation-seed", action="store_true",
+                     help="permit a protocol evaluation seed (not for footage)")
+    rep.add_argument("--out", required=True, help="output file (.pt)")
+    plant_options(rep)
+    rep.set_defaults(func=_cmd_replay)
 
     cmp_ = sub.add_parser("compare", help="apply the protocol's decision rules to records")
     cmp_.add_argument("records", nargs="+", help="evaluation run records (JSON)")
