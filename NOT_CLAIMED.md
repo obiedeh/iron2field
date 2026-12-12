@@ -24,12 +24,15 @@ Updated 2026-12-10.
   plus machine-side guard; the same SAC recipe without the guard failed the
   gate once in three runs under protocol v3, and the v4 SAC checkpoints run
   without the guard have violation episodes of 0.4 to 3.0 % on a
-  development seed.
+  development seed. The protocol v5 SAC policies, trained against the
+  whole-arm zone, still put the arm inside it in 0.3 to 1.1 % of episodes
+  without the guard (evaluation seed 1000, `reports/results/2026-12-12/v5/`).
 - That the guard's no-violation guarantee holds beyond the nominal plant. It
   looks ahead with the model that moves the machine; with randomized or
   identified parameters, a learned model or a real machine, the guarantee
-  becomes a margin whose size has to be shown for that plant. Only the
-  bucket tip is guarded, not the boom or stick.
+  becomes a margin whose size has to be shown for that plant. On
+  `ExcavatorDig-v0` to `v2` only the bucket tip is guarded; `v3` guards the
+  whole arm, treated as a line with a sampling allowance, not as a solid.
 - That the guard is robust to an unidentified machine. Planning with the
   nominal plant, it lets the arm into the zone when the command delay or
   the spool lag is wrong by a factor of two or more (issue 18,
