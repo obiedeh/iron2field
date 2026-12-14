@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- Citation title drops "measured by transfer" until a transfer result exists.
+
 - Project page in `site/`: abstract, method diagram, protocol v5 learning
   curves and results, one guarded episode, the plant robustness sweep,
   limitations and how to reproduce. `tools/site/make_figures.py` builds its
