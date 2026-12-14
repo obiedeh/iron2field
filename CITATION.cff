@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use iron2field, please cite it as below."
-title: "iron2field: learned control for heavy hydraulic machines, measured by transfer"
+title: "iron2field: learned control for heavy hydraulic machines"
 authors:
   - family-names: Edeh
     given-names: Obinna

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 378" width="560" height="378" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Delivered material per episode, protocol v5 evaluation</title>
+<desc>Mean delivered cubic metres per episode for SAC and PPO with the whole-arm guard, training seeds 6, 7 and 8, evaluation seed 1000, against the scripted reference of 2.907.</desc>
+<rect width="560" height="378" fill="#ffffff"/>
+<line x1="44.0" y1="314.0" x2="544.0" y2="314.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="36.0" y="319.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="44.0" y1="230.7" x2="544.0" y2="230.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="36.0" y="235.7" font-size="13" fill="#666666" text-anchor="end" font-weight="400">3</text>
+<line x1="44.0" y1="147.3" x2="544.0" y2="147.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="36.0" y="152.3" font-size="13" fill="#666666" text-anchor="end" font-weight="400">6</text>
+<line x1="44.0" y1="64.0" x2="544.0" y2="64.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="36.0" y="69.0" font-size="13" fill="#666666" text-anchor="end" font-weight="400">9</text>
+<rect x="44" y="14" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="62.0" y="25.0" font-size="14" fill="#191919" text-anchor="start" font-weight="400">SAC plus guard</text>
+<rect x="194" y="14" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="212.0" y="25.0" font-size="14" fill="#191919" text-anchor="start" font-weight="400">PPO plus guard</text>
+<text x="44.0" y="50.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Delivered, m³/episode</text>
+<path d="M102.3,314.0 V83.2 Q102.3,79.2 106.3,79.2 H122.3 Q126.3,79.2 126.3,83.2 V314.0 Z" fill="#257de0"/>
+<text x="114.3" y="73.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8.45</text>
+<path d="M128.3,314.0 V94.1 Q128.3,90.1 132.3,90.1 H148.3 Q152.3,90.1 152.3,94.1 V314.0 Z" fill="#f47230"/>
+<text x="140.3" y="84.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8.06</text>
+<text x="127.3" y="336.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">seed 6</text>
+<path d="M269.0,314.0 V80.4 Q269.0,76.4 273.0,76.4 H289.0 Q293.0,76.4 293.0,80.4 V314.0 Z" fill="#257de0"/>
+<text x="281.0" y="70.4" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8.55</text>
+<path d="M295.0,314.0 V208.6 Q295.0,204.6 299.0,204.6 H315.0 Q319.0,204.6 319.0,208.6 V314.0 Z" fill="#f47230"/>
+<text x="307.0" y="198.6" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3.94</text>
+<text x="294.0" y="336.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">seed 7</text>
+<path d="M435.7,314.0 V88.3 Q435.7,84.3 439.7,84.3 H455.7 Q459.7,84.3 459.7,88.3 V314.0 Z" fill="#257de0"/>
+<text x="447.7" y="78.3" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8.27</text>
+<text x="473.7" y="308.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">0.00</text>
+<text x="460.7" y="336.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">seed 8</text>
+<line x1="44.0" y1="314.0" x2="544.0" y2="314.0" stroke="#bdbdbd" stroke-width="1"/>
+<line x1="44.0" y1="233.2" x2="544.0" y2="233.2" stroke="#191919" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="210.7" y="209.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">scripted</text>
+<text x="210.7" y="224.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">reference, 2.907</text>
+<text x="460.7" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">PPO seed 8 delivered 0.000</text>
+</svg>

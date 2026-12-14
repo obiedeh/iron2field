@@ -2,6 +2,14 @@
 
 ## 2026-12-14
 
+- Citation title drops "measured by transfer" until a transfer result exists.
+
+- Project page in `site/`: abstract, method diagram, protocol v5 learning
+  curves and results, one guarded episode, the plant robustness sweep,
+  limitations and how to reproduce. `tools/site/make_figures.py` builds its
+  four figures and `site/data/numbers.json` from the run records and checks
+  them against `compare.md`; `.github/workflows/pages.yml` deploys `site/`
+  once Pages is switched on.
 - Renders can look like a real site: HDR sky with a high sun and a soft
   fill light (`--sky`), trees on dry grassland (`--nature`), path tracing
   (`--path-trace`, `--spp`), an eye-level camera, sloped pit walls, a spoil

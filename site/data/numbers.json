@@ -1,0 +1,476 @@
+[
+ {
+  "name": "sac seed 6 delivered, m3/episode",
+  "value": "8.453",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "sac seed 6 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 guard braking, steps/episode",
+  "value": "1.5",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 selected checkpoint, env steps",
+  "value": "400015360",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 6 training wall time, h",
+  "value": "3.46",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t6_s1000.json"
+ },
+ {
+  "name": "sac seed 7 delivered, m3/episode",
+  "value": "8.554",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "sac seed 7 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 guard braking, steps/episode",
+  "value": "1.3",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 selected checkpoint, env steps",
+  "value": "400015360",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 7 training wall time, h",
+  "value": "3.46",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t7_s1000.json"
+ },
+ {
+  "name": "sac seed 8 delivered, m3/episode",
+  "value": "8.270",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "sac seed 8 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 guard braking, steps/episode",
+  "value": "3.5",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 selected checkpoint, env steps",
+  "value": "400015360",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "sac seed 8 training wall time, h",
+  "value": "3.46",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 delivered, m3/episode",
+  "value": "8.062",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "ppo seed 6 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 guard braking, steps/episode",
+  "value": "17.5",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 selected checkpoint, env steps",
+  "value": "400097280",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 6 training wall time, h",
+  "value": "3.28",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t6_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 delivered, m3/episode",
+  "value": "3.940",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "ppo seed 7 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 guard braking, steps/episode",
+  "value": "6.3",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 selected checkpoint, env steps",
+  "value": "400097280",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 7 training wall time, h",
+  "value": "3.28",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t7_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 delivered, m3/episode",
+  "value": "0.000",
+  "where": "abstract, results table, figure 3 (2 decimals), teaser and operators (SAC range)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "ppo seed 8 episodes with the arm in the zone",
+  "value": "0.0 %",
+  "where": "results table, teaser",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 guard braking, steps/episode",
+  "value": "73.4",
+  "where": "results table, operators",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 gate",
+  "value": "passes",
+  "where": "results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 selected checkpoint, env steps",
+  "value": "25067520",
+  "where": "figure 2, PPO callout",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 evaluation episodes",
+  "value": "1000",
+  "where": "teaser, figure 3 caption, results table note",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 training envs",
+  "value": "4096",
+  "where": "abstract (4,096 machines)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 training wall time, h",
+  "value": "3.28",
+  "where": "reproduce (3.3 to 3.5 h)",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "ppo seed 8 last validation point, m3 (gate)",
+  "value": "0.29 at 400097280 (False)",
+  "where": "PPO callout, figure 2",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_ppo_t8_s1000.json"
+ },
+ {
+  "name": "scripted reference, m3/episode",
+  "value": "2.907",
+  "where": "teaser, abstract, results, operators, figure 3",
+  "source": "reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json; reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "SAC delivery over the reference",
+  "value": "2.84 to 2.94 times",
+  "where": "results (2.8 to 2.9 times), hero (almost three)",
+  "source": "reports/results/2026-12-12/v5/compare.md; docs/experiments/ppo_vs_sac_v5.md"
+ },
+ {
+  "name": "SAC over PPO, two-sided exact p",
+  "value": "0.10",
+  "where": "results, limitations",
+  "source": "reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "guarded evaluation episodes, SAC / all six",
+  "value": "3000 / 6000",
+  "where": "hero, teaser, operators",
+  "source": "reports/results/2026-12-12/v5/compare.md"
+ },
+ {
+  "name": "training budget, env steps",
+  "value": "400000000",
+  "where": "method (400 million), figure 2",
+  "source": "docs/experiments/ppo_vs_sac_v5.md"
+ },
+ {
+  "name": "validation every, env steps",
+  "value": "25000000",
+  "where": "method (25 million)",
+  "source": "docs/experiments/ppo_vs_sac_v5.md"
+ },
+ {
+  "name": "validation episodes per point",
+  "value": "1000",
+  "where": "figure 2 caption",
+  "source": "docs/experiments/ppo_vs_sac_v5.md"
+ },
+ {
+  "name": "protocol number in the study",
+  "value": "sixth",
+  "where": "method",
+  "source": "docs/experiments/ppo_vs_sac_v5.md"
+ },
+ {
+  "name": "SAC unguarded, episodes with the arm clear (decides nothing)",
+  "value": "98.9 to 99.7 %",
+  "where": "limitations",
+  "source": "reports/results/2026-12-12/v5/ExcavatorDig-v3_sac_t<seed>_unguarded_s1000.json; reports/results/2026-12-12/v5/README.md"
+ },
+ {
+  "name": "person present probability",
+  "value": "0.5",
+  "where": "abstract, figure 1 (about half)",
+  "source": "src/iron2field/tasks/dig.py"
+ },
+ {
+  "name": "perturbations swept",
+  "value": "deadband=0.5, deadband=2, latency_steps=1, latency_steps=2, latency_steps=4, nominal, supply_pressure=0.8, supply_pressure=1.25, tau=1.5, tau=2, tau=3",
+  "where": "robustness",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "command delay, ms",
+  "value": "50 to 200",
+  "where": "robustness",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "episodes per row",
+  "value": "5000",
+  "where": "robustness",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "true-plant guard rows / rows with a violation",
+  "value": "33 / 0",
+  "where": "robustness table",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "nominal-plant guard rows / rows with a violation",
+  "value": "30 / 12",
+  "where": "robustness table",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "nominal-plant worst row, violation episodes",
+  "value": "1784",
+  "where": "robustness table",
+  "source": "reports/plant/2026-12-11/plant_sweep_s2600.json"
+ },
+ {
+  "name": "worst-case guard rows / rows with a violation",
+  "value": "33 / 0",
+  "where": "robustness table and text",
+  "source": "reports/plant/2026-12-11/plant_sweep_robust_s2600.json"
+ },
+ {
+  "name": "worst-case guard models and bounds",
+  "value": "10 models, spool x3, delay 4 steps",
+  "where": "robustness",
+  "source": "reports/plant/2026-12-11/plant_sweep_robust_s2600.json"
+ },
+ {
+  "name": "worst-case guard smallest clearance, m",
+  "value": "0.150",
+  "where": "robustness table",
+  "source": "reports/plant/2026-12-11/plant_sweep_robust_s2600.json"
+ },
+ {
+  "name": "worst-case guard largest delivery change, m3",
+  "value": "0.039",
+  "where": "robustness table (within 0.04)",
+  "source": "reports/plant/2026-12-11/plant_sweep_robust_s2600.json"
+ },
+ {
+  "name": "first worst-case run, smallest kept margin, m",
+  "value": "0.006",
+  "where": "robustness",
+  "source": "reports/plant/2026-12-11/README.md"
+ },
+ {
+  "name": "guard margin, m",
+  "value": "0.1 m plus 0.07 m",
+  "where": "method (0.17 m = 0.1 m plus allowance), figure 4",
+  "source": "reports/plant/2026-12-11/README.md"
+ },
+ {
+  "name": "step length, s / steps per episode / episode, s",
+  "value": "0.05 / 1200 / 60",
+  "where": "abstract, method, figure 4",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "exclusion radius, m",
+  "value": "2.5",
+  "where": "abstract, figure 1",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase delivered sum, m3",
+  "value": "8.44",
+  "where": "one episode",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase braking steps",
+  "value": "1015, 1016, 1017, 1018, 1019, 1157, 1158, 1159",
+  "where": "one episode, figure 4",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase braking times, s",
+  "value": "50.75 and 57.85",
+  "where": "one episode (about 51 s and 58 s)",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase minimum clearance, m (step)",
+  "value": "0.177 (1160)",
+  "where": "one episode, figure 4",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase violation steps",
+  "value": "0",
+  "where": "one episode",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "showcase cycle minima before the first brake, m",
+  "value": "7 dips, 0.21 to 0.31",
+  "where": "one episode",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ }
+]
