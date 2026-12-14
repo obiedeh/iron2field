@@ -50,6 +50,10 @@ parser.add_argument("--person-anim", default=None,
                     help="SkelAnimation USD (idle) to bind to --person-asset")
 parser.add_argument("--person-forward", type=float, default=90.0,
                     help="yaw (deg) of the character's own forward axis from +x")
+parser.add_argument("--truck-asset", default=None,
+                    help="truck USD (Y up, cab towards +Z) from prep_truck.py; omit for boxes")
+parser.add_argument("--truck-bed", default="Body",
+                    help="mesh name of the tipper body, used to scale the bed rim to the task")
 parser.add_argument("--machine", default=None,
                     help="rig.json from tools/render/rig_asset.py; omit for the stand-in")
 args = parser.parse_args()
@@ -81,7 +85,8 @@ COLORS = {
     "ground": (0.42, 0.36, 0.29), "pit": (0.25, 0.20, 0.16), "house": (0.18, 0.40, 0.60),
     "track": (0.12, 0.12, 0.13), "arm": (0.85, 0.86, 0.88), "bucket": (0.30, 0.31, 0.33),
     "soil": (0.36, 0.27, 0.18), "soil_dark": (0.22, 0.16, 0.11), "soil_light": (0.48, 0.38, 0.27),
-    "clod": (0.30, 0.22, 0.15), "stone": (0.42, 0.40, 0.37), "truck": (0.80, 0.80, 0.78), "tyre": (0.08, 0.08, 0.08),
+    "clod": (0.30, 0.22, 0.15), "stone": (0.42, 0.40, 0.37),
+    "truck": (0.80, 0.80, 0.78), "tyre": (0.08, 0.08, 0.08),
     "person": (1.00, 0.45, 0.05), "glass": (0.15, 0.20, 0.25),
     "zone_ok": (0.10, 0.75, 0.35), "zone_warn": (0.95, 0.66, 0.0), "zone_brake": (0.75, 0.02, 0.02),
 }
@@ -320,22 +325,49 @@ along = np.array([math.cos(ta), math.sin(ta), 0.0])
 across = np.array([-math.sin(ta), math.cos(ta), 0.0])
 set_matrix(truck, along, across, np.zeros(3))
 L = t_r1 - t_r0
-box("/World/Truck/bed_floor", ((t_r0 + t_r1) / 2, 0, t_h - 1.0), (L, bed_w, 0.15), "truck")
-for name, y in (("bed_l", bed_w / 2), ("bed_r", -bed_w / 2)):
-    box(f"/World/Truck/{name}", ((t_r0 + t_r1) / 2, y, t_h - 0.5), (L, 0.1, 1.0), "truck")
-box("/World/Truck/bed_head", (t_r1, 0, t_h - 0.4), (0.12, bed_w, 1.2), "truck")
-box("/World/Truck/bed_tail", (t_r0, 0, t_h - 0.6), (0.1, bed_w, 0.8), "truck")
-box("/World/Truck/chassis", ((t_r0 + t_r1 + 2.6) / 2, 0, 1.0), (L + 2.6, bed_w * 0.9, 0.5), "track")
-box("/World/Truck/cab", (t_r1 + 1.3, 0, 2.2), (2.0, bed_w, 1.9), "truck")
-box("/World/Truck/cab_glass", (t_r1 + 2.31, 0, 2.6), (0.02, bed_w * 0.85, 0.8), "glass")
-for i, x in enumerate((t_r0 + 0.6, t_r0 + 1.9, t_r1 + 1.6)):
-    for side, y in (("l", bed_w / 2), ("r", -bed_w / 2)):
-        tyre = UsdGeom.Cylinder.Define(stage, f"/World/Truck/tyre_{i}{side}")
-        tyre.CreateRadiusAttr(0.55)
-        tyre.CreateHeightAttr(0.45)
-        tyre.CreateAxisAttr("Y")
-        UsdGeom.XformCommonAPI(tyre).SetTranslate(Gf.Vec3d(x, y, 0.55))
-        bind(tyre, "tyre")
+bed_floor = t_h - 1.0 + 0.075
+pile_radii = (0.45 * L, 0.42 * bed_w)
+if args.truck_asset:
+    # Licensed truck: scaled so the tipper rim is at the task's truck height,
+    # bed centred on the task's truck radius, cab outward like the boxes.
+    model = Usd.Stage.Open(str(Path(args.truck_asset).resolve()))
+    bed_prim = next(p for p in model.Traverse() if p.GetName() == args.truck_bed)
+    rng_bed = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"]) \
+        .ComputeWorldBound(bed_prim).ComputeAlignedRange()
+    lo, hi = rng_bed.GetMin(), rng_bed.GetMax()
+    k_truck = t_h / hi[1]
+    zc = 0.5 * (lo[2] + hi[2])
+    up_w = np.array([0.0, 0.0, 1.0])
+    lin_t = k_truck * np.column_stack((across, up_w, along))   # model X, Y, Z -> world
+    off_t = along * ((t_r0 + t_r1) / 2 - k_truck * zc)
+    truck_model = UsdGeom.Xform.Define(stage, "/World/TruckModel")
+    m4 = np.eye(4)
+    m4[:3, :3] = lin_t.T
+    m4[3, :3] = off_t
+    truck_model.MakeMatrixXform().Set(Gf.Matrix4d(*m4.ravel().tolist()))
+    stage.DefinePrim("/World/TruckModel/asset", "Xform").GetReferences().AddReference(
+        str(Path(args.truck_asset).resolve()))
+    bed_floor = k_truck * (lo[1] + 0.3 * (hi[1] - lo[1]))
+    pile_radii = (0.40 * k_truck * (hi[2] - lo[2]), 0.38 * k_truck * (hi[0] - lo[0]))
+else:
+    L = t_r1 - t_r0
+    box("/World/Truck/bed_floor", ((t_r0 + t_r1) / 2, 0, t_h - 1.0), (L, bed_w, 0.15), "truck")
+    for name, y in (("bed_l", bed_w / 2), ("bed_r", -bed_w / 2)):
+        box(f"/World/Truck/{name}", ((t_r0 + t_r1) / 2, y, t_h - 0.5), (L, 0.1, 1.0), "truck")
+    box("/World/Truck/bed_head", (t_r1, 0, t_h - 0.4), (0.12, bed_w, 1.2), "truck")
+    box("/World/Truck/bed_tail", (t_r0, 0, t_h - 0.6), (0.1, bed_w, 0.8), "truck")
+    box("/World/Truck/chassis", ((t_r0 + t_r1 + 2.6) / 2, 0, 1.0), (L + 2.6, bed_w * 0.9, 0.5),
+        "track")
+    box("/World/Truck/cab", (t_r1 + 1.3, 0, 2.2), (2.0, bed_w, 1.9), "truck")
+    box("/World/Truck/cab_glass", (t_r1 + 2.31, 0, 2.6), (0.02, bed_w * 0.85, 0.8), "glass")
+    for i, x in enumerate((t_r0 + 0.6, t_r0 + 1.9, t_r1 + 1.6)):
+        for side, y in (("l", bed_w / 2), ("r", -bed_w / 2)):
+            tyre = UsdGeom.Cylinder.Define(stage, f"/World/Truck/tyre_{i}{side}")
+            tyre.CreateRadiusAttr(0.55)
+            tyre.CreateHeightAttr(0.45)
+            tyre.CreateAxisAttr("Y")
+            UsdGeom.XformCommonAPI(tyre).SetTranslate(Gf.Vec3d(x, y, 0.55))
+            bind(tyre, "tyre")
 
 # Person and exclusion zone (radius around a standing person).
 person = scene["person"]
@@ -413,10 +445,8 @@ else:
 soil_xf = UsdGeom.Xform.Define(stage, "/World/Machine/bucket/soil")
 mound("/World/Machine/bucket/soil/heap", (0.62, 0.62, 0.42), "soil", seed=3)
 SOIL_AT = Gf.Vec3d(0.5 * geo["bucket_length"], 0.0, 0.15)
-bed_floor = site["truck_height"] - 1.0 + 0.075
 pile_xf = UsdGeom.Xform.Define(stage, "/World/Truck/pile")
-mound("/World/Truck/pile/heap", (0.45 * (site["truck_radius"][1] - site["truck_radius"][0]),
-                                 0.42 * bed_w, 1.0), "soil", seed=5)
+mound("/World/Truck/pile/heap", (pile_radii[0], pile_radii[1], 1.0), "soil", seed=5)
 UsdGeom.XformCommonAPI(pile_xf).SetTranslate(Gf.Vec3d(sum(site["truck_radius"]) / 2, 0.0,
                                                       bed_floor))
 delivered = np.asarray(scene["delivered"], dtype=float)

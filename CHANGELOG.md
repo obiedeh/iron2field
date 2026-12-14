@@ -11,6 +11,9 @@
 - Renders take a skinned character for the person (`--person-asset`,
   `--person-anim`), and falling soil is finer and mixed (dark and light
   grains, clods, stones) with dust where it lands.
+- Renders place a licensed truck (`--truck-asset`) with its tipper rim at the
+  task's truck height; `tools/render/prep_truck.py` weathers its paint and
+  repairs converted prop references.
 
 ## 2026-12-12
 
