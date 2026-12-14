@@ -18,12 +18,16 @@ factory red); meshes with no material get the paint. The licensed model stays un
 from __future__ import annotations
 
 import argparse
+import sys
 import shutil
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from pxr import Sdf, Usd, UsdGeom, UsdShade
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rig_asset import grime  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 parser.add_argument("usd")
@@ -45,7 +49,17 @@ lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
 ref = float(np.median(lum))
 shade = np.clip(lum / max(ref, 1e-3), 0.0, 1.6)[..., None]
 mixed = args.keep * rgb + (1 - args.keep) * shade * np.asarray(args.tone, dtype=np.float32)
-Image.fromarray((np.clip(mixed, 0, 1) * 255 + 0.5).astype(np.uint8)).save(tex_dst)
+Image.fromarray((np.clip(grime(mixed), 0, 1) * 255 + 0.5).astype(np.uint8)).save(tex_dst)
+
+# Dust and mud on the dark parts (chassis, tyres, trim) and the metal too.
+dusted: dict[str, Path] = {}
+for t in sorted((src.parent / "textures").glob("*_BaseColor.png")):
+    if "Paint" in t.name or "Glass" in t.name or "weathered" in t.name:
+        continue
+    img = np.asarray(Image.open(t).convert("RGB"), dtype=np.float32) / 255.0
+    dst_t = t.with_name(t.stem + "_weathered.png")
+    Image.fromarray((np.clip(grime(img), 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst_t)
+    dusted[t.name[: -len("_BaseColor.png")]] = dst_t
 
 def link_textures(mat_prim: Usd.Prim, prefix: str, base_color: Path | None = None) -> int:
     """Connect ``<prefix>_BaseColor/Roughness/Metallic/Normal/AO`` textures."""
@@ -97,7 +111,8 @@ for name, prim in materials.items():
         glass.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.05)
         glass.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(0.45)
         continue
-    linked_total += link_textures(prim, match[0], tex_dst if name == args.paint else None)
+    linked_total += link_textures(prim, match[0],
+                                  tex_dst if name == args.paint else dusted.get(match[0]))
 
 # Some converters write prop references with a broken run of "../"; point
 # them back at the props folder beside the file.
