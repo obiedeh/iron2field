@@ -149,7 +149,8 @@ TEX_DIR = Path(args.out).parent / "_textures"
 SOILS = {  # sRGB: two tones blended by noise, plus stones
     "ground": ((0.44, 0.35, 0.25), (0.21, 0.16, 0.11)),
     "field": ((0.47, 0.44, 0.26), (0.24, 0.26, 0.13)),
-    "pit": ((0.50, 0.39, 0.28), (0.38, 0.29, 0.20)),
+    "pit": ((0.36, 0.27, 0.18), (0.22, 0.16, 0.10)),
+    "pit_floor": ((0.24, 0.18, 0.12), (0.15, 0.11, 0.08)),
     "soil": ((0.42, 0.32, 0.22), (0.30, 0.22, 0.15)),
 }
 
@@ -352,12 +353,15 @@ for i in range(4):
         uvs.append(Gf.Vec2f(float(np.dot(q[:2], along_w)) / 3.0, q[2] / 3.0))
     counts.append(4)
     index += [base, base + 1, base + 2, base + 3]
-base = len(pts)
-for q in bot:
-    pts.append(Gf.Vec3f(q[0], q[1], -depth))
-    uvs.append(Gf.Vec2f(q[0] / 3.0, q[1] / 3.0))
-counts.append(4)
-index += [base, base + 1, base + 2, base + 3]
+floor_mesh = UsdGeom.Mesh.Define(stage, "/World/Ground/pit_floor")
+floor_mesh.CreatePointsAttr([Gf.Vec3f(q[0], q[1], -depth) for q in bot])
+floor_mesh.CreateFaceVertexCountsAttr([4])
+floor_mesh.CreateFaceVertexIndicesAttr([3, 2, 1, 0])
+floor_mesh.CreateSubdivisionSchemeAttr("none")
+UsdGeom.PrimvarsAPI(floor_mesh).CreatePrimvar(
+    "st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.faceVarying).Set(
+    [Gf.Vec2f(q[0] / 3.0, q[1] / 3.0) for q in reversed(bot)])
+UsdShade.MaterialBindingAPI.Apply(floor_mesh.GetPrim()).Bind(soil_material("pit_floor"))
 pit.CreatePointsAttr(pts)
 pit.CreateFaceVertexCountsAttr(counts)
 pit.CreateFaceVertexIndicesAttr(index)
@@ -633,7 +637,7 @@ if args.sky:
     fill_light.CreateAngleAttr(10.0)
     fill_light.CreateColorAttr(Gf.Vec3f(0.92, 0.95, 1.0))
     UsdLux.ShadowAPI.Apply(fill_light.GetPrim()).CreateShadowEnableAttr(False)
-    fill_light.GetIntensityAttr().Set(700.0)
+    fill_light.GetIntensityAttr().Set(300.0)
 else:
     sun.CreateIntensityAttr(1200.0)
     sky.CreateIntensityAttr(250.0)
@@ -705,7 +709,7 @@ def aim_light(light: UsdLux.DistantLight, azimuth_offset: float, elevation: floa
 
 
 if args.sky:
-    aim_light(sun, 40.0, 58.0)          # sun behind and to one side of the camera
+    aim_light(sun, 65.0, 50.0)          # sun behind and well to one side of the camera
     aim_light(fill_light, -10.0, 25.0)  # soft fill almost along the view
 cam = UsdGeom.Camera.Define(stage, "/World/Camera")
 cam.CreateFocalLengthAttr(focal)

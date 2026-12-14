@@ -117,6 +117,28 @@ def seg_dist(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
     return float(np.linalg.norm(p - (a + t * ab)))
 
 
+def blotches(shape: tuple[int, int], beta: float, seed: int) -> np.ndarray:
+    """Smooth random field in [0, 1] (1/f**beta spectrum)."""
+    rng = np.random.default_rng(seed)
+    fy, fx = np.fft.fftfreq(shape[0]), np.fft.fftfreq(shape[1])
+    k = np.sqrt(fy[:, None] ** 2 + fx[None, :] ** 2)
+    k[0, 0] = 1.0
+    img = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal(shape)) / k ** beta))
+    return ((img - img.min()) / (img.max() - img.min())).astype(np.float32)
+
+
+def grime(rgb: np.ndarray) -> np.ndarray:
+    """Overlay dried mud and dust: light dust patches and darker grime."""
+    h, w = rgb.shape[:2]
+    small = (max(64, h // 4), max(64, w // 4))
+    dust = np.asarray(Image.fromarray(blotches(small, 1.6, 1)).resize((w, h)), np.float32)
+    dirt = np.asarray(Image.fromarray(blotches(small, 1.2, 2)).resize((w, h)), np.float32)
+    dust_a = np.clip((dust - 0.55) * 3.0, 0.0, 0.55)[..., None]
+    dirt_a = np.clip((dirt - 0.6) * 2.5, 0.0, 0.45)[..., None]
+    rgb = rgb * (1 - dust_a) + np.array([0.56, 0.48, 0.37], np.float32) * dust_a
+    return rgb * (1 - dirt_a) + rgb * np.array([0.45, 0.38, 0.30], np.float32) * dirt_a
+
+
 def weather(src: Path, dst: Path, tone: list[float], keep: float) -> None:
     """Write a muted, dusty copy of a base-colour texture."""
     img = Image.open(src)
@@ -126,6 +148,7 @@ def weather(src: Path, dst: Path, tone: list[float], keep: float) -> None:
     ref = float(np.median(lum[lum > 0.02])) if np.any(lum > 0.02) else 0.5
     shade = np.clip(lum / max(ref, 1e-3), 0.0, 1.6)[..., None]
     out = keep * rgb + (1.0 - keep) * shade * np.asarray(tone, dtype=np.float32)
+    out = grime(out)
     rgba[..., :3] = np.clip(out, 0.0, 1.0)
     Image.fromarray((rgba * 255.0 + 0.5).astype(np.uint8)).save(dst)
 
