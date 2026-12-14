@@ -38,7 +38,7 @@ parser.add_argument("--width", type=int, default=1920)
 parser.add_argument("--height", type=int, default=1080)
 parser.add_argument("--subframes", type=int, default=8, help="RTX subframes per frame")
 parser.add_argument("--camera", default="three_quarter",
-                    choices=("three_quarter", "operator", "top"))
+                    choices=("three_quarter", "ground", "operator", "top"))
 parser.add_argument("--warn", type=float, default=0.5,
                     help="arm clearance (m) below which the zone ring turns amber")
 parser.add_argument("--at", default=None,
@@ -54,13 +54,22 @@ parser.add_argument("--truck-asset", default=None,
                     help="truck USD (Y up, cab towards +Z) from prep_truck.py; omit for boxes")
 parser.add_argument("--truck-bed", default="Body",
                     help="mesh name of the tipper body, used to scale the bed rim to the task")
+parser.add_argument("--warmup", type=int, default=20,
+                    help="render steps before the first frame (raise for heavy scenes)")
+parser.add_argument("--sky", default=None, help="HDR sky image for the dome light")
+parser.add_argument("--nature", default=None,
+                    help="folder with Trees/ and Shrub/ USDs scattered around the site")
+parser.add_argument("--path-trace", action="store_true",
+                    help="path-traced rendering (slower, more realistic light)")
+parser.add_argument("--spp", type=int, default=64, help="samples per pixel when path tracing")
 parser.add_argument("--machine", default=None,
                     help="rig.json from tools/render/rig_asset.py; omit for the stand-in")
 args = parser.parse_args()
 
 from isaacsim import SimulationApp  # noqa: E402
 
-app = SimulationApp({"headless": True, "renderer": "RaytracedLighting",
+app = SimulationApp({"headless": True,
+                     "renderer": "PathTracing" if args.path_trace else "RaytracedLighting",
                      "width": args.width, "height": args.height})
 
 import numpy as np  # noqa: E402
@@ -70,6 +79,13 @@ from PIL import Image  # noqa: E402
 import omni.timeline  # noqa: E402
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdShade, UsdSkel, Vt  # noqa: E402
 
+if args.path_trace:
+    import carb.settings  # noqa: E402
+
+    settings = carb.settings.get_settings()
+    settings.set("/rtx/pathtracing/spp", args.spp)
+    settings.set("/rtx/pathtracing/totalSpp", args.spp)
+    settings.set("/rtx/pathtracing/optixDenoiser/enabled", True)
 scene = json.loads(Path(args.scene).read_text())
 joints = np.asarray(scene["joints"], dtype=float)          # (T, 4, 3)
 swing = np.asarray(scene["swing"], dtype=float)
@@ -131,8 +147,9 @@ def box(path: str, center: tuple[float, float, float], size: tuple[float, float,
 
 TEX_DIR = Path(args.out).parent / "_textures"
 SOILS = {  # sRGB: two tones blended by noise, plus stones
-    "ground": ((0.60, 0.52, 0.42), (0.47, 0.40, 0.31)),
-    "pit": ((0.36, 0.27, 0.19), (0.26, 0.19, 0.13)),
+    "ground": ((0.44, 0.35, 0.25), (0.21, 0.16, 0.11)),
+    "field": ((0.47, 0.44, 0.26), (0.24, 0.26, 0.13)),
+    "pit": ((0.50, 0.39, 0.28), (0.38, 0.29, 0.20)),
     "soil": ((0.42, 0.32, 0.22), (0.30, 0.22, 0.15)),
 }
 
@@ -155,11 +172,12 @@ def soil_textures(name: str, n: int = 1024) -> tuple[Path, Path]:
         return albedo, normal
     rng = np.random.default_rng(abs(hash(name)) % 2**32)
     broad, fine = periodic_noise(n, 1.4, rng), periodic_noise(n, 0.6, rng)
+    grit = periodic_noise(n, 0.1, rng)
     stones = periodic_noise(n, 0.9, rng) > 0.86
     a, b = (np.asarray(c, dtype=np.float32) for c in SOILS[name])
-    mix = np.clip(0.65 * broad + 0.35 * fine, 0, 1)[..., None]
+    mix = np.clip((0.65 * broad + 0.35 * fine - 0.5) * 1.7 + 0.5, 0, 1)[..., None]
     rgb = a * (1 - mix) + b * mix
-    rgb = np.where(stones[..., None], rgb * 1.18, rgb) * (0.9 + 0.2 * fine[..., None])
+    rgb = np.where(stones[..., None], rgb * 1.25, rgb) * (0.8 + 0.4 * grit[..., None])
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).save(albedo)
     height = 0.6 * broad + 0.3 * fine + 0.25 * stones
     gy, gx = np.gradient(height)
@@ -294,7 +312,16 @@ r = np.hypot(dig[:, 0], dig[:, 1]) if len(dig) else np.array([6.0, 9.0])
 pit_r0, pit_r1 = float(r.min()) - 0.6, float(r.max()) + 0.6
 pit_half = pit_r1 * math.sin(site["dig_half_angle"]) + 0.6
 depth = max(1.5, -float(joints[:, 3, 2].min()) + 0.3)
-SPAN = 40.0
+SPAN = 30.0 if args.nature else 40.0
+if args.nature:
+    # Dry grassland around the worked site (four slabs, leaving the site open).
+    x0, x1, far = pit_r0 - SPAN, pit_r1 + SPAN, 150.0
+    for name, c, sz in (("field_back", ((x0 - far) / 2, 0), (far + x0, 2 * far)),
+                        ("field_front", ((x1 + far) / 2, 0), (far - x1, 2 * far)),
+                        ("field_left", ((x0 + x1) / 2, (SPAN + far) / 2), (x1 - x0, far - SPAN)),
+                        ("field_right", ((x0 + x1) / 2, -(SPAN + far) / 2), (x1 - x0, far - SPAN))):
+        dirt_box(f"/World/Ground/{name}", (c[0], c[1], -0.27), (sz[0], sz[1], 0.5), "field",
+                 tile=6.0)
 # Ground as four slabs around an open pit, so the bucket really goes down.
 slab = 0.5
 dirt_box("/World/Ground/back", ((pit_r0 - SPAN) / 2, 0, -slab / 2),
@@ -307,13 +334,42 @@ for side, sign in (("left", 1), ("right", -1)):
     dirt_box(f"/World/Ground/{side}",
              ((pit_r0 + pit_r1) / 2, sign * (pit_half + SPAN) / 2, -slab / 2),
         (pit_r1 - pit_r0, SPAN - pit_half, slab), "ground")
-dirt_box("/World/Ground/pit_floor", ((pit_r0 + pit_r1) / 2, 0, -depth - 0.05),
-    (pit_r1 - pit_r0, 2 * pit_half, 0.1), "pit")
-for side, sign in (("pit_left", 1), ("pit_right", -1)):
-    dirt_box(f"/World/Ground/{side}", ((pit_r0 + pit_r1) / 2, sign * pit_half, -depth / 2),
-        (pit_r1 - pit_r0, 0.1, depth), "pit")
-dirt_box("/World/Ground/pit_back", (pit_r0, 0, -depth / 2), (0.1, 2 * pit_half, depth), "pit")
-dirt_box("/World/Ground/pit_front", (pit_r1, 0, -depth / 2), (0.1, 2 * pit_half, depth), "pit")
+# Pit: battered (sloped) walls like a real excavation, so the sun and sky
+# light them and the edges read in 3D; floor inset from the opening.
+inset = 0.35 * depth
+top = [(pit_r0, -pit_half), (pit_r1, -pit_half), (pit_r1, pit_half), (pit_r0, pit_half)]
+bot = [(pit_r0 + inset, -pit_half + inset), (pit_r1 - inset, -pit_half + inset),
+       (pit_r1 - inset, pit_half - inset), (pit_r0 + inset, pit_half - inset)]
+pit = UsdGeom.Mesh.Define(stage, "/World/Ground/pit")
+pts, uvs, counts, index = [], [], [], []
+for i in range(4):
+    j = (i + 1) % 4
+    quad = [(*top[i], 0.0), (*bot[i], -depth), (*bot[j], -depth), (*top[j], 0.0)]
+    base = len(pts)
+    along_w = np.subtract(top[j], top[i]) / np.linalg.norm(np.subtract(top[j], top[i]))
+    for q in quad:
+        pts.append(Gf.Vec3f(*q))
+        uvs.append(Gf.Vec2f(float(np.dot(q[:2], along_w)) / 3.0, q[2] / 3.0))
+    counts.append(4)
+    index += [base, base + 1, base + 2, base + 3]
+base = len(pts)
+for q in bot:
+    pts.append(Gf.Vec3f(q[0], q[1], -depth))
+    uvs.append(Gf.Vec2f(q[0] / 3.0, q[1] / 3.0))
+counts.append(4)
+index += [base, base + 1, base + 2, base + 3]
+pit.CreatePointsAttr(pts)
+pit.CreateFaceVertexCountsAttr(counts)
+pit.CreateFaceVertexIndicesAttr(index)
+pit.CreateSubdivisionSchemeAttr("none")
+pit.CreateDoubleSidedAttr(True)
+UsdGeom.PrimvarsAPI(pit).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray,
+                                       UsdGeom.Tokens.faceVarying).Set(uvs)
+UsdShade.MaterialBindingAPI.Apply(pit.GetPrim()).Bind(soil_material("pit"))
+# Spoil heap from earlier digging, behind the machine.
+spoil = UsdGeom.Xform.Define(stage, "/World/Ground/spoil")
+UsdGeom.XformCommonAPI(spoil).SetTranslate(Gf.Vec3d(-6.5, -4.5, 0.0))
+mound("/World/Ground/spoil/heap", (3.2, 2.4, 1.5), "soil", seed=9)
 
 # Truck at its angle and radius: bed walls, cab, wheels.
 ta = site["truck_angle"]
@@ -403,11 +459,23 @@ if person["present"]:
         UsdGeom.XformCommonAPI(body).SetTranslate(Gf.Vec3d(px, py, task["person_height"] / 2))
         bind(body, "person")
     for state in ("zone_ok", "zone_warn", "zone_brake"):
-        ring = UsdGeom.Cylinder.Define(stage, f"/World/Zone/{state}")
-        ring.CreateRadiusAttr(task["exclusion_radius"])
-        ring.CreateHeightAttr(0.03)
-        ring.CreateAxisAttr("Z")
-        UsdGeom.XformCommonAPI(ring).SetTranslate(Gf.Vec3d(px, py, 0.02))
+        # A painted band on the ground at the zone edge, like site marking.
+        ring = UsdGeom.Mesh.Define(stage, f"/World/Zone/{state}")
+        r_out, r_in, n_seg = task["exclusion_radius"], task["exclusion_radius"] - 0.18, 96
+        pts, counts, index = [], [], []
+        for i in range(n_seg):
+            a = 2 * math.pi * i / n_seg
+            pts += [Gf.Vec3f(r_out * math.cos(a), r_out * math.sin(a), 0.0),
+                    Gf.Vec3f(r_in * math.cos(a), r_in * math.sin(a), 0.0)]
+            j = (i + 1) % n_seg
+            counts.append(4)
+            index += [2 * i, 2 * j, 2 * j + 1, 2 * i + 1]
+        ring.CreatePointsAttr(pts)
+        ring.CreateFaceVertexCountsAttr(counts)
+        ring.CreateFaceVertexIndicesAttr(index)
+        ring.CreateSubdivisionSchemeAttr("none")
+        ring.CreateDoubleSidedAttr(True)
+        UsdGeom.XformCommonAPI(ring).SetTranslate(Gf.Vec3d(px, py, 0.015))
         bind(ring, state, emissive=True)
         zone_rings[state] = ring
 
@@ -549,15 +617,72 @@ def step_grains(t: int) -> None:
 
 # --- light and camera ----------------------------------------------------------
 sun = UsdLux.DistantLight.Define(stage, "/World/Sun")
-sun.CreateIntensityAttr(1200.0)
-sun.CreateAngleAttr(0.6)
+sun.CreateAngleAttr(0.53)                  # the sun's real angular size: crisp shadows
 UsdGeom.XformCommonAPI(sun).SetRotate(Gf.Vec3f(-50.0, 20.0, 30.0))
 sky = UsdLux.DomeLight.Define(stage, "/World/Sky")
-sky.CreateIntensityAttr(250.0)
-sky.CreateColorAttr(Gf.Vec3f(0.75, 0.85, 1.0))
+if args.sky:
+    # High midday sun for short shadows, strong sky light to fill them, and a
+    # soft shadowless fill from the camera side so dark undersides keep detail.
+    UsdGeom.XformCommonAPI(sun).SetRotate(Gf.Vec3f(-68.0, 12.0, 35.0))
+    sun.CreateIntensityAttr(1800.0)
+    sun.CreateColorAttr(Gf.Vec3f(1.0, 0.96, 0.9))
+    sky.CreateTextureFileAttr(str(Path(args.sky).resolve()))
+    sky.CreateTextureFormatAttr("latlong")
+    sky.CreateIntensityAttr(1500.0)
+    fill_light = UsdLux.DistantLight.Define(stage, "/World/Fill")
+    fill_light.CreateIntensityAttr(450.0)
+    fill_light.CreateAngleAttr(10.0)
+    fill_light.CreateColorAttr(Gf.Vec3f(0.92, 0.95, 1.0))
+    UsdLux.ShadowAPI.Apply(fill_light.GetPrim()).CreateShadowEnableAttr(False)
+    UsdGeom.XformCommonAPI(fill_light).SetRotate(Gf.Vec3f(-35.0, 0.0, 120.0))
+else:
+    sun.CreateIntensityAttr(1200.0)
+    sky.CreateIntensityAttr(250.0)
+    sky.CreateColorAttr(Gf.Vec3f(0.75, 0.85, 1.0))
+
+if args.nature:
+    # Trees in a loose ring well outside the site, grass tufts between.
+    nat = Path(args.nature).resolve()
+    trees = sorted((nat / "Trees").glob("*.usd"))
+    grass = sorted((nat / "Shrub").glob("Grass*.usd"))
+    nrng = np.random.default_rng(11)
+    _mpu: dict[Path, float] = {}
+
+    def place_scaled(path: str, usd: Path) -> None:
+        """Reference ``usd`` under ``path``, converted to metres."""
+        if usd not in _mpu:
+            _mpu[usd] = UsdGeom.GetStageMetersPerUnit(Usd.Stage.Open(str(usd)))
+        units = UsdGeom.Xform.Define(stage, path)
+        k = _mpu[usd]
+        units.AddScaleOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Vec3d(k, k, k))
+        stage.DefinePrim(path + "/asset", "Xform").GetReferences().AddReference(str(usd))
+
+    for i in range(36):
+        a = nrng.uniform(0, 2 * math.pi)
+        r = nrng.uniform(45.0, 95.0)
+        x, y = 4.0 + r * math.cos(a), 3.0 + r * math.sin(a)
+        prim = UsdGeom.Xform.Define(stage, f"/World/Nature/tree_{i}").GetPrim()
+        place_scaled(f"/World/Nature/tree_{i}/units", trees[i % len(trees)])
+        api = UsdGeom.XformCommonAPI(prim)
+        api.SetTranslate(Gf.Vec3d(x, y, 0.0))
+        api.SetRotate(Gf.Vec3f(0.0, 0.0, float(nrng.uniform(0, 360))))
+        k = float(nrng.uniform(0.8, 1.3))
+        api.SetScale(Gf.Vec3f(k, k, k))
+    for i in range(0):  # grass tufts read as dots at this distance; field texture instead
+        a = nrng.uniform(0, 2 * math.pi)
+        r = nrng.uniform(16.0, 45.0)
+        x, y = 4.0 + r * math.cos(a), 3.0 + r * math.sin(a)
+        prim = UsdGeom.Xform.Define(stage, f"/World/Nature/grass_{i}").GetPrim()
+        place_scaled(f"/World/Nature/grass_{i}/units", grass[i % len(grass)])
+        api = UsdGeom.XformCommonAPI(prim)
+        api.SetTranslate(Gf.Vec3d(x, y, 0.0))
+        api.SetRotate(Gf.Vec3f(0.0, 0.0, float(nrng.uniform(0, 360))))
+        k = float(nrng.uniform(0.7, 1.4))
+        api.SetScale(Gf.Vec3f(k, k, k))
 
 CAMERAS = {
     "three_quarter": ((17.0, -7.0, 8.5), (3.5, 3.0, 1.2), 24.0),
+    "ground": ((15.0, -9.5, 3.2), (2.5, 3.5, 3.0), 26.0),
     "operator": ((-1.0, -8.5, 3.2), (5.0, 3.0, 1.5), 18.0),
     "top": ((4.0, 2.5, 30.0), (4.0, 2.6, 0.0), 30.0),
 }
@@ -660,7 +785,7 @@ first = int(args.at.split(",")[0]) if args.at else args.start
 for t0 in range(max(0, first - 40), first):
     step_grains(t0)
 pose(first)
-for _ in range(20):                       # let RTX settle before the first frame
+for _ in range(args.warmup):              # let RTX load materials and settle
     rep.orchestrator.step(rt_subframes=args.subframes)
 end = min(args.start + args.steps, len(swing))
 steps = [int(x) for x in args.at.split(",")] if args.at else list(range(args.start, end))

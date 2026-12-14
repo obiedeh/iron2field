@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14
+
+- Renders can look like a real site: HDR sky with a high sun and a soft
+  fill light (`--sky`), trees on dry grassland (`--nature`), path tracing
+  (`--path-trace`, `--spp`), an eye-level camera, sloped pit walls, a spoil
+  heap, a painted zone band instead of a glowing disc, and higher-contrast
+  dirt textures.
+
 ## 2026-12-13
 
 - Render tooling drives a licensed excavator model: `tools/render/rig_asset.py`
