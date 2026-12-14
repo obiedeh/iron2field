@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 438" width="340" height="438" role="img" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title>Delivered material per episode, protocol v5 evaluation</title>
+<desc>Mean delivered cubic metres per episode for SAC and PPO with the whole-arm guard, training seeds 6, 7 and 8, evaluation seed 1000, against the scripted reference of 2.907.</desc>
+<rect width="340" height="438" fill="#ffffff"/>
+<line x1="46.0" y1="366.0" x2="324.0" y2="366.0" stroke="#e6e8e2" stroke-width="1"/>
+<text x="38.0" y="371.0" font-size="13" fill="#5d6459" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0</text>
+<line x1="46.0" y1="282.7" x2="324.0" y2="282.7" stroke="#e6e8e2" stroke-width="1"/>
+<text x="38.0" y="287.7" font-size="13" fill="#5d6459" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">3</text>
+<line x1="46.0" y1="199.3" x2="324.0" y2="199.3" stroke="#e6e8e2" stroke-width="1"/>
+<text x="38.0" y="204.3" font-size="13" fill="#5d6459" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">6</text>
+<line x1="46.0" y1="116.0" x2="324.0" y2="116.0" stroke="#e6e8e2" stroke-width="1"/>
+<text x="38.0" y="121.0" font-size="13" fill="#5d6459" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">9</text>
+<rect x="46" y="14" width="13" height="13" rx="3" fill="#1f6fd1"/>
+<text x="66.0" y="26.0" font-size="14" fill="#1a1c1e" text-anchor="start" font-weight="400">SAC plus guard</text>
+<rect x="186" y="14" width="13" height="13" rx="3" fill="#c2560c"/>
+<text x="206.0" y="26.0" font-size="14" fill="#1a1c1e" text-anchor="start" font-weight="400">PPO plus guard</text>
+<line x1="46.0" y1="50.5" x2="72.0" y2="50.5" stroke="#1a1c1e" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="80.0" y="56.0" font-size="14" fill="#1a1c1e" text-anchor="start" font-weight="400">scripted reference, 2.907</text>
+<text x="6.0" y="94.0" font-size="13" fill="#5d6459" text-anchor="start" font-weight="400">Delivered, m³/episode</text>
+<path d="M61.3,366.0 V135.2 Q61.3,131.2 65.3,131.2 H83.3 Q87.3,131.2 87.3,135.2 V366.0 Z" fill="#1f6fd1"/>
+<text x="74.3" y="124.2" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">8.45</text>
+<path d="M97.3,366.0 V146.1 Q97.3,142.1 101.3,142.1 H119.3 Q123.3,142.1 123.3,146.1 V366.0 Z" fill="#c2560c"/>
+<text x="110.3" y="135.1" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">8.06</text>
+<text x="92.3" y="389.0" font-size="13" fill="#5d6459" text-anchor="middle" font-weight="400">seed 6</text>
+<path d="M154.0,366.0 V132.4 Q154.0,128.4 158.0,128.4 H176.0 Q180.0,128.4 180.0,132.4 V366.0 Z" fill="#1f6fd1"/>
+<text x="167.0" y="121.4" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">8.55</text>
+<path d="M190.0,366.0 V260.6 Q190.0,256.6 194.0,256.6 H212.0 Q216.0,256.6 216.0,260.6 V366.0 Z" fill="#c2560c"/>
+<text x="203.0" y="249.6" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">3.94</text>
+<text x="185.0" y="389.0" font-size="13" fill="#5d6459" text-anchor="middle" font-weight="400">seed 7</text>
+<path d="M246.7,366.0 V140.3 Q246.7,136.3 250.7,136.3 H268.7 Q272.7,136.3 272.7,140.3 V366.0 Z" fill="#1f6fd1"/>
+<text x="259.7" y="129.3" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">8.27</text>
+<text x="295.7" y="359.0" font-size="13" fill="#1a1c1e" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0.00</text>
+<text x="277.7" y="389.0" font-size="13" fill="#5d6459" text-anchor="middle" font-weight="400">seed 8</text>
+<line x1="46.0" y1="366.0" x2="324.0" y2="366.0" stroke="#b4b9ad" stroke-width="1"/>
+<line x1="46.0" y1="285.2" x2="324.0" y2="285.2" stroke="#1a1c1e" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="277.7" y="410.0" font-size="13" fill="#5d6459" text-anchor="middle" font-weight="400">PPO seed 8</text>
+<text x="277.7" y="427.0" font-size="13" fill="#5d6459" text-anchor="middle" font-weight="400">delivered 0.000</text>
+</svg>
