@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13
+
+- Render tooling drives a licensed excavator model: `tools/render/rig_asset.py`
+  splits it into links and cylinders from a rig map kept beside the asset,
+  `render_isaac.py --machine` stretches each link onto the simulator's pins,
+  and `--at` renders stills. Ground, pit and soil are textured; the bucket
+  heap, falling grains and truck pile follow the recorded fill, delivery and
+  spill values (drawn, not simulated).
+
 ## 2026-12-12
 
 - `iron2field scene` writes one replayed episode as world-frame joint

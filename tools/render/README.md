@@ -19,9 +19,11 @@ tools/render/encode.sh frames/ clip.mp4
 
 - **The arm is where the simulated arm was.** `iron2field scene` computes the joint positions with the environment's own kinematics. `tests/test_replay.py` checks that the link lengths, the boom pivot and the swing plane match the task's geometry, and that the clearance matches the replay.
 - **Replays refuse the protocol evaluation seed (1000)** unless `--allow-evaluation-seed` is passed. Footage uses development seeds.
-- **The machine is a stand-in built from boxes** at the simulator's link lengths (boom 5.7 m, stick 2.9 m, bucket 1.5 m; boom pivot 0.5 m out and 2.0 m up). The person is a capsule.
+- **The machine is a stand-in built from boxes** at the simulator's link lengths (boom 5.7 m, stick 2.9 m, bucket 1.5 m; boom pivot 0.5 m out and 2.0 m up), unless `--machine rig.json` names a rigged licensed model (below). The person is a capsule.
 - **The exclusion zone is a ring on the ground.** It is green, turns amber when any part of the arm is within `--warn` metres (default 0.5) of the zone, and red on steps where the guard braked.
 - **Cameras:** `--camera three_quarter|operator|top`.
 - **Frames:** one per 0.05 s control step. `encode.sh` blends them to 30 fps.
 - **Output:** replays, scenes, frames and clips are large and go under `/mnt/backup/iron2field/render/`, never into the repository.
-- **A licensed machine model** replaces the stand-in when it is rigged to the same four joints; nothing upstream of the renderer changes.
+- **Licensed machine model.** `rig_asset.py rig_map.json` splits a model into tracks, house, boom, stick, bucket and hydraulic cylinders and writes `rig.json`. The rig map (the model's axes, its four pins and which meshes belong to which link) lives beside the asset under `/mnt/backup`, because the model is licensed and never enters the repository. Each link is stretched along its own axis so its pins land on the simulator's pins; cylinders are aimed and stretched between their mounts. The map can also weather the paint to muted, dusty tones.
+- **Soil is drawn, not simulated.** The dirt ground and pit are procedural textures; the heap in the bucket follows the recorded fill, grains fall on recorded delivery and spill steps, and the pile in the truck grows with the delivered total. Videos say so in their description.
+- **Stills:** `--at 25,60,92` renders only those control steps, to check a rig before a full clip.
