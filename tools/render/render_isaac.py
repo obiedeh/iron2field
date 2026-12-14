@@ -623,7 +623,6 @@ sky = UsdLux.DomeLight.Define(stage, "/World/Sky")
 if args.sky:
     # High midday sun for short shadows, strong sky light to fill them, and a
     # soft shadowless fill from the camera side so dark undersides keep detail.
-    UsdGeom.XformCommonAPI(sun).SetRotate(Gf.Vec3f(-68.0, 12.0, 35.0))
     sun.CreateIntensityAttr(1800.0)
     sun.CreateColorAttr(Gf.Vec3f(1.0, 0.96, 0.9))
     sky.CreateTextureFileAttr(str(Path(args.sky).resolve()))
@@ -634,7 +633,7 @@ if args.sky:
     fill_light.CreateAngleAttr(10.0)
     fill_light.CreateColorAttr(Gf.Vec3f(0.92, 0.95, 1.0))
     UsdLux.ShadowAPI.Apply(fill_light.GetPrim()).CreateShadowEnableAttr(False)
-    UsdGeom.XformCommonAPI(fill_light).SetRotate(Gf.Vec3f(-35.0, 0.0, 120.0))
+    fill_light.GetIntensityAttr().Set(700.0)
 else:
     sun.CreateIntensityAttr(1200.0)
     sky.CreateIntensityAttr(250.0)
@@ -687,6 +686,27 @@ CAMERAS = {
     "top": ((4.0, 2.5, 30.0), (4.0, 2.6, 0.0), 30.0),
 }
 eye, target, focal = CAMERAS[args.camera]
+
+
+def aim_light(light: UsdLux.DistantLight, azimuth_offset: float, elevation: float) -> None:
+    """Point a distant light so it shines from behind the camera.
+
+    ``azimuth_offset`` turns the light sideways (degrees) from the camera's
+    viewing direction, so faces towards the camera are lit with some relief.
+    """
+    view = np.subtract(target, eye)[:2]
+    az = math.atan2(view[1], view[0]) + math.radians(azimuth_offset)
+    el = math.radians(elevation)
+    d = Gf.Vec3d(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), -math.sin(el))
+    rot = Gf.Matrix4d().SetRotate(Gf.Rotation(Gf.Vec3d(0, 0, -1), d))
+    xf = UsdGeom.Xformable(light)
+    xf.ClearXformOpOrder()
+    xf.AddTransformOp().Set(rot)
+
+
+if args.sky:
+    aim_light(sun, 40.0, 58.0)          # sun behind and to one side of the camera
+    aim_light(fill_light, -10.0, 25.0)  # soft fill almost along the view
 cam = UsdGeom.Camera.Define(stage, "/World/Camera")
 cam.CreateFocalLengthAttr(focal)
 cam.CreateHorizontalApertureAttr(36.0)
