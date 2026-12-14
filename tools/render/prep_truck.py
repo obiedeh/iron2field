@@ -5,11 +5,13 @@ Runs inside Isaac Sim's Python:
     ~/.venv/isaacsim5/bin/python tools/render/prep_truck.py truck.usd \
         --paint DT84_Paint_Red --tone 0.46 0.43 0.38
 
-Asset converters often leave every material without its textures, some parts with no material, and prop references with a broken
-relative path. This writes ``<name>_prepped.usd``
-beside the input: the paint material gets a weathered copy of its
-base-colour texture (muted, dusty instead of factory red), and meshes with
-no material are bound to the paint. The licensed model stays under
+Asset converters often leave every material without its textures, some
+parts with no material, instanced wheels bound to untextured copies, and
+prop references with a broken relative path. This writes
+``<name>_prepped.usd`` beside the input with the textures linked, the glass
+transparent, the wheels rebound, the references repaired, and the paint
+given a weathered copy of its base-colour texture (muted, dusty instead of
+factory red); meshes with no material get the paint. The licensed model stays under
 ``/mnt/backup``; nothing here enters the repository.
 """
 
