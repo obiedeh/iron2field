@@ -11,6 +11,14 @@
 
 </div>
 
+<p align="center">
+  <a href="https://obiedeh.github.io/iron2field/"><img src="site/images/e15_step0100-1600.jpg" width="100%" alt="Path-traced replay still: a simulated excavator, arm raised over a dump truck, pours soil into the truck bed while a worker stands beside the truck inside a ringed exclusion zone."></a>
+  <br>
+  <sub>One SAC plus guard episode at 5.00 s (development seed 2600). Path-traced replay of a recorded simulation run. Soil is drawn from the recorded fill and delivery values, not simulated.</sub>
+</p>
+
+<p align="center"><b>Project page: <a href="https://obiedeh.github.io/iron2field/">obiedeh.github.io/iron2field</a></b></p>
+
 A policy that scores well in simulation has not moved any dirt yet. iron2field is built to train and evaluate control for excavators and to ask of every result: how much of the score survives a machine the policy was not trained on, and why the rest was lost.
 
 There is no real machine here. The planned stand-in for the field is a held-out simulated plant whose dynamics the training model cannot represent, so every transfer result in this repository will be sim-to-sim and will say so. It applies the method of [Bench2Field](https://github.com/obiedeh/bench2field), budgets written before the run and the gap measured rather than assumed, to learned control for large hydraulic machines.
@@ -20,7 +28,32 @@ There is no real machine here. The planned stand-in for the field is a held-out 
 
 An EmbodiedEdge project.
 
-Project page: [`site/`](site/index.html), the v5 result with figures built from the run records by `tools/site/make_figures.py`.
+Project page: [obiedeh.github.io/iron2field](https://obiedeh.github.io/iron2field/), source in [`site/`](site/index.html), the v5 result with figures built from the run records by `tools/site/make_figures.py`.
+
+## Results
+
+Protocol v5, simulation only. Evaluation seed 1000, 1,000 episodes per run, three training seeds per algorithm, all with the whole-arm guard. SAC plus guard delivered 8.45, 8.55 and 8.27 m^3 per episode against 2.907 for the scripted reference, with no part of the arm in the zone in any of 3,000 episodes. Source: [`reports/results/2026-12-12/v5/compare.md`](reports/results/2026-12-12/v5/compare.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/figures/results-dark.svg">
+  <img src="site/figures/results.svg" width="720" alt="Grouped bar chart of delivered cubic metres per episode by training seed. SAC: 8.45, 8.55, 8.27. PPO: 8.06, 3.94, 0.00. A dashed line marks the scripted reference at 2.907.">
+</picture>
+
+*Delivered material on evaluation, per training seed. The dashed line is the scripted reference.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/figures/learning_curves-dark.svg">
+  <img src="site/figures/learning_curves.svg" width="720" alt="Two line charts of validation delivery against environment steps. SAC: all three seeds rise between 75 and 100 million steps and end near 8.3 to 8.5. PPO: seed 6 ends near 8.1, seed 7 rises late to 3.9, seed 8 stays at zero until a last point of 0.29.">
+</picture>
+
+*Validation delivery during training, 1,000 validation episodes per point. The dot marks the checkpoint kept by the gated selection rule.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/figures/guard_episode-dark.svg">
+  <img src="site/figures/guard_episode.svg" width="720" alt="Line chart of arm clearance to the zone edge over a 60 second episode, with five replay stills marked 1 to 5. Clearance swings between about 0.2 and 4 metres each cycle. A zoom on the last 15 seconds shows two short braking periods near 51 and 58 seconds, where clearance bottoms out just above the 0.17 metre guard margin. The minimum is 0.177 metres at step 1160.">
+</picture>
+
+*Arm clearance in one episode (SAC training seed 6, development seed 2600, episode 15), guard braking shaded. The guard braked on 8 of 1,200 steps; the smallest clearance was 0.177 m against a 0.17 m margin.*
 
 ## Quick start
 

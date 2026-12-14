@@ -472,5 +472,35 @@
   "value": "7 dips, 0.21 to 0.31",
   "where": "one episode",
   "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "replay still 1, s (step)",
+  "value": "5.00 (100)",
+  "where": "one episode stills, figure 4 marker 1: dumping into the truck",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "replay still 2, s (step)",
+  "value": "15.00 (300)",
+  "where": "one episode stills, figure 4 marker 2: the bucket digs in the trench",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "replay still 3, s (step)",
+  "value": "30.00 (600)",
+  "where": "one episode stills, figure 4 marker 3: swinging between the trench and the truck",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "replay still 4, s (step)",
+  "value": "50.75 (1015)",
+  "where": "one episode stills, figure 4 marker 4: the guard brakes, zone ring red",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
+ },
+ {
+  "name": "replay still 5, s (step)",
+  "value": "57.85 (1157)",
+  "where": "one episode stills, figure 4 marker 5: the second brake",
+  "source": "tools/site/data/showcase_trace.json (scene sha256 a6d48d834eb8)"
  }
 ]

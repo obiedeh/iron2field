@@ -2,6 +2,16 @@
 
 ## 2026-12-14
 
+- Project page redesign in the owner's site theme: dark by default with a
+  light toggle and light print, a full-bleed replay still as the hero, a
+  sticky section nav with the active section marked, and five replay stills
+  of the showcase episode (`site/images/`, JPEG and WebP, under 170 KB each)
+  numbered on the same timeline as figure 4. `make_figures.py` now writes
+  each figure in light and dark, wide and phone-width (text 13 units or
+  more) static-colour variants and adds the still times to `numbers.json`.
+  OpenGraph and Twitter card image and tags for link previews. The README
+  shows the hero still, the page link and the results, learning-curve and
+  clearance figures.
 - Citation title drops "measured by transfer" until a transfer result exists.
 
 - Project page in `site/`: abstract, method diagram, protocol v5 learning

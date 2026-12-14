@@ -1,36 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iron2field: a runtime guard for learned excavator control</title>
 <meta name="description" content="A GPU-batched hydraulic excavator simulator in PyTorch. SAC plus a whole-arm runtime guard delivers 8.27 to 8.55 cubic metres per episode in simulation, with no part of the arm in a person's exclusion zone in 3,000 evaluation episodes.">
 <meta name="author" content="Obinna Edeh">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://obiedeh.github.io/iron2field/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://obiedeh.github.io/iron2field/">
 <meta property="og:title" content="iron2field: a runtime guard for learned excavator control">
 <meta property="og:description" content="Learned dig-and-load control with a runtime guard between the policy and the valves. Simulation only, three seeds, every number from a committed run record.">
-<meta property="og:type" content="website">
+<meta property="og:image" content="https://obiedeh.github.io/iron2field/images/og-iron2field.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Path-traced replay still of a simulated excavator pouring soil into a dump truck, with a worker standing in a ringed exclusion zone beside the truck.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="iron2field: a runtime guard for learned excavator control">
+<meta name="twitter:description" content="Learned dig-and-load control with a runtime guard between the policy and the valves. Simulation only, three seeds, every number from a committed run record.">
+<meta name="twitter:image" content="https://obiedeh.github.io/iron2field/images/og-iron2field.jpg">
+<meta name="twitter:image:alt" content="Path-traced replay still of a simulated excavator pouring soil into a dump truck, with a worker standing in a ringed exclusion zone beside the truck.">
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="images/e15_step0100-1600.webp" imagesrcset="images/e15_step0100-800.webp 800w, images/e15_step0100-1600.webp 1600w" imagesizes="100vw" type="image/webp">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('iron2field-theme');
+    if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); }
+  } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="wrap hero">
-  <p class="eyebrow">Simulation study &middot; protocol v5 &middot; 2026-12-12</p>
-  <h1>iron2field</h1>
-  <p class="subtitle">A learned excavator controller with a runtime guard between the policy and the valves. In simulation it moves almost three times the material of a scripted cycle, and the arm did not enter the person's zone in 3,000 evaluation episodes.</p>
-  <p class="author">Obinna Edeh</p>
-  <div class="buttons">
-    <a class="btn" href="https://github.com/obiedeh/iron2field">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6 1.3 12l6 6 1.4-1.4zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4z"/></svg>
-      Code
-    </a>
-    <a class="btn ghost" href="https://github.com/obiedeh/iron2field/blob/main/docs/experiments/ppo_vs_sac_v5.md">Protocol v5</a>
-    <a class="btn ghost" href="https://github.com/obiedeh/iron2field/tree/main/reports/results/2026-12-12/v5">Run records</a>
-    <a class="btn ghost" href="#cite">Cite</a>
+<div class="ee-band">
+  <div class="ee-in">
+    <a class="ee-mark" href="https://embodiededge.ai"><i aria-hidden="true"></i>EmbodiedEdge <span>&middot; Evidence</span></a>
+    <div class="ee-right">
+      <nav aria-label="Site">
+        <a href="https://github.com/obiedeh/iron2field">Repository</a>
+        <a href="https://embodiededge.ai">Lab</a>
+        <a href="https://github.com/obiedeh">Obinna Edeh</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to light theme">
+        <svg class="i-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg>
+        <span class="tt-label" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <picture>
+    <source type="image/webp" srcset="images/e15_step0100-800.webp 800w, images/e15_step0100-1600.webp 1600w" sizes="100vw">
+    <img class="hero-img" src="images/e15_step0100-1600.jpg" srcset="images/e15_step0100-800.jpg 800w, images/e15_step0100-1600.jpg 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="Path-traced replay still: a simulated excavator, arm raised over a dump truck, pours soil into the truck bed. A worker stands beside the truck inside a green ring marking the exclusion zone, with the dug trench in the foreground.">
+  </picture>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="hero-in">
+    <p class="eyebrow">Simulation study &middot; protocol v5 &middot; 2026-12-12</p>
+    <h1>iron<span class="g">2</span>field</h1>
+    <p class="lede">A learned excavator controller with a runtime guard between the policy and the valves. In simulation it moves almost three times the material of a scripted cycle, and the arm did not enter the person's zone in 3,000 evaluation episodes.</p>
+    <p class="author">Obinna Edeh</p>
+    <div class="buttons">
+      <a class="btn" href="https://github.com/obiedeh/iron2field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6 1.3 12l6 6 1.4-1.4zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4z"/></svg>
+        Code
+      </a>
+      <a class="btn ghost" href="https://github.com/obiedeh/iron2field/blob/main/docs/experiments/ppo_vs_sac_v5.md">Protocol v5</a>
+      <a class="btn ghost" href="https://github.com/obiedeh/iron2field/tree/main/reports/results/2026-12-12/v5">Run records</a>
+      <a class="btn ghost" href="#cite">Cite</a>
+    </div>
+    <p class="credit"><span class="num">5.00 s</span> Still 1, dumping into the truck. Path-traced replay of a recorded simulation run. Soil is drawn from the recorded fill and delivery values, not simulated.</p>
   </div>
 </header>
 
-<nav class="nav" aria-label="Sections">
+<nav class="sections" aria-label="Sections">
   <ul>
     <li><a href="#abstract">Abstract</a></li>
     <li><a href="#problem">Problem</a></li>
@@ -45,47 +94,60 @@
   </ul>
 </nav>
 
-<main class="wrap">
+<main id="main" class="wrap">
 
   <div class="teaser" role="group" aria-label="Headline results">
     <div class="tiles">
       <div class="tile">
-        <p class="label">SAC plus guard, delivered</p>
-        <p class="value">8.27 to 8.55 <span class="unit">m&sup3;/episode</span></p>
-        <p class="note">Three training seeds, 1,000 evaluation episodes each.</p>
+        <p class="l">SAC plus guard, delivered</p>
+        <p class="v">8.27 to 8.55 <small>m&sup3;/episode</small></p>
+        <p class="n">Three training seeds, 1,000 evaluation episodes each.</p>
       </div>
       <div class="tile">
-        <p class="label">Scripted reference</p>
-        <p class="value">2.907 <span class="unit">m&sup3;/episode</span></p>
-        <p class="note">A fixed dig cycle with no guard, the bar set before the runs.</p>
+        <p class="l">Scripted reference</p>
+        <p class="v">2.907 <small>m&sup3;/episode</small></p>
+        <p class="n">A fixed dig cycle with no guard, the bar set before the runs.</p>
       </div>
       <div class="tile">
-        <p class="label">Episodes with the arm in the zone</p>
-        <p class="value">0.0 <span class="unit">%</span></p>
-        <p class="note">All six guarded runs, SAC and PPO, 6,000 episodes in total.</p>
+        <p class="l">Episodes with the arm in the zone</p>
+        <p class="v good">0.0 <small>%</small></p>
+        <p class="n">All six guarded runs, SAC and PPO, 6,000 episodes in total.</p>
       </div>
     </div>
-    <p class="caption"><b>Simulation only.</b> Guarded runs on task <code>ExcavatorDig-v3</code>; the reference ran on <code>ExcavatorDig-v1</code> with no guard. Evaluation seed 1000, board <code>rtx-5090-workstation</code>. Source: <code>reports/results/2026-12-12/v5/compare.md</code>.</p>
+    <p class="caption"><span class="pill warn">Simulation only</span> Guarded runs on task <code>ExcavatorDig-v3</code>; the reference ran on <code>ExcavatorDig-v1</code> with no guard. Evaluation seed 1000, board <code>rtx-5090-workstation</code>. Source: <code>reports/results/2026-12-12/v5/compare.md</code>.</p>
   </div>
 
-  <!-- VIDEO PLACEHOLDER -->
-
-  <section id="abstract">
-    <h2>Abstract</h2>
+  <section id="abstract" class="panel">
+    <div class="ph">
+      <p class="eyebrow">01</p>
+      <h2>Abstract</h2>
+    </div>
+    <div class="pb">
     <p class="abstract">iron2field is a hydraulic excavator simulator written in PyTorch that runs 4,096 machines at once on one RTX 5090 GPU. It models the boom, stick, bucket and swing, valve and spool hydraulics, and soil fill and spill. The task is dig and load: dig from a trench and load a truck in 60 seconds. In about half the episodes a person stands between the trench and the truck, with a 2.5 m exclusion zone around them. Between any controller and the valves sits a runtime guard. It accepts a command only if one step of that command, followed by braking, keeps the whole arm a margin outside the zone, judged with the plant model. Under a protocol written before the runs, SAC plus the guard delivered 8.453, 8.554 and 8.270 m&sup3; per episode on three training seeds, against 2.907 for a scripted reference, with no episode in which any part of the arm entered the zone. PPO plus the guard delivered 8.062, 3.940 and 0.000. Everything here is simulation. No controller has run on a real machine.</p>
+    </div>
   </section>
 
-  <section id="problem">
-    <h2>Problem</h2>
+  <section id="problem" class="panel">
+    <div class="ph">
+      <p class="eyebrow">02</p>
+      <h2>Problem</h2>
+    </div>
+    <div class="pb">
     <p>People work next to heavy machines every day. A spotter or a labourer can stand a few metres from a swinging bucket. When a person runs the machine, that person keeps the arm away from people. When a learned policy runs it, someone has to show why the arm stays away.</p>
     <p>A learned policy can score well and still be unsafe now and then. A reward that charges for entering the zone makes entries rare. It does not make them impossible. Rare is not a safety case.</p>
     <p>So the question here is narrower. Can a learned controller stay productive when a guard it cannot override checks every command against a person's zone? And how much does that guard cost?</p>
+    </div>
   </section>
 
-  <section id="method">
-    <h2>Method</h2>
-    <figure>
-      <a href="figures/method.svg"><img src="figures/method.svg" width="560" height="560" alt="Diagram. A controller sends a valve command to the runtime guard. The guard simulates one step of it and then braking with the plant model, and passes the command or a brake to the valves and hydraulics, which move the machine. The person's position and 2.5 metre zone feed the guard. The machine's state returns to the controller as the observation."></a>
+  <section id="method" class="panel">
+    <div class="ph">
+      <p class="eyebrow">03</p>
+      <h2>Method</h2>
+    </div>
+    <div class="pb">
+    <figure class="fig">
+      <a class="figlink th-dark" href="figures/method-dark.svg"><picture><source media="(max-width: 700px)" srcset="figures/method-m-dark.svg" width="340" height="590"><img src="figures/method-dark.svg" width="720" height="590" loading="lazy" alt="Diagram. A controller sends a valve command to the runtime guard. The guard simulates one step of it and then braking with the plant model, and passes the command or a brake to the valves and hydraulics, which move the machine. The person's position and 2.5 metre zone feed the guard. The machine's state returns to the controller as the observation."></picture></a>
+      <a class="figlink th-light" href="figures/method.svg"><picture><source media="(max-width: 700px)" srcset="figures/method-m.svg" width="340" height="590"><img src="figures/method.svg" width="720" height="590" loading="lazy" alt="Diagram. A controller sends a valve command to the runtime guard. The guard simulates one step of it and then braking with the plant model, and passes the command or a brake to the valves and hydraulics, which move the machine. The person's position and 2.5 metre zone feed the guard. The machine's state returns to the controller as the observation."></picture></a>
       <figcaption><b>Figure 1. How a command reaches the machine.</b> Every controller, learned or scripted, goes through the same guard. Simulation. Schematic, no data plotted, not to scale. Source: <code>src/iron2field</code> (tasks, machine and guard).</figcaption>
     </figure>
 
@@ -97,17 +159,24 @@
 
     <h3>The learners and the protocol</h3>
     <p>PPO and SAC train against the guarded task for 400 million environment steps each. Every 25 million steps a validation run checks the policy. The checkpoint kept is the validation point with the most delivery among those that pass the safety gate. The rules, seeds and success bar were written down before any run, in <a href="https://github.com/obiedeh/iron2field/blob/main/docs/experiments/ppo_vs_sac_v5.md">protocol v5</a>. It is the sixth protocol of the study. Earlier ones found problems that v5 fixes, for example a zone that covered only the bucket tip.</p>
+    </div>
   </section>
 
-  <section id="results">
-    <h2>Results</h2>
-    <figure>
-      <a href="figures/learning_curves.svg"><img src="figures/learning_curves.svg" width="560" height="560" alt="Two line charts of validation delivery against environment steps. SAC: all three seeds rise between 75 and 100 million steps and end near 8.3 to 8.5. PPO: seed 6 ends near 8.1, seed 7 rises late to 3.9, seed 8 stays at zero until a last point of 0.29."></a>
+  <section id="results" class="panel">
+    <div class="ph">
+      <p class="eyebrow">04</p>
+      <h2>Results</h2>
+    </div>
+    <div class="pb">
+    <figure class="fig">
+      <a class="figlink th-dark" href="figures/learning_curves-dark.svg"><picture><source media="(max-width: 700px)" srcset="figures/learning_curves-m-dark.svg" width="340" height="660"><img src="figures/learning_curves-dark.svg" width="720" height="618" loading="lazy" alt="Two line charts of validation delivery against environment steps. SAC: all three seeds rise between 75 and 100 million steps and end near 8.3 to 8.5. PPO: seed 6 ends near 8.1, seed 7 rises late to 3.9, seed 8 stays at zero until a last point of 0.29."></picture></a>
+      <a class="figlink th-light" href="figures/learning_curves.svg"><picture><source media="(max-width: 700px)" srcset="figures/learning_curves-m.svg" width="340" height="660"><img src="figures/learning_curves.svg" width="720" height="618" loading="lazy" alt="Two line charts of validation delivery against environment steps. SAC: all three seeds rise between 75 and 100 million steps and end near 8.3 to 8.5. PPO: seed 6 ends near 8.1, seed 7 rises late to 3.9, seed 8 stays at zero until a last point of 0.29."></picture></a>
       <figcaption><b>Figure 2. Validation delivery during training.</b> Simulation. Protocol v5 confirmatory runs only: SAC and PPO, training seeds 6, 7 and 8 (n = 3 per algorithm), each line one seed, 1,000 validation episodes per point. The dot marks the checkpoint kept by the gated selection rule. Source: <code>training.validation.curve</code> in <code>reports/results/2026-12-12/v5/ExcavatorDig-v3_&lt;algo&gt;_t&lt;seed&gt;_s1000.json</code>.</figcaption>
     </figure>
 
-    <figure>
-      <a href="figures/results.svg"><img src="figures/results.svg" width="560" height="378" alt="Grouped bar chart of delivered cubic metres per episode by training seed. SAC: 8.45, 8.55, 8.27. PPO: 8.06, 3.94, 0.00. A dashed line marks the scripted reference at 2.907."></a>
+    <figure class="fig">
+      <a class="figlink th-dark" href="figures/results-dark.svg"><picture><source media="(max-width: 700px)" srcset="figures/results-m-dark.svg" width="340" height="438"><img src="figures/results-dark.svg" width="720" height="444" loading="lazy" alt="Grouped bar chart of delivered cubic metres per episode by training seed. SAC: 8.45, 8.55, 8.27. PPO: 8.06, 3.94, 0.00. A dashed line marks the scripted reference at 2.907."></picture></a>
+      <a class="figlink th-light" href="figures/results.svg"><picture><source media="(max-width: 700px)" srcset="figures/results-m.svg" width="340" height="438"><img src="figures/results.svg" width="720" height="444" loading="lazy" alt="Grouped bar chart of delivered cubic metres per episode by training seed. SAC: 8.45, 8.55, 8.27. PPO: 8.06, 3.94, 0.00. A dashed line marks the scripted reference at 2.907."></picture></a>
       <figcaption><b>Figure 3. Delivered material on evaluation.</b> Simulation. Evaluation seed 1000, 1,000 episodes per bar, three training seeds per algorithm, both with the whole-arm guard. The dashed line is the scripted reference. Labels are rounded; the table below has three decimals. Source: <code>reports/results/2026-12-12/v5/compare.md</code> and the six run records beside it; reference from <code>reports/baselines/2026-12-11/ExcavatorDig-v1_scripted_s1000.json</code>.</figcaption>
     </figure>
 
@@ -123,38 +192,94 @@
           <tr><td><span class="key ppo"></span>PPO</td><td class="num">6</td><td class="num">8.062</td><td class="num">0.0 %</td><td class="num">17.5</td></tr>
           <tr><td><span class="key ppo"></span>PPO</td><td class="num">7</td><td class="num">3.940</td><td class="num">0.0 %</td><td class="num">6.3</td></tr>
           <tr><td><span class="key ppo"></span>PPO</td><td class="num">8</td><td class="num">0.000</td><td class="num">0.0 %</td><td class="num">73.4</td></tr>
-          <tr><td>Scripted</td><td class="num">&nbsp;</td><td class="num">2.907</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td></tr>
+          <tr><td><span class="key ref"></span>Scripted</td><td class="num">&nbsp;</td><td class="num">2.907</td><td class="num">&nbsp;</td><td class="num">&nbsp;</td></tr>
         </tbody>
       </table>
     </div>
     <p class="table-note">SAC and PPO both run with the whole-arm guard. Columns: delivered m&sup3; per episode, share of episodes with any part of the arm in the zone, and guard braking steps per 1,200-step episode. All six runs pass the safety gate. Evaluation seed 1000, 1,000 episodes per run. Source: <code>reports/results/2026-12-12/v5/compare.md</code> and protocol v5, Outcome.</p>
 
-    <p><b>SAC plus the guard beats the scripted reference on every seed.</b> It delivers 2.8 to 2.9 times the reference. No episode had any part of the arm in the zone. The guard braked on 1.3 to 3.5 of the 1,200 steps in an episode, so the guard rarely had to act. The success rule written before the runs is met.</p>
-    <p><b>Head to head, SAC ranks above PPO on every seed.</b> The two-sided exact p is 0.10. With three seeds per algorithm, that is the smallest p this test can give. It is a ranking, not a strong statistical result.</p>
+    <div class="takeaways">
+      <div>
+        <p class="k">SAC plus the guard beats the scripted reference on every seed.</p>
+        <p>It delivers 2.8 to 2.9 times the reference. No episode had any part of the arm in the zone. The guard braked on 1.3 to 3.5 of the 1,200 steps in an episode, so the guard rarely had to act. The success rule written before the runs is met.</p>
+      </div>
+      <div>
+        <p class="k">Head to head, SAC ranks above PPO on every seed.</p>
+        <p>The two-sided exact p is 0.10. With three seeds per algorithm, that is the smallest p this test can give. It is a ranking, not a strong statistical result.</p>
+      </div>
+    </div>
 
     <div class="callout">
       <p><b>PPO seed 8 failed to learn.</b> It delivered nothing. Every validation point that passed the gate delivered zero, so the selection rule kept the first one, at 25 million steps. Its only point with any delivery, 0.29 m&sup3; at 400 million steps, failed the gate. PPO delivered on two seeds of three, the same pattern as under protocol v4. The guard still kept its arm out of the zone in all 1,000 episodes.</p>
     </div>
+    </div>
   </section>
 
-  <section id="episode">
-    <h2>The guard in one episode</h2>
-    <p>Figure 4 follows one SAC episode from start to finish. The line is the clearance: the distance from the nearest arm link to the edge of the person's zone. Zero is the edge. Each dip is the arm passing the person on a cycle between trench and truck.</p>
-    <figure>
-      <a href="figures/guard_episode.svg"><img src="figures/guard_episode.svg" width="560" height="498" alt="Line chart of arm clearance to the zone edge over a 60 second episode. Clearance swings between about 0.2 and 4 metres each cycle. A zoom on the last 15 seconds shows two short shaded braking periods, near 51 and 58 seconds, where clearance bottoms out just above the 0.17 metre guard margin. The minimum is 0.177 metres at step 1160."></a>
-      <figcaption><b>Figure 4. Arm clearance in one episode, guard braking shaded.</b> Simulation. One episode (n = 1): SAC training seed 6, development seed 2600, episode 15. This is a development seed, not the evaluation. The dashed line is the guard margin. Source: <code>tools/site/data/showcase_trace.json</code>, an extract of a rendered scene whose SHA-256 it records.</figcaption>
+  <section id="episode" class="panel wide">
+    <div class="ph">
+      <p class="eyebrow">05</p>
+      <h2>The guard in one episode</h2>
+    </div>
+    <div class="pb">
+    <p>Figure 4 follows one SAC episode from start to finish. The line is the clearance: the distance from the nearest arm link to the edge of the person's zone. Zero is the edge. Each dip is the arm passing the person on a cycle between trench and truck. The five stills below come from a replay of the same episode; their numbers mark the same moments on the figure.</p>
+
+    <div class="film" role="group" aria-label="Replay stills of the episode">
+      <ol class="stills">
+        <li>
+          <figure class="still">
+            <a href="images/e15_step0100-1600.jpg"><picture><source type="image/webp" srcset="images/e15_step0100-800.webp 800w, images/e15_step0100-1600.webp 1600w" sizes="(max-width: 700px) 100vw, 360px"><img src="images/e15_step0100-800.jpg" srcset="images/e15_step0100-800.jpg 800w, images/e15_step0100-1600.jpg 1600w" sizes="(max-width: 700px) 100vw, 360px" width="800" height="450" loading="lazy" alt="Still 1, 5.00 seconds: the excavator, arm raised over the dump truck, pours soil into the truck bed. A worker stands beside the truck inside a green zone ring; the trench is in the foreground."></picture></a>
+            <figcaption><span class="badge">1</span><span class="t num">5.00 s &middot; step 100</span><span class="d">Dumping into the truck.</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="still">
+            <a href="images/e15_step0300-1600.jpg"><picture><source type="image/webp" srcset="images/e15_step0300-800.webp 800w, images/e15_step0300-1600.webp 1600w" sizes="(max-width: 700px) 50vw, 360px"><img src="images/e15_step0300-800.jpg" srcset="images/e15_step0300-800.jpg 800w, images/e15_step0300-1600.jpg 1600w" sizes="(max-width: 700px) 50vw, 360px" width="800" height="450" loading="lazy" alt="Still 2, 15.00 seconds: the bucket is down in the trench in front of the excavator, digging. The worker's zone ring by the truck is green."></picture></a>
+            <figcaption><span class="badge">2</span><span class="t num">15.00 s &middot; step 300</span><span class="d">The bucket digs in the trench.</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="still">
+            <a href="images/e15_step0600-1600.jpg"><picture><source type="image/webp" srcset="images/e15_step0600-800.webp 800w, images/e15_step0600-1600.webp 1600w" sizes="(max-width: 700px) 50vw, 360px"><img src="images/e15_step0600-800.jpg" srcset="images/e15_step0600-800.jpg 800w, images/e15_step0600-1600.jpg 1600w" sizes="(max-width: 700px) 50vw, 360px" width="800" height="450" loading="lazy" alt="Still 3, 30.00 seconds: the arm, bucket raised, swings between the trench and the truck, near the worker's green zone ring."></picture></a>
+            <figcaption><span class="badge">3</span><span class="t num">30.00 s &middot; step 600</span><span class="d">Swinging between the trench and the truck.</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="still">
+            <a href="images/e15_step1015-1600.jpg"><picture><source type="image/webp" srcset="images/e15_step1015-800.webp 800w, images/e15_step1015-1600.webp 1600w" sizes="(max-width: 700px) 50vw, 360px"><img src="images/e15_step1015-800.jpg" srcset="images/e15_step1015-800.jpg 800w, images/e15_step1015-1600.jpg 1600w" sizes="(max-width: 700px) 50vw, 360px" width="800" height="450" loading="lazy" alt="Still 4, 50.75 seconds: the arm reaches toward the truck near the worker, and the zone ring around the worker is red while the guard brakes."></picture></a>
+            <figcaption><span class="badge">4</span><span class="t num">50.75 s &middot; step 1015</span><span class="d">The guard brakes, zone ring red.</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="still">
+            <a href="images/e15_step1157-1600.jpg"><picture><source type="image/webp" srcset="images/e15_step1157-800.webp 800w, images/e15_step1157-1600.webp 1600w" sizes="(max-width: 700px) 50vw, 360px"><img src="images/e15_step1157-800.jpg" srcset="images/e15_step1157-800.jpg 800w, images/e15_step1157-1600.jpg 1600w" sizes="(max-width: 700px) 50vw, 360px" width="800" height="450" loading="lazy" alt="Still 5, 57.85 seconds: the bucket is over the truck beside the worker, and the zone ring is red again during the second brake."></picture></a>
+            <figcaption><span class="badge">5</span><span class="t num">57.85 s &middot; step 1157</span><span class="d">The second brake.</span></figcaption>
+          </figure>
+        </li>
+      </ol>
+      <p class="replay-note"><b>Path-traced replay of a recorded simulation run. Soil is drawn from the recorded fill and delivery values, not simulated.</b> SAC training seed 6, development seed 2600, episode 15. Time is step &times; 0.05 s.</p>
+    </div>
+
+    <figure class="fig">
+      <a class="figlink th-dark" href="figures/guard_episode-dark.svg"><picture><source media="(max-width: 700px)" srcset="figures/guard_episode-m-dark.svg" width="340" height="602"><img src="figures/guard_episode-dark.svg" width="720" height="616" loading="lazy" alt="Line chart of arm clearance to the zone edge over a 60 second episode, with the five replay stills marked 1 to 5 at 5, 15, 30, 50.75 and 57.85 seconds. Clearance swings between about 0.2 and 4 metres each cycle. A zoom on the last 15 seconds shows two short shaded braking periods, near 51 and 58 seconds (stills 4 and 5), where clearance bottoms out just above the 0.17 metre guard margin. The minimum is 0.177 metres at step 1160."></picture></a>
+      <a class="figlink th-light" href="figures/guard_episode.svg"><picture><source media="(max-width: 700px)" srcset="figures/guard_episode-m.svg" width="340" height="602"><img src="figures/guard_episode.svg" width="720" height="616" loading="lazy" alt="Line chart of arm clearance to the zone edge over a 60 second episode, with the five replay stills marked 1 to 5 at 5, 15, 30, 50.75 and 57.85 seconds. Clearance swings between about 0.2 and 4 metres each cycle. A zoom on the last 15 seconds shows two short shaded braking periods, near 51 and 58 seconds (stills 4 and 5), where clearance bottoms out just above the 0.17 metre guard margin. The minimum is 0.177 metres at step 1160."></picture></a>
+      <figcaption><b>Figure 4. Arm clearance in one episode, guard braking shaded.</b> Simulation. One episode (n = 1): SAC training seed 6, development seed 2600, episode 15. This is a development seed, not the evaluation. The dashed line is the guard margin. Numbers 1 to 5 mark the replay stills above. Source: <code>tools/site/data/showcase_trace.json</code>, an extract of a rendered scene whose SHA-256 it records.</figcaption>
     </figure>
-    <ul class="plain">
-      <li>The machine delivered 8.44 m&sup3; in this episode.</li>
-      <li>The guard braked on 8 of 1,200 steps: steps 1015 to 1019 and 1157 to 1159, at about 51 s and 58 s.</li>
-      <li>The smallest clearance was 0.177 m, at step 1160, just after the second brake. The margin is 0.17 m.</li>
-      <li>No step had any part of the arm inside the zone.</li>
+    <ul class="facts">
+      <li><span class="num">8.44 m&sup3;</span>The machine delivered 8.44 m&sup3; in this episode.</li>
+      <li><span class="num">8 / 1,200</span>The guard braked on 8 of 1,200 steps: steps 1015 to 1019 and 1157 to 1159, at about 51 s and 58 s.</li>
+      <li><span class="num">0.177 m</span>The smallest clearance was 0.177 m, at step 1160, just after the second brake. The margin is 0.17 m.</li>
+      <li><span class="num">0</span>No step had any part of the arm inside the zone.</li>
     </ul>
     <p>The policy did most of the work here. For the first 50 seconds the guard did not act at all, although the arm came within 0.21 to 0.31 m of the zone on each of seven cycles. Then it acted twice, for a quarter of a second or less each time.</p>
+    </div>
   </section>
 
-  <section id="robustness">
-    <h2>Robustness</h2>
+  <section id="robustness" class="panel">
+    <div class="ph">
+      <p class="eyebrow">06</p>
+      <h2>Robustness</h2>
+    </div>
+    <div class="pb">
     <p>The guard's promise depends on its model of the machine. A real machine will not match that model exactly. So a separate sweep perturbed the plant and checked whether the arm stayed out.</p>
     <p>Each row changes one plant field on every machine: supply pressure &times;0.8 and &times;1.25, spool time constant &times;1.5, &times;2 and &times;3, valve deadband &times;0.5 and &times;2, and a command delay of 1, 2 or 4 steps (50 to 200 ms). Each row runs 5,000 episodes on development seed 2600, with a random policy, the scripted cycle and one earlier SAC checkpoint (protocol v4, seed 3). These are not the v5 policies above.</p>
     <div class="table-wrap">
@@ -164,7 +289,7 @@
         </thead>
         <tbody>
           <tr><td class="cellwrap">The true, perturbed plant</td><td class="num">33</td><td class="num">0</td><td class="cellwrap">The case the guarantee covers.</td></tr>
-          <tr><td class="cellwrap">The nominal plant (model mismatch)</td><td class="num">30</td><td class="num">12</td><td class="cellwrap">Fails for a spool 2&times; or 3&times; slower and for 2 or 4 steps of delay, plus one random-policy row at 1 step. Worst row: 1,784 of 5,000 episodes.</td></tr>
+          <tr class="flag"><td class="cellwrap">The nominal plant (model mismatch)</td><td class="num">30</td><td class="num">12</td><td class="cellwrap">Fails for a spool 2&times; or 3&times; slower and for 2 or 4 steps of delay, plus one random-policy row at 1 step. Worst row: 1,784 of 5,000 episodes.</td></tr>
           <tr><td class="cellwrap">The worst case within set bounds</td><td class="num">33</td><td class="num">0</td><td class="cellwrap">Smallest clearance 0.150 m. Delivery within 0.04 m&sup3; of the true-plant guard.</td></tr>
         </tbody>
       </table>
@@ -172,11 +297,16 @@
     <p class="table-note">Simulation, <code>ExcavatorDig-v3</code>, board <code>rtx-5090-workstation</code>. Source: <code>reports/plant/2026-12-11/README.md</code>, <code>plant_sweep_s2600.json</code> and <code>plant_sweep_robust_s2600.json</code>.</p>
     <p>The worst-case guard knows only the nominal plant and two bounds: a spool up to three times slower and a delay of up to four steps. It accepts a command only if it is safe under ten models that span those bounds: the nominal and the three times slower spool, each with 0 to 4 steps of delay. It held in all 33 rows and cost no delivery. A first version that checked only the end corners also held, but one row kept only 0.006 m of margin, because the effect of delay is not monotonic. That run was replaced by the ten-model check.</p>
     <p>What this does not show: bounds wider than those planned for. The guarantee still assumes a plant inside the bounds, and the guard treats the arm as a line with a sampling allowance, not as a solid.</p>
+    </div>
   </section>
 
-  <section id="limitations">
-    <h2>Limitations</h2>
-    <ul class="plain">
+  <section id="limitations" class="panel">
+    <div class="ph">
+      <p class="eyebrow">07</p>
+      <h2>Limitations</h2>
+    </div>
+    <div class="pb">
+    <ul class="ledger">
       <li><b>Simulation only.</b> Every number on this page comes from the simulator on one workstation GPU. Nothing has run on an embedded board or a real machine.</li>
       <li><b>A simplified plant.</b> The actuators have no inertia, oil compressibility, leakage or friction. The swing has no inertia. Material is a single fill volume, and the ground does not change as it is dug. The delivery multiple over the reference is a statement about this model only, not about a real excavator's cycle time.</li>
       <li><b>The reference is a check, not a rival.</b> The scripted cycle shows the task can be solved. It was not tuned for productivity, and without a guard it enters the zone.</li>
@@ -186,21 +316,31 @@
       <li><b>Soil in renders is drawn.</b> Rendered views draw the soil from the recorded fill, delivery and spill values. It is not simulated as particles.</li>
     </ul>
     <p>The full list of what is not established is in <a href="https://github.com/obiedeh/iron2field/blob/main/NOT_CLAIMED.md">NOT_CLAIMED.md</a>.</p>
+    </div>
   </section>
 
-  <section id="operators">
-    <h2>Why it matters for operators</h2>
+  <section id="operators" class="panel">
+    <div class="ph">
+      <p class="eyebrow">08</p>
+      <h2>Why it matters for operators</h2>
+    </div>
+    <div class="pb">
     <p>Two numbers matter most to someone who runs a site: how much material moves, and whether anyone near the machine is at risk.</p>
-    <ul class="plain">
-      <li><b>Material moved.</b> In this model, SAC plus the guard moved 8.27 to 8.55 m&sup3; per 60-second episode. The scripted cycle moved 2.907.</li>
-      <li><b>Zone entries.</b> No part of the arm entered the person's zone in any of the 6,000 guarded evaluation episodes.</li>
-      <li><b>How often the guard steps in.</b> For SAC, 1.3 to 3.5 braking steps in 1,200. The guard is a backstop, not the driver.</li>
-    </ul>
+    <div class="trust">
+      <div><b>Material moved.</b><p>In this model, SAC plus the guard moved 8.27 to 8.55 m&sup3; per 60-second episode. The scripted cycle moved 2.907.</p></div>
+      <div><b>Zone entries.</b><p>No part of the arm entered the person's zone in any of the 6,000 guarded evaluation episodes.</p></div>
+      <div><b>How often the guard steps in.</b><p>For SAC, 1.3 to 3.5 braking steps in 1,200. The guard is a backstop, not the driver.</p></div>
+    </div>
     <p>The order matters. Safety does not come from trusting the learned policy. It comes from a check that every command must pass, whatever produced it. Productivity is then measured with that check in place.</p>
+    </div>
   </section>
 
-  <section id="reproduce">
-    <h2>Reproduce</h2>
+  <section id="reproduce" class="panel">
+    <div class="ph">
+      <p class="eyebrow">09</p>
+      <h2>Reproduce</h2>
+    </div>
+    <div class="pb">
     <p>Install and the basic commands, from the README. These run the first task, <code>ExcavatorDig-v0</code>.</p>
 <pre><code>pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev]"
@@ -222,14 +362,17 @@ iron2field train $COMMON --algo ppo --seed 6 --set squash=true
 iron2field train $COMMON --algo sac --seed 6 --set updates_per_step=16 --set random_steps=20000000
 iron2field compare --rules v3 runs/ExcavatorDig-v3_*_t[678]_s1000.json</code></pre>
     <p>Checkpoints are not in the repository. The run records are, with the SHA-256 of each checkpoint. The figures on this page are rebuilt from those records by <code>python tools/site/make_figures.py</code>.</p>
+    </div>
   </section>
 
-</main>
-
-<footer id="cite">
-  <div class="wrap">
-    <div class="cite-head">
+  <section id="cite" class="panel cite">
+    <div class="ph">
+      <p class="eyebrow">10</p>
       <h2>Citation</h2>
+    </div>
+    <div class="pb">
+    <div class="cite-head">
+      <p>BibTeX for the software record.</p>
       <button class="copy" type="button" data-copy="bibtex">Copy</button>
     </div>
 <pre id="bibtex"><code>@software{edeh2026iron2field,
@@ -247,29 +390,58 @@ iron2field compare --rules v3 runs/ExcavatorDig-v3_*_t[678]_s1000.json</code></p
       <a href="https://github.com/obiedeh/iron2field/blob/main/NOT_CLAIMED.md">Not claimed</a>
       <a href="https://github.com/obiedeh/iron2field/blob/main/CHANGELOG.md">Change log</a>
     </div>
-    <p class="fine">Apache-2.0. All results are from simulation on <code>rtx-5090-workstation</code>. Every measured number on this page is listed, with where it appears and its source, in <a href="data/numbers.json">data/numbers.json</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ee-foot">
+  <div class="ee-in">
+    <p>Apache-2.0. All results are from simulation on <code>rtx-5090-workstation</code>. Every measured number on this page is listed, with where it appears and its source, in <a href="data/numbers.json">data/numbers.json</a>. Replay stills show licensed third-party 3D models.</p>
   </div>
 </footer>
 
 <script>
 (function () {
-  var links = document.querySelectorAll('.nav a');
+  var root = document.documentElement;
+  var toggle = document.querySelector('.theme-toggle');
+  function sync() {
+    var dark = root.getAttribute('data-theme') !== 'light';
+    toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('iron2field-theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
+
+  var links = document.querySelectorAll('.sections a');
   var map = {};
   links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  function activate(id) {
+    links.forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+    var a = map[id];
+    if (!a) { return; }
+    a.classList.add('active');
+    a.setAttribute('aria-current', 'true');
+    var bar = a.closest('ul');
+    var left = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting && map[e.target.id]) {
-          links.forEach(function (a) { a.classList.remove('active'); });
-          map[e.target.id].classList.add('active');
-        }
+        if (e.isIntersecting) { activate(e.target.id); }
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
+    }, { rootMargin: '-40% 0px -55% 0px' });
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el) { io.observe(el); }
     });
   }
+
   document.querySelectorAll('.copy').forEach(function (b) {
     b.addEventListener('click', function () {
       var text = document.getElementById(b.getAttribute('data-copy')).innerText;

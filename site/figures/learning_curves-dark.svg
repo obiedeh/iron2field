@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 618" width="720" height="618" role="img" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title>Validation delivery during training, protocol v5</title>
+<desc>Validation delivered per episode against environment steps for SAC and PPO, training seeds 6, 7 and 8, with the selected checkpoint marked.</desc>
+<rect width="720" height="618" fill="#181b1d"/>
+<rect x="16" y="21" width="14" height="4" fill="#4a9be6" rx="2"/>
+<text x="36.0" y="28.0" font-size="16" fill="#eef1e8" text-anchor="start" font-weight="600">SAC plus guard</text>
+<line x1="54.0" y1="258.0" x2="616.0" y2="258.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="263.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0</text>
+<line x1="54.0" y1="188.0" x2="616.0" y2="188.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="193.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">3</text>
+<line x1="54.0" y1="118.0" x2="616.0" y2="118.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="123.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">6</text>
+<line x1="54.0" y1="48.0" x2="616.0" y2="48.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="53.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">9</text>
+<line x1="54.0" y1="258.0" x2="616.0" y2="258.0" stroke="#555b5d" stroke-width="1"/>
+<text x="54.0" y="279.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0M</text>
+<text x="194.5" y="279.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">100M</text>
+<text x="335.0" y="279.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">200M</text>
+<text x="475.5" y="279.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">300M</text>
+<text x="616.0" y="279.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">400M</text>
+<polyline points="90.0,258.0 124.5,258.0 160.5,235.7 195.0,89.1 231.0,73.4 265.5,68.5 300.0,67.4 336.0,67.4 370.5,65.8 406.5,65.3 441.0,64.0 475.5,63.2 511.5,62.6 546.0,61.7 582.0,61.5 616.0,61.3" fill="none" stroke="#4a9be6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="90.0,258.0 124.5,258.0 160.5,258.0 195.0,109.9 231.0,84.8 265.5,82.2 300.0,65.5 336.0,63.7 370.5,62.3 406.5,61.0 441.0,62.3 475.5,60.0 511.5,59.6 546.0,59.4 582.0,58.9 616.0,58.5" fill="none" stroke="#4a9be6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="90.0,258.0 124.5,258.0 160.5,232.8 195.0,112.8 231.0,92.0 265.5,84.9 300.0,84.0 336.0,80.8 370.5,77.4 406.5,71.6 441.0,69.2 475.5,68.5 511.5,67.7 546.0,67.4 582.0,65.7 616.0,65.0" fill="none" stroke="#4a9be6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="61.3" r="4.5" fill="#4a9be6" stroke="#181b1d" stroke-width="2"/>
+<circle cx="616.0" cy="58.5" r="4.5" fill="#4a9be6" stroke="#181b1d" stroke-width="2"/>
+<circle cx="616.0" cy="65.0" r="4.5" fill="#4a9be6" stroke="#181b1d" stroke-width="2"/>
+<text x="626.0" y="60.5" font-size="13" fill="#eef1e8" text-anchor="start" font-weight="400">seeds 6,</text>
+<text x="626.0" y="77.5" font-size="13" fill="#eef1e8" text-anchor="start" font-weight="400">7 and 8</text>
+<rect x="16" y="323" width="14" height="4" fill="#e47b38" rx="2"/>
+<text x="36.0" y="330.0" font-size="16" fill="#eef1e8" text-anchor="start" font-weight="600">PPO plus guard</text>
+<line x1="54.0" y1="560.0" x2="616.0" y2="560.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="565.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0</text>
+<line x1="54.0" y1="490.0" x2="616.0" y2="490.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="495.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">3</text>
+<line x1="54.0" y1="420.0" x2="616.0" y2="420.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="425.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">6</text>
+<line x1="54.0" y1="350.0" x2="616.0" y2="350.0" stroke="#2c2f31" stroke-width="1"/>
+<text x="46.0" y="355.0" font-size="13" fill="#a3aa9c" text-anchor="end" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">9</text>
+<line x1="54.0" y1="560.0" x2="616.0" y2="560.0" stroke="#555b5d" stroke-width="1"/>
+<text x="54.0" y="581.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">0M</text>
+<text x="194.5" y="581.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">100M</text>
+<text x="335.0" y="581.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">200M</text>
+<text x="475.5" y="581.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">300M</text>
+<text x="616.0" y="581.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">400M</text>
+<polyline points="89.2,560.0 124.4,560.0 159.7,560.0 194.9,537.7 230.1,537.2 265.3,483.0 300.5,467.3 335.1,402.5 370.3,384.4 405.5,372.5 440.7,372.8 475.9,372.9 511.2,372.8 546.4,374.6 580.9,372.7 616.1,371.4" fill="none" stroke="#e47b38" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="89.2,560.0 124.4,560.0 159.7,560.0 194.9,560.0 230.1,560.0 265.3,560.0 300.5,560.0 335.1,560.0 370.3,560.0 405.5,560.0 440.7,560.0 475.9,560.0 511.2,560.0 546.4,538.4 580.9,492.6 616.1,468.8" fill="none" stroke="#e47b38" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="89.2,560.0 124.4,560.0 159.7,560.0 194.9,560.0 230.1,560.0 265.3,560.0 300.5,560.0 335.1,560.0 370.3,560.0 405.5,560.0 440.7,560.0 475.9,560.0 511.2,560.0 546.4,560.0 580.9,560.0 616.1,553.2" fill="none" stroke="#e47b38" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.1" cy="371.4" r="4.5" fill="#e47b38" stroke="#181b1d" stroke-width="2"/>
+<circle cx="616.1" cy="468.8" r="4.5" fill="#e47b38" stroke="#181b1d" stroke-width="2"/>
+<circle cx="89.2" cy="560.0" r="4.5" fill="#e47b38" stroke="#181b1d" stroke-width="2"/>
+<text x="626.0" y="376.4" font-size="13" fill="#eef1e8" text-anchor="start" font-weight="400">seed 6</text>
+<text x="626.0" y="473.8" font-size="13" fill="#eef1e8" text-anchor="start" font-weight="400">seed 7</text>
+<text x="626.0" y="558.2" font-size="13" fill="#eef1e8" text-anchor="start" font-weight="400">seed 8</text>
+<text x="65.2" y="364.0" font-size="13" fill="#a3aa9c" text-anchor="start" font-weight="400">seed 8: all gate-passing points delivered 0,</text>
+<text x="65.2" y="381.0" font-size="13" fill="#a3aa9c" text-anchor="start" font-weight="400">so the first (25M) was kept. The 400M</text>
+<text x="65.2" y="398.0" font-size="13" fill="#a3aa9c" text-anchor="start" font-weight="400">point (0.29) failed the gate.</text>
+<text x="335.0" y="606.0" font-size="13" fill="#a3aa9c" text-anchor="middle" font-weight="400">Environment steps</text>
+<text transform="translate(15.0 304.0) rotate(-90)" font-size="13" fill="#a3aa9c" text-anchor="middle">Validation delivered, m³/episode</text>
+<circle cx="548.0" cy="603.0" r="4.5" fill="#a3aa9c" stroke="#181b1d" stroke-width="2"/>
+<text x="558.0" y="608.0" font-size="13" fill="#a3aa9c" text-anchor="start" font-weight="400">selected checkpoint</text>
+</svg>
