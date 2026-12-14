@@ -8,6 +8,9 @@
   and `--at` renders stills. Ground, pit and soil are textured; the bucket
   heap, falling grains and truck pile follow the recorded fill, delivery and
   spill values (drawn, not simulated).
+- Renders take a skinned character for the person (`--person-asset`,
+  `--person-anim`), and falling soil is finer and mixed (dark and light
+  grains, clods, stones) with dust where it lands.
 
 ## 2026-12-12
 

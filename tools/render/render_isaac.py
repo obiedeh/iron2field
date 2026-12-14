@@ -44,6 +44,12 @@ parser.add_argument("--warn", type=float, default=0.5,
 parser.add_argument("--at", default=None,
                     help="comma-separated control steps to render as stills "
                          "(overrides --start/--steps)")
+parser.add_argument("--person-asset", default=None,
+                    help="skinned character USD for the person; omit for the capsule")
+parser.add_argument("--person-anim", default=None,
+                    help="SkelAnimation USD (idle) to bind to --person-asset")
+parser.add_argument("--person-forward", type=float, default=90.0,
+                    help="yaw (deg) of the character's own forward axis from +x")
 parser.add_argument("--machine", default=None,
                     help="rig.json from tools/render/rig_asset.py; omit for the stand-in")
 args = parser.parse_args()
@@ -57,7 +63,8 @@ import numpy as np  # noqa: E402
 import omni.replicator.core as rep  # noqa: E402
 import omni.usd  # noqa: E402
 from PIL import Image  # noqa: E402
-from pxr import Gf, Sdf, UsdGeom, UsdLux, UsdShade  # noqa: E402
+import omni.timeline  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdShade, UsdSkel, Vt  # noqa: E402
 
 scene = json.loads(Path(args.scene).read_text())
 joints = np.asarray(scene["joints"], dtype=float)          # (T, 4, 3)
@@ -73,7 +80,8 @@ UsdGeom.SetStageMetersPerUnit(stage, 1.0)
 COLORS = {
     "ground": (0.42, 0.36, 0.29), "pit": (0.25, 0.20, 0.16), "house": (0.18, 0.40, 0.60),
     "track": (0.12, 0.12, 0.13), "arm": (0.85, 0.86, 0.88), "bucket": (0.30, 0.31, 0.33),
-    "soil": (0.36, 0.27, 0.18), "truck": (0.80, 0.80, 0.78), "tyre": (0.08, 0.08, 0.08),
+    "soil": (0.36, 0.27, 0.18), "soil_dark": (0.22, 0.16, 0.11), "soil_light": (0.48, 0.38, 0.27),
+    "clod": (0.30, 0.22, 0.15), "stone": (0.42, 0.40, 0.37), "truck": (0.80, 0.80, 0.78), "tyre": (0.08, 0.08, 0.08),
     "person": (1.00, 0.45, 0.05), "glass": (0.15, 0.20, 0.25),
     "zone_ok": (0.10, 0.75, 0.35), "zone_warn": (0.95, 0.66, 0.0), "zone_brake": (0.75, 0.02, 0.02),
 }
@@ -334,12 +342,29 @@ person = scene["person"]
 zone_rings: dict[str, UsdGeom.Imageable] = {}
 if person["present"]:
     px, py = person["xy"]
-    body = UsdGeom.Capsule.Define(stage, "/World/Person/body")
-    body.CreateRadiusAttr(0.25)
-    body.CreateHeightAttr(task["person_height"] - 0.5)
-    body.CreateAxisAttr("Z")
-    UsdGeom.XformCommonAPI(body).SetTranslate(Gf.Vec3d(px, py, task["person_height"] / 2))
-    bind(body, "person")
+    if args.person_asset:
+        # Skinned character facing the machine, in an idle pose.
+        place = UsdGeom.Xform.Define(stage, "/World/Person/place")
+        char = stage.DefinePrim("/World/Person/place/char", "Xform")
+        char.GetReferences().AddReference(str(Path(args.person_asset).resolve()))
+        yaw = math.degrees(math.atan2(-py, -px)) - args.person_forward
+        api = UsdGeom.XformCommonAPI(place)
+        api.SetTranslate(Gf.Vec3d(px, py, 0.0))
+        api.SetRotate(Gf.Vec3f(0.0, 0.0, yaw))
+        if args.person_anim:
+            anim = stage.DefinePrim("/World/Person/anim", "SkelAnimation")
+            anim.GetReferences().AddReference(str(Path(args.person_anim).resolve()))
+            for prim in Usd.PrimRange(char):
+                if prim.GetTypeName() == "Skeleton":
+                    UsdSkel.BindingAPI.Apply(prim).CreateAnimationSourceRel().SetTargets(
+                        [anim.GetPath()])
+    else:
+        body = UsdGeom.Capsule.Define(stage, "/World/Person/body")
+        body.CreateRadiusAttr(0.25)
+        body.CreateHeightAttr(task["person_height"] - 0.5)
+        body.CreateAxisAttr("Z")
+        UsdGeom.XformCommonAPI(body).SetTranslate(Gf.Vec3d(px, py, task["person_height"] / 2))
+        bind(body, "person")
     for state in ("zone_ok", "zone_warn", "zone_brake"):
         ring = UsdGeom.Cylinder.Define(stage, f"/World/Zone/{state}")
         ring.CreateRadiusAttr(task["exclusion_radius"])
@@ -398,30 +423,58 @@ delivered = np.asarray(scene["delivered"], dtype=float)
 spilled = np.asarray(scene["spilled"], dtype=float)
 delivered_total = np.cumsum(delivered)
 grains_inst = UsdGeom.PointInstancer.Define(stage, "/World/Soil/grains")
-grain = UsdGeom.Sphere.Define(stage, "/World/Soil/grains/proto")
-grain.CreateRadiusAttr(0.11)
-bind(grain, "soil")
-grains_inst.CreatePrototypesRel().SetTargets([grain.GetPath()])
-GRAINS_PER_M3 = 300.0
+# Mixed material: fine dark and light grains, clods and a few stones.
+GRAIN_KINDS = (("fine_dark", "soil_dark", 0.020, 0.42), ("fine_light", "soil_light", 0.020, 0.30),
+               ("fine", "soil", 0.028, 0.16), ("clod", "clod", 0.060, 0.08),
+               ("stone", "stone", 0.040, 0.04))
+protos = []
+for name, color, radius, _ in GRAIN_KINDS:
+    g = UsdGeom.Sphere.Define(stage, f"/World/Soil/grains/{name}")
+    g.CreateRadiusAttr(radius)
+    bind(g, color)
+    protos.append(g.GetPath())
+grains_inst.CreatePrototypesRel().SetTargets(protos)
+COLORS["dust"] = (0.62, 0.54, 0.43)
+dust_mat = material("dust")
+UsdShade.Shader(stage.GetPrimAtPath("/World/Looks/dust/Shader")).CreateInput(
+    "opacity", Sdf.ValueTypeNames.Float).Set(0.10)
+dust_inst = UsdGeom.PointInstancer.Define(stage, "/World/Soil/dust")
+puff = UsdGeom.Sphere.Define(stage, "/World/Soil/dust/puff")
+puff.CreateRadiusAttr(1.0)
+UsdShade.MaterialBindingAPI.Apply(puff.GetPrim()).Bind(dust_mat)
+dust_inst.CreatePrototypesRel().SetTargets([puff.GetPath()])
+dust_pos = np.zeros((0, 3))
+dust_age = np.zeros(0)
+DUST_LIFE = 1.6
+GRAIN_P = np.array([k[3] for k in GRAIN_KINDS])
+GRAINS_PER_M3 = 7000.0
 grains_rng = np.random.default_rng(7)
 grains_pos = np.zeros((0, 3))
 grains_vel = np.zeros((0, 3))
+grains_kind = np.zeros(0, dtype=int)
+grains_scale = np.zeros((0, 3))
 
 
 def step_grains(t: int) -> None:
     """Spawn grains for step ``t``'s delivery and spill, then let them fall."""
-    global grains_pos, grains_vel
+    global grains_pos, grains_vel, grains_kind, grains_scale, dust_pos, dust_age
     tip, wrist = joints[t, 3], joints[t, 2]
     mouth = 0.6 * tip + 0.4 * wrist
     for amount in (delivered[t], spilled[t]):
         n = int(grains_rng.poisson(amount * GRAINS_PER_M3))
         if n:
             lateral = np.array([-math.sin(swing[t]), math.cos(swing[t]), 0.0])
-            jitter = grains_rng.uniform(-0.55, 0.55, (n, 1)) * lateral
-            p = mouth + jitter + grains_rng.normal(0, 0.12, (n, 3))
-            v = grains_rng.normal(0, 0.4, (n, 3)) + np.array([0, 0, -0.5])
+            jitter = grains_rng.uniform(-0.6, 0.6, (n, 1)) * lateral
+            p = mouth + jitter + grains_rng.normal(0, 0.10, (n, 3))
+            # Spawn spread over the step so the stream is continuous.
+            v = grains_rng.normal(0, 0.35, (n, 3)) + np.array([0, 0, -0.3])
+            p += v * grains_rng.uniform(0, scene["dt"], (n, 1))
+            kind = grains_rng.choice(len(GRAIN_KINDS), n, p=GRAIN_P)
+            scale = grains_rng.uniform(0.6, 1.4, (n, 1)) * grains_rng.uniform(0.75, 1.25, (n, 3))
             grains_pos = np.vstack((grains_pos, p))
             grains_vel = np.vstack((grains_vel, v))
+            grains_kind = np.concatenate((grains_kind, kind))
+            grains_scale = np.vstack((grains_scale, scale))
     dt = scene["dt"]
     for _ in range(2):
         grains_vel[:, 2] -= 9.81 * dt / 2
@@ -435,9 +488,26 @@ def step_grains(t: int) -> None:
         in_pit = (r > pit_r0) & (r < pit_r1) & (np.abs(grains_pos[:, 1]) < pit_half)
         floor = np.where(in_bed, pile_top, np.where(in_pit, -depth, 0.0))
         keep = grains_pos[:, 2] > floor
+        landed = grains_pos[~keep]
+        if len(landed):
+            pick = landed[grains_rng.random(len(landed)) < 0.06]
+            dust_pos = np.vstack((dust_pos, pick + grains_rng.normal(0, 0.2, (len(pick), 3))))
+            dust_age = np.concatenate((dust_age, np.zeros(len(pick))))
         grains_pos, grains_vel = grains_pos[keep], grains_vel[keep]
-    grains_inst.CreatePositionsAttr([Gf.Vec3f(*p) for p in grains_pos])
-    grains_inst.CreateProtoIndicesAttr([0] * len(grains_pos))
+        grains_kind, grains_scale = grains_kind[keep], grains_scale[keep]
+    grains_inst.CreatePositionsAttr(Vt.Vec3fArray.FromNumpy(grains_pos.astype(np.float32)))
+    grains_inst.CreateScalesAttr(Vt.Vec3fArray.FromNumpy(grains_scale.astype(np.float32)))
+    grains_inst.CreateProtoIndicesAttr(Vt.IntArray.FromNumpy(grains_kind.astype(np.int32)))
+    dust_age += scene["dt"]
+    alive = dust_age < DUST_LIFE
+    dust_pos, dust_age = dust_pos[alive], dust_age[alive]
+    dust_pos[:, 2] += 0.15 * scene["dt"]
+    life = dust_age / DUST_LIFE
+    size = (0.25 + 0.6 * life) * (1.0 - life) ** 0.5
+    dust_inst.CreatePositionsAttr(Vt.Vec3fArray.FromNumpy(dust_pos.astype(np.float32)))
+    dust_inst.CreateScalesAttr(Vt.Vec3fArray.FromNumpy(
+        np.repeat(size[:, None], 3, axis=1).astype(np.float32)))
+    dust_inst.CreateProtoIndicesAttr(Vt.IntArray.FromNumpy(np.zeros(len(dust_pos), np.int32)))
 
 # --- light and camera ----------------------------------------------------------
 sun = UsdLux.DistantLight.Define(stage, "/World/Sun")
@@ -532,6 +602,8 @@ def pose(t: int) -> None:
     UsdGeom.XformCommonAPI(pile_xf).SetScale(Gf.Vec3f(0.6 + 0.4 * frac, 0.6 + 0.4 * frac,
                                                       max(1e-3, 0.4 * frac)))
     step_grains(t)
+    if args.person_anim:
+        omni.timeline.get_timeline_interface().set_current_time((t * scene["dt"]) % 4.3)
     if zone_rings:
         c = clearance[t]
         state = ("zone_brake" if guard[t] else
