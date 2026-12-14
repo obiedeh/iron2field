@@ -11,9 +11,11 @@
 - Renders take a skinned character for the person (`--person-asset`,
   `--person-anim`), and falling soil is finer and mixed (dark and light
   grains, clods, stones) with dust where it lands.
-- Renders place a licensed truck (`--truck-asset`) with its tipper rim at the
-  task's truck height; `tools/render/prep_truck.py` weathers its paint and
-  repairs converted prop references.
+- Renders place a licensed truck (`--truck-asset`) with its bed as wide as
+  the task's bed; `tools/render/prep_truck.py` links the textures the
+  converter dropped, weathers the paint, makes the glass transparent and
+  repairs wheel references. Dust is fine motes instead of translucent puffs,
+  and the zone ring glows less onto nearby parts.
 
 ## 2026-12-12
 

@@ -106,7 +106,7 @@ def material(name: str, emissive: bool = False) -> UsdShade.Material:
     shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(color)
     shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.7)
     if emissive:
-        shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(color * 1.2)
+        shader.CreateInput("emissiveColor", Sdf.ValueTypeNames.Color3f).Set(color * 0.6)
     mat.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
     _materials[key] = mat
     return mat
@@ -327,15 +327,19 @@ set_matrix(truck, along, across, np.zeros(3))
 L = t_r1 - t_r0
 bed_floor = t_h - 1.0 + 0.075
 pile_radii = (0.45 * L, 0.42 * bed_w)
+bed_half = bed_w / 2           # half width of the bed grains can land in
 if args.truck_asset:
-    # Licensed truck: scaled so the tipper rim is at the task's truck height,
-    # bed centred on the task's truck radius, cab outward like the boxes.
+    # Licensed truck: bed centred on the task's truck radius, cab outward
+    # like the boxes.
     model = Usd.Stage.Open(str(Path(args.truck_asset).resolve()))
     bed_prim = next(p for p in model.Traverse() if p.GetName() == args.truck_bed)
     rng_bed = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"]) \
         .ComputeWorldBound(bed_prim).ComputeAlignedRange()
     lo, hi = rng_bed.GetMin(), rng_bed.GetMax()
-    k_truck = t_h / hi[1]
+    # Scale so the bed is as wide as the task's bed: soil the simulator
+    # counts as delivered then lands inside the drawn bed. The rim ends up
+    # somewhat above the task's truck height (the bucket clears both).
+    k_truck = bed_w / (hi[0] - lo[0])
     zc = 0.5 * (lo[2] + hi[2])
     up_w = np.array([0.0, 0.0, 1.0])
     lin_t = k_truck * np.column_stack((across, up_w, along))   # model X, Y, Z -> world
@@ -349,6 +353,7 @@ if args.truck_asset:
         str(Path(args.truck_asset).resolve()))
     bed_floor = k_truck * (lo[1] + 0.3 * (hi[1] - lo[1]))
     pile_radii = (0.40 * k_truck * (hi[2] - lo[2]), 0.38 * k_truck * (hi[0] - lo[0]))
+    bed_half = 0.47 * bed_w
 else:
     L = t_r1 - t_r0
     box("/World/Truck/bed_floor", ((t_r0 + t_r1) / 2, 0, t_h - 1.0), (L, bed_w, 0.15), "truck")
@@ -464,18 +469,17 @@ for name, color, radius, _ in GRAIN_KINDS:
     bind(g, color)
     protos.append(g.GetPath())
 grains_inst.CreatePrototypesRel().SetTargets(protos)
-COLORS["dust"] = (0.62, 0.54, 0.43)
-dust_mat = material("dust")
-UsdShade.Shader(stage.GetPrimAtPath("/World/Looks/dust/Shader")).CreateInput(
-    "opacity", Sdf.ValueTypeNames.Float).Set(0.10)
+# Dust: many tiny motes kicked up where grains land, drifting out and up.
+COLORS["dust"] = (0.66, 0.58, 0.47)
 dust_inst = UsdGeom.PointInstancer.Define(stage, "/World/Soil/dust")
-puff = UsdGeom.Sphere.Define(stage, "/World/Soil/dust/puff")
-puff.CreateRadiusAttr(1.0)
-UsdShade.MaterialBindingAPI.Apply(puff.GetPrim()).Bind(dust_mat)
-dust_inst.CreatePrototypesRel().SetTargets([puff.GetPath()])
+mote = UsdGeom.Sphere.Define(stage, "/World/Soil/dust/mote")
+mote.CreateRadiusAttr(0.012)
+bind(mote, "dust")
+dust_inst.CreatePrototypesRel().SetTargets([mote.GetPath()])
 dust_pos = np.zeros((0, 3))
+dust_vel = np.zeros((0, 3))
 dust_age = np.zeros(0)
-DUST_LIFE = 1.6
+DUST_LIFE = 1.2
 GRAIN_P = np.array([k[3] for k in GRAIN_KINDS])
 GRAINS_PER_M3 = 7000.0
 grains_rng = np.random.default_rng(7)
@@ -487,14 +491,14 @@ grains_scale = np.zeros((0, 3))
 
 def step_grains(t: int) -> None:
     """Spawn grains for step ``t``'s delivery and spill, then let them fall."""
-    global grains_pos, grains_vel, grains_kind, grains_scale, dust_pos, dust_age
+    global grains_pos, grains_vel, grains_kind, grains_scale, dust_pos, dust_vel, dust_age
     tip, wrist = joints[t, 3], joints[t, 2]
     mouth = 0.6 * tip + 0.4 * wrist
     for amount in (delivered[t], spilled[t]):
         n = int(grains_rng.poisson(amount * GRAINS_PER_M3))
         if n:
             lateral = np.array([-math.sin(swing[t]), math.cos(swing[t]), 0.0])
-            jitter = grains_rng.uniform(-0.6, 0.6, (n, 1)) * lateral
+            jitter = grains_rng.uniform(-0.45, 0.45, (n, 1)) * lateral
             p = mouth + jitter + grains_rng.normal(0, 0.10, (n, 3))
             # Spawn spread over the step so the stream is continuous.
             v = grains_rng.normal(0, 0.35, (n, 3)) + np.array([0, 0, -0.3])
@@ -512,7 +516,7 @@ def step_grains(t: int) -> None:
     if len(grains_pos):
         along_d = grains_pos @ along
         across_d = grains_pos @ across
-        in_bed = ((along_d > t_r0) & (along_d < t_r1) & (np.abs(across_d) < bed_w / 2))
+        in_bed = ((along_d > t_r0) & (along_d < t_r1) & (np.abs(across_d) < bed_half))
         pile_top = bed_floor + 0.4 * min(1.0, delivered_total[t] / max(delivered_total[-1], 1e-6))
         r = np.hypot(grains_pos[:, 0], grains_pos[:, 1])
         in_pit = (r > pit_r0) & (r < pit_r1) & (np.abs(grains_pos[:, 1]) < pit_half)
@@ -520,9 +524,12 @@ def step_grains(t: int) -> None:
         keep = grains_pos[:, 2] > floor
         landed = grains_pos[~keep]
         if len(landed):
-            pick = landed[grains_rng.random(len(landed)) < 0.06]
-            dust_pos = np.vstack((dust_pos, pick + grains_rng.normal(0, 0.2, (len(pick), 3))))
-            dust_age = np.concatenate((dust_age, np.zeros(len(pick))))
+            pick = np.repeat(landed, 3, axis=0)
+            vel = grains_rng.normal(0, 0.5, (len(pick), 3))
+            vel[:, 2] = np.abs(vel[:, 2]) * 0.6 + 0.2
+            dust_pos = np.vstack((dust_pos, pick + grains_rng.normal(0, 0.05, (len(pick), 3))))
+            dust_vel = np.vstack((dust_vel, vel))
+            dust_age = np.concatenate((dust_age, grains_rng.uniform(0, 0.3, len(pick))))
         grains_pos, grains_vel = grains_pos[keep], grains_vel[keep]
         grains_kind, grains_scale = grains_kind[keep], grains_scale[keep]
     grains_inst.CreatePositionsAttr(Vt.Vec3fArray.FromNumpy(grains_pos.astype(np.float32)))
@@ -530,10 +537,11 @@ def step_grains(t: int) -> None:
     grains_inst.CreateProtoIndicesAttr(Vt.IntArray.FromNumpy(grains_kind.astype(np.int32)))
     dust_age += scene["dt"]
     alive = dust_age < DUST_LIFE
-    dust_pos, dust_age = dust_pos[alive], dust_age[alive]
-    dust_pos[:, 2] += 0.15 * scene["dt"]
+    dust_pos, dust_vel, dust_age = dust_pos[alive], dust_vel[alive], dust_age[alive]
+    dust_vel *= 0.92                       # air drag
+    dust_pos += dust_vel * scene["dt"]
     life = dust_age / DUST_LIFE
-    size = (0.25 + 0.6 * life) * (1.0 - life) ** 0.5
+    size = 1.0 - life
     dust_inst.CreatePositionsAttr(Vt.Vec3fArray.FromNumpy(dust_pos.astype(np.float32)))
     dust_inst.CreateScalesAttr(Vt.Vec3fArray.FromNumpy(
         np.repeat(size[:, None], 3, axis=1).astype(np.float32)))
