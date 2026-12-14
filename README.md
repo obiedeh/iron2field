@@ -20,6 +20,8 @@ There is no real machine here. The planned stand-in for the field is a held-out 
 
 An EmbodiedEdge project.
 
+Project page: [`site/`](site/index.html), the v5 result with figures built from the run records by `tools/site/make_figures.py`.
+
 ## Quick start
 
 ```bash
