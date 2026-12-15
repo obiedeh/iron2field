@@ -6,6 +6,9 @@
   project page hero as rendered: the replay still with the page's label,
   title, summary and author over the scrim, without the top bar, buttons or
   caption. The image alt text now describes the title over the still.
+- The link-preview image is served under a new name,
+  `site/images/og-iron2field-hero.jpg`, because link-preview services keep
+  the previous picture for an unchanged image address.
 
 ## 2026-12-14
 
