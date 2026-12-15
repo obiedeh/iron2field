@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15
+
+- Link-preview image (`site/images/og-iron2field.jpg`, 1200x630) is now the
+  project page hero as rendered: the replay still with the page's label,
+  title, summary and author over the scrim, without the top bar, buttons or
+  caption. The image alt text now describes the title over the still.
+
 ## 2026-12-14
 
 - Project page redesign in the owner's site theme: dark by default with a
