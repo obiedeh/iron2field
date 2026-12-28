@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+- `iron2field replay` writes files that explain themselves: run id, simulator
+  and version, the trained policy's checkpoint hash (none for a scripted run),
+  units and axes, joint names and signs with the hash of the kinematics source,
+  and lists of what is recorded and what is not simulated. It also keeps joint
+  rates, load pressure and truck contacts at every step. The rule for which
+  episodes the 3D page shows is in `docs/DECISIONS.md`.
 - The 3D replay page opens with the trained policy (SAC with guard, development
   seed 2600, environment 15), recorded again from a clean tree at `1696d3a`:
   8 guard-braked steps of 1,200 and a smallest clearance of 0.177 m, the same
