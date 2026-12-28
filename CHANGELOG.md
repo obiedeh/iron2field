@@ -8,6 +8,11 @@
   as the published figure. Source replay `v5_sac_t6_s2600_1696d3a.pt`, SHA-256
   `595d9e7892baf0771918338aa686e2fc50bcec01aaf5aeb09ecc46f4977f3693`,
   4,467,667 bytes, kept outside git. The project page links to the replay.
+- The two scripted episodes are recorded again on `rtx-5090-workstation` from a
+  clean tree, since their first source file was not kept. Motion and totals are
+  unchanged. Source replay `v3_scripted_s2600_be7e41f.pt`, SHA-256
+  `1b8ea45d41d256b8a2d8de74bc070e7334bf66baceb17e32ce7fb498419a0a14`,
+  4,465,907 bytes, kept outside git.
 
 ## 2026-12-24
 
