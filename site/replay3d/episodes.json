@@ -1,4 +1,5 @@
 [
+{"name": "sac-guard-ep15", "label": "Trained policy (SAC) with guard"},
 {"name": "scripted-ep8", "label": "Worker clear of the arm: three full loads"},
 {"name": "scripted-ep15", "label": "Worker beside the truck: guard stops the arm"}
 ]

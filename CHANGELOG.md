@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28
+
+- The 3D replay page opens with the trained policy (SAC with guard, development
+  seed 2600, environment 15), recorded again from a clean tree at `1696d3a`:
+  8 guard-braked steps of 1,200 and a smallest clearance of 0.177 m, the same
+  as the published figure. Source replay `v5_sac_t6_s2600_1696d3a.pt`, SHA-256
+  `595d9e7892baf0771918338aa686e2fc50bcec01aaf5aeb09ecc46f4977f3693`,
+  4,467,667 bytes, kept outside git. The project page links to the replay.
+
 ## 2026-12-24
 
 - Interactive 3D replay page (`site/replay3d/`): recorded episodes played back

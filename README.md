@@ -28,7 +28,7 @@ There is no real machine here. The planned stand-in for the field is a held-out 
 
 An EmbodiedEdge project.
 
-Interactive 3D replay: [obiedeh.github.io/iron2field/replay3d](https://obiedeh.github.io/iron2field/replay3d/), recorded scripted-controller episodes played back in the browser, exported by `tools/render/export_web.py`.
+Interactive 3D replay: [obiedeh.github.io/iron2field/replay3d](https://obiedeh.github.io/iron2field/replay3d/), one trained-policy episode and two scripted-controller episodes, recorded in simulation and played back in the browser, exported by `tools/render/export_web.py`.
 
 Project page: [obiedeh.github.io/iron2field](https://obiedeh.github.io/iron2field/), source in [`site/`](site/index.html), the v5 result with figures built from the run records by `tools/site/make_figures.py`.
 
