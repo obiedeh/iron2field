@@ -2,6 +2,24 @@
 
 ## 2026-12-28
 
+- The 3D replay page's episodes meet the owner's simulation replay standard.
+  Each file now holds body poses, joint angles, timed events (guard braking,
+  dumping, spilling), the scene, the units, the episode totals, and lists of
+  what is recorded and what is drawn. The exporter refuses a recording that
+  lacks its provenance, and `tools/render/check_replay.py` runs in CI on every
+  episode and on a short new one. The page shows the public, typical and worst
+  episode of each controller; `scripted-ep8` gives way to the typical one.
+  Motion and totals of environment 15 are unchanged. Both recordings were made
+  on `rtx-5090-workstation` from a clean tree at `8522d72`, replace the two
+  named below as the page's source, and are kept outside git:
+  - trained policy: `ExcavatorDig-v3_sac-ExcavatorDig-v3_sac_t6_s2600_20261228T131955Z`,
+    7,003,299 bytes, SHA-256
+    `ab9ffcff49d95d739e3de3763c76acd4d5f3d6a5d684b09c7b0cd43bbce95a37`
+  - scripted: `ExcavatorDig-v3_scripted_s2600_20261228T132001Z`, 7,004,921
+    bytes, SHA-256
+    `3e9d6ee8e764bcda1711ddbac2826d3f126163d026fea6bb97debdcac237e35b`
+- `docs/ISSUES.md` item 19: the scripted cycle locks up before its first dig in
+  2 of 64 episodes.
 - `iron2field replay` writes files that explain themselves: run id, simulator
   and version, the trained policy's checkpoint hash (none for a scripted run),
   units and axes, joint names and signs with the hash of the kinematics source,

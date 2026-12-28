@@ -40,6 +40,8 @@ python tools/render/export_web.py --replay replay.pt --env 15 \
   --name sac-guard-ep15 --label "Trained policy (SAC) with guard" --first
 ```
 
-- **What is recorded and what is drawn.** Joint positions, swing, fill, delivery, spill, clearance, guard braking and the worker's position are recorded. Machine, truck and worker bodies, cylinders, terrain and soil grains are drawn.
-- **Episodes are small** (about 140 kB of JSON for 1,200 steps), carry the run's provenance and the source file's SHA-256, and are refused if delivery or link lengths disagree with the run. The replay file itself stays under `/mnt/backup/iron2field/render/`.
+- **Which episodes.** `--env` names the public one; `--pick typical` and `--pick worst` choose by the rule in `docs/DECISIONS.md`.
+- **What is recorded and what is drawn.** Every episode file lists both, under `recorded` and `not_simulated`. Poses, joint angles, fill, delivery, spill, clearance, guard braking and the worker's position are recorded. Machine, truck and worker bodies, cylinders, terrain and soil grains are drawn.
+- **Checks.** `check_replay.py` tests a file against the owner's simulation replay standard: identity, provenance, units, one pose per step, events, scene and totals. It is a copy, so change the original first. The exporter runs it and also refuses wrong totals, link lengths or joint limits, and recordings made before the recorder wrote its provenance. Swing has no limit, so limits are tested for the three arm joints.
+- **Size.** About 330 kB of JSON for 1,200 steps, with the source file's SHA-256. The recording stays under `/mnt/backup/iron2field/replays/<run id>/`.
 - **No licensed models.** Everything on the page is built from code.

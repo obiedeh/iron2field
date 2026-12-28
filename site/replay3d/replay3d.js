@@ -1,7 +1,7 @@
 /**
  * Interactive 3D replay of a recorded iron2field episode.
  *
- * Recorded: arm joint positions, swing, bucket fill, delivery, spill, clearance,
+ * Recorded: arm and house poses, joint angles, swing, bucket fill, delivery, spill, clearance,
  * guard braking, and where the worker stood. Drawn: the machine and truck bodies,
  * cylinders, terrain, soil grains and light. The boom, stick and bucket are built
  * at the simulator's link lengths and placed on the recorded joints every frame.
@@ -171,9 +171,18 @@ function terrain(scene, episodes, site) {
   return { r0, r1, half, depth };
 }
 
+/** World point at the far end of a link: `length` along the body's own x axis. */
+const farEnd = ([px, py, pz], [w, x, y, z], length) => [px + length * (1 - 2 * (y * y + z * z)), py + length * 2 * (x * y + w * z), pz + length * 2 * (x * z - w * y)];
+/** Turn an episode file into the tracks the page draws: pins of the arm, swing and state. */
+function unpack(file) {
+  const { bodies: b, scene: s, state } = file, reach = s.machine.geometry.bucket_length;
+  const joints = b.boom.position.map((p, i) => [...p, ...b.stick.position[i], ...b.bucket.position[i], ...farEnd(b.bucket.position[i], b.bucket.orientation[i], reach)]);
+  return { ...state, joints, swing: file.joints.positions.map(q => q[0]), dt: file.conventions.dt, policy: file.policy, totals: file.outcome, geometry: s.machine.geometry, bucket_capacity: s.machine.bucket_capacity, site: s.site, task: s.zone, person: s.person };
+}
+
 /* ---------- app ---------- */
 async function start() {
-  const list = await fetchJson('./episodes.json'), runs = await Promise.all(list.map(e => fetchJson(`./episodes/${e.name}.json`)));
+  const list = await fetchJson('./episodes.json'), runs = await Promise.all(list.map(e => fetchJson(`./episodes/${e.name}.json`).then(unpack)));
   const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xc3cfd3, 60, 230); const sunDir = V(0.62, -0.58, 0.72).normalize();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { s: { value: sunDir } }, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
