@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-24
+
+- Interactive 3D replay page (`site/replay3d/`): recorded episodes played back
+  in the browser with camera, speed and episode controls, bucket load,
+  delivered volume, clearance to the zone and guard state. It opens with two
+  scripted-controller episodes on development seed 2600 (environments 8 and
+  15). Machine, truck, worker and soil are drawn; the arm is placed on the
+  recorded joints. `tools/render/export_web.py` writes an episode for the page
+  from an `iron2field replay` file, checks it against the episode totals and
+  link lengths, and carries the run's provenance and the file's SHA-256.
+
 ## 2026-12-15
 
 - Link-preview image (`site/images/og-iron2field.jpg`, 1200x630) is now the
