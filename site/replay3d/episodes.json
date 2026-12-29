@@ -1,0 +1,8 @@
+[
+{"name": "sac-guard-ep15", "label": "Trained policy (SAC) with guard"},
+{"name": "sac-guard-typical", "label": "Trained policy (SAC), typical of 64"},
+{"name": "sac-guard-worst", "label": "Trained policy (SAC), worst of 64"},
+{"name": "scripted-ep15", "label": "Scripted controller, worker close by"},
+{"name": "scripted-typical", "label": "Scripted controller, typical of 64"},
+{"name": "scripted-worst", "label": "Scripted controller, worst of 64: stuck before digging"}
+]

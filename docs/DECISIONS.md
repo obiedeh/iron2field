@@ -93,3 +93,17 @@ within a margin of the zone, makes the exclusion hold by construction for the
 nominal plant. Protocol v4 states the claim as learner plus guard, keeps the
 2.907 m^3 bar, uses seeds never used before and adds the guarded scripted
 cycle as a second reference.
+
+## 2026-12-28: which episodes the 3D page shows
+
+For each controller on the page, three episodes come from one recording of 64
+environments on development seed 2600:
+
+- **Typical:** delivered volume closest to the median of the 64.
+- **Worst:** least delivered volume. A failed episode is shown, not left out.
+- **Shown:** the one used publicly, environment 15 for both controllers.
+
+A tie goes to the lowest environment number. The exporter picks the first two
+from the recording, so nobody chooses them by eye. The rule was written after
+the episode totals were known and before the typical and worst episodes were
+viewed. The full recording keeps all 64 episodes outside git.

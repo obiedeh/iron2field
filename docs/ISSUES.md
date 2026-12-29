@@ -178,3 +178,15 @@ removed or rewritten; a later entry corrects an earlier one.
     delay" (ten models) held in all 33 rows with at least 0.150 m of its
     0.17 m margin and no delivery lost (`reports/plant/2026-12-11/`). A
     plant outside the bounds remains open.
+
+## 2026-12-28: found while exporting the 3D page's worst episodes
+
+19. **The scripted cycle can lock up before its first dig.** On development
+    seed 2600, 2 of 64 `ExcavatorDig-v3` episodes (environments 50 and 52)
+    deliver nothing. Both start with the swing 0.18 rad off center. The bucket
+    enters the ground before the swing is lined up, the soil then holds the
+    swing at 0.050 and 0.055 rad with the swing motor stalled, and the cycle
+    waits for less than 0.05 rad for the rest of the episode. The guard plays
+    no part. The lock-up lowers the scripted mean a little, so it touches the
+    scripted reference. Open: the controller is unchanged, because the
+    published reference was measured with it; a fix needs new baseline records.

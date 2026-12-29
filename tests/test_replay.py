@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ import torch
 from iron2field import registry
 from iron2field.cli import main
 from iron2field.policies import build
-from iron2field.replay import record_episode
+from iron2field.replay import record_episode, replay_meta
 from iron2field.rollout import run_episodes
 from iron2field.tasks.dig import DigTaskParams
 
@@ -74,3 +75,29 @@ def test_scene_poses_match_the_task_geometry(tmp_path: Path) -> None:
         expected = data["link_clearance"][:, 1].amin(-1)
         assert torch.allclose(torch.tensor(scene["clearance"], dtype=torch.float64),
                               expected.double(), atol=1e-6)
+
+
+def test_a_replay_says_where_it_came_from(tmp_path: Path) -> None:
+    """The file itself holds identity, provenance, units and the kinematics' hash."""
+    out = tmp_path / "r.pt"
+    assert main(["replay", "--task", "ExcavatorDig-v3", "--num-envs", "2", "--seed", "7",
+                 "--out", str(out)]) == 0
+    data = torch.load(out, weights_only=False)
+    meta = data["meta"]
+    assert meta["run_id"].startswith("ExcavatorDig-v3_scripted_s7_")
+    source = meta["provenance"]
+    assert source["checkpoint_sha256"] is None
+    assert source["simulator"].endswith("NominalExcavator") and source["simulator_version"]
+    assert len(meta["joints"]["description"]["sha256"]) == 64
+    assert meta["conventions"]["dt"] == meta["dt"] and meta["not_simulated"]
+    assert torch.equal(data["truck_contact"].sum(0).float(), data["episode"]["truck_contacts"])
+    assert data["pressure_fraction"].shape == (meta["steps"], 2, 4)
+
+
+def test_a_trained_policy_replay_names_its_checkpoint(tmp_path: Path) -> None:
+    env = registry.make("ExcavatorDig-v3", num_envs=1)
+    weights = tmp_path / "ExcavatorDig-v3_sac_t9.pt"
+    weights.write_bytes(b"weights")
+    meta = replay_meta(env, "ExcavatorDig-v3", f"sac:{weights.name}", 7, weights)
+    assert meta["run_id"].startswith("ExcavatorDig-v3_sac-ExcavatorDig-v3_sac_t9_s7_")
+    assert meta["provenance"]["checkpoint_sha256"] == hashlib.sha256(b"weights").hexdigest()

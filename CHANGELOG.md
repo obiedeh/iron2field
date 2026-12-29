@@ -1,5 +1,54 @@
 # Changelog
 
+## 2026-12-28
+
+- The 3D replay page's episodes meet the owner's simulation replay standard.
+  Each file now holds body poses, joint angles, timed events (guard braking,
+  dumping, spilling), the scene, the units, the episode totals, and lists of
+  what is recorded and what is drawn. The exporter refuses a recording that
+  lacks its provenance, and `tools/render/check_replay.py` runs in CI on every
+  episode and on a short new one. The page shows the public, typical and worst
+  episode of each controller; `scripted-ep8` gives way to the typical one.
+  Motion and totals of environment 15 are unchanged. Both recordings were made
+  on `rtx-5090-workstation` from a clean tree at `8522d72`, replace the two
+  named below as the page's source, and are kept outside git:
+  - trained policy: `ExcavatorDig-v3_sac-ExcavatorDig-v3_sac_t6_s2600_20261228T131955Z`,
+    7,003,299 bytes, SHA-256
+    `ab9ffcff49d95d739e3de3763c76acd4d5f3d6a5d684b09c7b0cd43bbce95a37`
+  - scripted: `ExcavatorDig-v3_scripted_s2600_20261228T132001Z`, 7,004,921
+    bytes, SHA-256
+    `3e9d6ee8e764bcda1711ddbac2826d3f126163d026fea6bb97debdcac237e35b`
+- `docs/ISSUES.md` item 19: the scripted cycle locks up before its first dig in
+  2 of 64 episodes.
+- `iron2field replay` writes files that explain themselves: run id, simulator
+  and version, the trained policy's checkpoint hash (none for a scripted run),
+  units and axes, joint names and signs with the hash of the kinematics source,
+  and lists of what is recorded and what is not simulated. It also keeps joint
+  rates, load pressure and truck contacts at every step. The rule for which
+  episodes the 3D page shows is in `docs/DECISIONS.md`.
+- The 3D replay page opens with the trained policy (SAC with guard, development
+  seed 2600, environment 15), recorded again from a clean tree at `1696d3a`:
+  8 guard-braked steps of 1,200 and a smallest clearance of 0.177 m, the same
+  as the published figure. Source replay `v5_sac_t6_s2600_1696d3a.pt`, SHA-256
+  `595d9e7892baf0771918338aa686e2fc50bcec01aaf5aeb09ecc46f4977f3693`,
+  4,467,667 bytes, kept outside git. The project page links to the replay.
+- The two scripted episodes are recorded again on `rtx-5090-workstation` from a
+  clean tree, since their first source file was not kept. Motion and totals are
+  unchanged. Source replay `v3_scripted_s2600_be7e41f.pt`, SHA-256
+  `1b8ea45d41d256b8a2d8de74bc070e7334bf66baceb17e32ce7fb498419a0a14`,
+  4,465,907 bytes, kept outside git.
+
+## 2026-12-24
+
+- Interactive 3D replay page (`site/replay3d/`): recorded episodes played back
+  in the browser with camera, speed and episode controls, bucket load,
+  delivered volume, clearance to the zone and guard state. It opens with two
+  scripted-controller episodes on development seed 2600 (environments 8 and
+  15). Machine, truck, worker and soil are drawn; the arm is placed on the
+  recorded joints. `tools/render/export_web.py` writes an episode for the page
+  from an `iron2field replay` file, checks it against the episode totals and
+  link lengths, and carries the run's provenance and the file's SHA-256.
+
 ## 2026-12-15
 
 - Link-preview image (`site/images/og-iron2field.jpg`, 1200x630) is now the

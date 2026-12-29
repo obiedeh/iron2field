@@ -237,7 +237,7 @@ def _cmd_scene(args: argparse.Namespace) -> int:
 
 def _cmd_replay(args: argparse.Namespace) -> int:
     """Record every step of one episode per environment, for rendering."""
-    from iron2field.replay import record_episode, save_replay
+    from iron2field.replay import record_episode, replay_meta, save_replay
 
     if args.seed in EVALUATION_SEEDS and not args.allow_evaluation_seed:
         raise SystemExit(f"seed {args.seed} is a protocol evaluation seed; replays use "
@@ -254,11 +254,9 @@ def _cmd_replay(args: argparse.Namespace) -> int:
               else policies.build(args.policy, env, seed=args.seed))
     if not args.checkpoint:
         policy_name = args.policy
+    meta_out = replay_meta(env, args.task, policy_name, args.seed,
+                           Path(args.checkpoint) if args.checkpoint else None, plant)
     replay = record_episode(env, policy, args.seed)
-    meta_out = {"task_id": args.task, "policy": policy_name, "seed": args.seed,
-                "num_envs": args.num_envs, "dt": env.cfg.dt, "plant": plant,
-                "config": dataclasses.asdict(env.cfg),
-                "provenance": provenance(env.cfg, env.device, env.dynamics, env.params)}
     path = save_replay(Path(args.out), replay, meta_out)
     delivered = replay["episode"]["delivered"].mean().item()
     print(f"{policy_name}: {env.max_steps} steps x {args.num_envs} episodes, "

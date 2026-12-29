@@ -30,3 +30,18 @@ tools/render/encode.sh frames/ clip.mp4
 - **Person:** `--person-asset` replaces the capsule with a skinned character at the recorded spot, facing the machine; `--person-anim` binds an idle animation. The NVIDIA Isaac Sim construction-worker character and idle animation are kept under `/mnt/backup/iron2field/assets/people/`, never in the repository.
 - **Realistic look:** `--sky` lights the scene with an HDR sky plus a high sun and a soft shadowless fill so shaded parts keep detail; `--nature` scatters trees around the site on dry grassland (assets in centimetres are converted to metres); `--path-trace --spp 64` renders with path tracing and denoising; `--camera ground` is an eye-level view; `--warmup` gives heavy scenes time to load materials. The pit has sloped walls, and a spoil heap sits behind the machine. The NVIDIA sky and vegetation assets are kept under `/mnt/backup/iron2field/assets/nature/`, never in the repository.
 - **Stills:** `--at 25,60,92` renders only those control steps, to check a rig before a full clip.
+
+## Interactive page
+
+`site/replay3d/` plays recorded episodes in the browser. Add one from a replay file:
+
+```bash
+python tools/render/export_web.py --replay replay.pt --env 15 \
+  --name sac-guard-ep15 --label "Trained policy (SAC) with guard" --first
+```
+
+- **Which episodes.** `--env` names the public one; `--pick typical` and `--pick worst` choose by the rule in `docs/DECISIONS.md`.
+- **What is recorded and what is drawn.** Every episode file lists both, under `recorded` and `not_simulated`. Poses, joint angles, fill, delivery, spill, clearance, guard braking and the worker's position are recorded. Machine, truck and worker bodies, cylinders, terrain and soil grains are drawn.
+- **Checks.** `check_replay.py` tests a file against the owner's simulation replay standard: identity, provenance, units, one pose per step, events, scene and totals. It is a copy, so change the original first. The exporter runs it and also refuses wrong totals, link lengths or joint limits, and recordings made before the recorder wrote its provenance. Swing has no limit, so limits are tested for the three arm joints.
+- **Size.** About 330 kB of JSON for 1,200 steps, with the source file's SHA-256. The recording stays under `/mnt/backup/iron2field/replays/<run id>/`.
+- **No licensed models.** Everything on the page is built from code.

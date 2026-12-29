@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Excavator replay in 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f5f4ef;--dim:#d3d0c6;--panel:rgb(27 25 21/.86);--line:rgb(255 255 255/.18);--ok:#37c26b;--warn:#ffb21a;--stop:#ff5340}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#b9cbd6;color:var(--ink);font:15px/1.4 "IBM Plex Sans",system-ui,sans-serif}
+body>canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:16px;top:14px;width:min(390px,calc(100% - 32px));background:var(--panel);border-radius:12px;padding:12px 16px}
+h1{font-size:24px;line-height:1.1;font-weight:600;margin:0 0 4px}
+header p{margin:0;color:var(--dim);font-size:14px}
+dl{position:fixed;right:16px;top:14px;width:228px;margin:0;background:var(--panel);border-radius:12px;padding:10px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+dt{color:var(--dim)}dd{margin:0;text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+#guard{grid-column:1/-1;text-align:start;border-radius:8px;padding:7px 10px;margin-top:4px;background:var(--ok);color:#10150f}
+#guard[data-s=warn]{background:var(--warn)}#guard[data-s=stop]{background:var(--stop)}#guard[data-s=none]{background:#5a5750;color:var(--ink)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+[aria-pressed=true]{background:var(--ink);color:#1b1915;border-color:var(--ink)}
+footer{position:fixed;inset:auto 16px 14px;display:grid;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.row>*{flex:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.bar select{font-size:16px;text-overflow:ellipsis}
+#play{background:var(--ink);color:#1b1915;font-weight:600;min-width:78px}
+#track{flex:1 1 260px;display:grid;gap:0}
+#strip{width:100%;height:26px;display:block}
+#scrub{width:100%;margin:0;height:24px;accent-color:var(--ink)}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#1b1915;padding:24px}
+@media(max-width:760px){h1{font-size:20px}header{padding:10px 14px}header p{font-size:13px}dl{top:128px;right:16px;width:196px;padding:8px 12px;font-size:13px;gap:2px 8px}#guard{padding:5px 9px}#episode{flex:1 1 100%}#clock{margin-inline-start:auto}#track{flex-basis:100%;order:9}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the dig site. Drag to orbit, scroll to zoom."></canvas>
+<header><h1>Excavator replay in 3D</h1><p id="about">Recorded simulation steps, played back.</p></header>
+<dl>
+  <dt>Bucket load</dt><dd id="load"></dd>
+  <dt>In the truck</dt><dd id="done"></dd>
+  <dt>Arm to zone edge</dt><dd id="gap"></dd>
+  <dd id="guard"></dd>
+</dl>
+<footer>
+  <div class="row" id="cams" role="group" aria-label="Camera"></div>
+  <div class="bar">
+    <button id="play">Pause</button>
+    <select id="episode" aria-label="Episode"></select>
+    <select id="speed" aria-label="Playback speed"><option value="0.25">0.25x</option><option value="1" selected>1x real time</option><option value="2">2x</option><option value="4">4x</option></select>
+    <div id="track"><canvas id="strip" role="img" aria-label="Distance from the arm to the zone edge over the episode; red where the guard braked"></canvas><input id="scrub" type="range" min="0" max="1000" step="0.1" value="0" aria-label="Time in episode"></div>
+    <span id="clock"></span>
+  </div>
+</footer>
+<div id="wait"><strong id="waitText">Loading the dig site</strong></div>
+<script type="module" src="./replay3d.js"></script>
+</body>
+</html>
